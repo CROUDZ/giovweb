@@ -22,29 +22,29 @@ export default function Error({
         <motion.div
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
-          transition={{ 
-            type: "spring", 
-            stiffness: 260, 
+          transition={{
+            type: 'spring',
+            stiffness: 260,
             damping: 20,
-            delay: 0.1 
+            delay: 0.1,
           }}
           className="mb-8"
         >
           <div className="relative inline-block">
             <motion.div
-              animate={{ 
+              animate={{
                 rotate: [0, -10, 10, -10, 0],
               }}
-              transition={{ 
+              transition={{
                 duration: 2,
                 repeat: Infinity,
-                repeatDelay: 3
+                repeatDelay: 3,
               }}
               className="w-32 h-32 mx-auto bg-gradient-to-br from-red-500 to-orange-500 rounded-3xl flex items-center justify-center shadow-2xl"
             >
               <AlertTriangle className="w-16 h-16 text-white" />
             </motion.div>
-            
+
             {/* Floating particles */}
             {[...Array(6)].map((_, i) => (
               <motion.div
@@ -79,10 +79,10 @@ export default function Error({
             Oups ! Quelque chose s'est mal passé
           </h1>
           <p className="text-xl text-gray-600 dark:text-gray-300 mb-6 max-w-lg mx-auto">
-            Une erreur inattendue s'est produite. Ne vous inquiétez pas, nos développeurs 
-            sont déjà en train de résoudre le problème.
+            Une erreur inattendue s'est produite. Ne vous inquiétez pas, nos
+            développeurs sont déjà en train de résoudre le problème.
           </p>
-          
+
           {/* Error Details (Development mode) */}
           {process.env.NODE_ENV === 'development' && (
             <motion.div
@@ -117,9 +117,9 @@ export default function Error({
             <RefreshCw className="w-5 h-5 mr-2 group-hover:rotate-180 transition-transform duration-500" />
             Réessayer
           </motion.button>
-          
+
           <motion.button
-            onClick={() => window.location.href = '/'}
+            onClick={() => (window.location.href = '/')}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             className="inline-flex items-center px-8 py-4 bg-white dark:bg-gray-800 border-2 border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"

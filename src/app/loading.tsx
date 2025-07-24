@@ -1,7 +1,14 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Code2, Database, Globe, Smartphone, Server, Palette } from 'lucide-react';
+import {
+  Code2,
+  Database,
+  Globe,
+  Smartphone,
+  Server,
+  Palette,
+} from 'lucide-react';
 
 export default function Loading() {
   const icons = [
@@ -20,11 +27,11 @@ export default function Loading() {
         <motion.div
           initial={{ scale: 0, rotate: -180 }}
           animate={{ scale: 1, rotate: 0 }}
-          transition={{ 
-            type: "spring", 
-            stiffness: 260, 
+          transition={{
+            type: 'spring',
+            stiffness: 260,
             damping: 20,
-            duration: 0.8 
+            duration: 0.8,
           }}
           className="mb-8"
         >
@@ -32,7 +39,7 @@ export default function Loading() {
             <div className="w-24 h-24 mx-auto bg-gradient-to-br from-blue-500 via-purple-600 to-indigo-700 rounded-2xl flex items-center justify-center text-white font-bold text-3xl shadow-2xl">
               G
             </div>
-            
+
             {/* Pulsing ring */}
             <motion.div
               className="absolute inset-0 border-4 border-blue-400/30 rounded-2xl"
@@ -43,7 +50,7 @@ export default function Loading() {
               transition={{
                 duration: 2,
                 repeat: Infinity,
-                ease: "easeInOut"
+                ease: 'easeInOut',
               }}
             />
           </div>
@@ -79,24 +86,24 @@ export default function Loading() {
                 key={index}
                 initial={{ y: 20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
-                transition={{ 
+                transition={{
                   delay: delay + 0.8,
                   duration: 0.5,
                   repeat: Infinity,
-                  repeatType: "reverse",
-                  repeatDelay: 3
+                  repeatType: 'reverse',
+                  repeatDelay: 3,
                 }}
                 className="w-12 h-12 bg-white dark:bg-gray-800 rounded-xl shadow-lg flex items-center justify-center"
               >
                 <motion.div
-                  animate={{ 
+                  animate={{
                     rotate: [0, 360],
                   }}
                   transition={{
                     duration: 4,
                     repeat: Infinity,
-                    ease: "linear",
-                    delay: delay
+                    ease: 'linear',
+                    delay: delay,
                   }}
                 >
                   <Icon className="w-6 h-6 text-blue-600 dark:text-blue-400" />
@@ -118,11 +125,11 @@ export default function Loading() {
             <motion.div
               className="h-full bg-gradient-to-r from-blue-500 to-purple-600 rounded-full"
               initial={{ width: 0 }}
-              animate={{ width: "100%" }}
+              animate={{ width: '100%' }}
               transition={{
                 duration: 3,
                 repeat: Infinity,
-                ease: "easeInOut"
+                ease: 'easeInOut',
               }}
             />
           </div>
@@ -160,12 +167,12 @@ export default function Loading() {
             transition={{
               duration: 2,
               repeat: Infinity,
-              ease: "easeInOut"
+              ease: 'easeInOut',
             }}
           >
             Chargement en cours...
           </motion.p>
-          
+
           <motion.p
             className="text-sm text-gray-500 dark:text-gray-500"
             initial={{ opacity: 0 }}
@@ -195,7 +202,7 @@ export default function Loading() {
                 duration: 4,
                 repeat: Infinity,
                 delay: Math.random() * 4,
-                ease: "easeOut"
+                ease: 'easeOut',
               }}
             />
           ))}
@@ -211,10 +218,10 @@ export default function Loading() {
           transition={{
             duration: 8,
             repeat: Infinity,
-            ease: "linear"
+            ease: 'linear',
           }}
         />
-        
+
         <motion.div
           className="fixed bottom-20 right-20 w-16 h-16 bg-gradient-to-br from-purple-400/20 to-pink-400/20 rounded-xl"
           animate={{
@@ -224,7 +231,7 @@ export default function Loading() {
           transition={{
             duration: 6,
             repeat: Infinity,
-            ease: "easeInOut"
+            ease: 'easeInOut',
           }}
         />
       </div>

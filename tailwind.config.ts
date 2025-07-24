@@ -1,6 +1,7 @@
 import type { Config } from 'tailwindcss';
 
 const config: Config = {
+  darkMode: 'class',
   content: [
     './src/app/**/*.{ts,tsx,js,jsx}', // Pages et layouts Next.js
     './src/components/**/*.{ts,tsx,js,jsx}', // Composants React

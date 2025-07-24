@@ -12,29 +12,29 @@ export default function NotFound() {
         <motion.div
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
-          transition={{ 
-            type: "spring", 
-            stiffness: 260, 
+          transition={{
+            type: 'spring',
+            stiffness: 260,
             damping: 20,
-            delay: 0.1 
+            delay: 0.1,
           }}
           className="mb-8"
         >
           <div className="relative inline-block">
             <motion.div
-              animate={{ 
+              animate={{
                 rotate: [0, -5, 5, -5, 0],
               }}
-              transition={{ 
+              transition={{
                 duration: 3,
                 repeat: Infinity,
-                repeatDelay: 2
+                repeatDelay: 2,
               }}
               className="text-8xl md:text-9xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent"
             >
               404
             </motion.div>
-            
+
             {/* Floating compass */}
             <motion.div
               className="absolute -top-4 -right-4"
@@ -43,8 +43,8 @@ export default function NotFound() {
                 y: [0, -10, 0],
               }}
               transition={{
-                rotate: { duration: 4, repeat: Infinity, ease: "linear" },
-                y: { duration: 2, repeat: Infinity, ease: "easeInOut" },
+                rotate: { duration: 4, repeat: Infinity, ease: 'linear' },
+                y: { duration: 2, repeat: Infinity, ease: 'easeInOut' },
               }}
             >
               <div className="w-16 h-16 bg-gradient-to-br from-orange-400 to-red-500 rounded-full flex items-center justify-center text-white shadow-xl">
@@ -65,8 +65,8 @@ export default function NotFound() {
             Page introuvable
           </h1>
           <p className="text-xl text-gray-600 dark:text-gray-300 mb-6 max-w-lg mx-auto">
-            Oups ! Il semblerait que vous vous soyez perdu dans l'espace numérique. 
-            La page que vous cherchez n'existe pas ou a été déplacée.
+            Oups ! Il semblerait que vous vous soyez perdu dans l'espace
+            numérique. La page que vous cherchez n'existe pas ou a été déplacée.
           </p>
         </motion.div>
 
@@ -87,10 +87,10 @@ export default function NotFound() {
             <div className="flex flex-wrap justify-center gap-2">
               {[
                 'Mes projets',
-                'Mes compétences', 
+                'Mes compétences',
                 'Contact',
                 'À propos',
-                'Services'
+                'Services',
               ].map((item, index) => (
                 <motion.span
                   key={index}
@@ -120,7 +120,7 @@ export default function NotFound() {
               Retour à l'accueil
             </Link>
           </motion.div>
-          
+
           <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
             <button
               onClick={() => window.history.back()}
@@ -143,8 +143,9 @@ export default function NotFound() {
             Le saviez-vous ?
           </h4>
           <p className="text-gray-600 dark:text-gray-300 text-sm">
-            L'erreur 404 tire son nom du bureau 404 du CERN où était hébergé le premier serveur web au monde. 
-            Quand une page n'était pas trouvée, on disait qu'elle était "404 - Not Found" !
+            L'erreur 404 tire son nom du bureau 404 du CERN où était hébergé le
+            premier serveur web au monde. Quand une page n'était pas trouvée, on
+            disait qu'elle était "404 - Not Found" !
           </p>
         </motion.div>
 
@@ -193,7 +194,7 @@ export default function NotFound() {
                 duration: 5,
                 repeat: Infinity,
                 delay: Math.random() * 5,
-                ease: "easeOut"
+                ease: 'easeOut',
               }}
             />
           ))}
@@ -209,10 +210,10 @@ export default function NotFound() {
           transition={{
             duration: 8,
             repeat: Infinity,
-            ease: "linear"
+            ease: 'linear',
           }}
         />
-        
+
         <motion.div
           className="fixed bottom-16 left-16 w-12 h-12 bg-gradient-to-br from-orange-400/20 to-red-400/20 rounded-lg"
           animate={{
@@ -222,7 +223,7 @@ export default function NotFound() {
           transition={{
             duration: 6,
             repeat: Infinity,
-            ease: "easeInOut"
+            ease: 'easeInOut',
           }}
         />
       </div>
