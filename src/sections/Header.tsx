@@ -60,7 +60,7 @@ const Header = () => {
       'accueil',
       'a-propos',
       'competences',
-      'projets',
+      'services',
       'contact',
     ];
     const observer = new IntersectionObserver(
@@ -86,7 +86,7 @@ const Header = () => {
     { id: 'accueil', label: 'Accueil', icon: Home },
     { id: 'a-propos', label: 'À propos', icon: User },
     { id: 'competences', label: 'Compétences', icon: Zap },
-    { id: 'projets', label: 'Projets', icon: Rocket },
+    { id: 'services', label: 'Services', icon: Rocket },
     { id: 'contact', label: 'Contact', icon: Mail },
   ];
 
