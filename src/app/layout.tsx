@@ -6,6 +6,9 @@ import { StructuredData } from '@/components/StructuredData';
 import { useState } from 'react';
 import Script from 'next/script';
 import Head from 'next/head';
+import { metadata } from '@/lib/seo.config';
+
+export { metadata };
 
 export default function RootLayout({
   children,
