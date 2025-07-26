@@ -1,7 +1,7 @@
 "use client";
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import {
   CheckCircle,
   Globe,
@@ -59,14 +59,14 @@ const Skill: React.FC = () => {
     <section id="competences" className="py-20 lg:py-32">
       <div className="container mx-auto px-4 lg:px-8">
         {/* Animation simplifiée pour le conteneur principal */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
         >
           {/* Animation simplifiée pour le header */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -86,12 +86,12 @@ const Skill: React.FC = () => {
               Un éventail complet de technologies modernes pour créer des
               solutions robustes et évolutives.
             </p>
-          </motion.div>
+          </m.div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {skills.map((skill, index) => (
               // Animation simplifiée pour chaque carte compétence
-              <motion.div
+              <m.div
                 key={index}
                 initial={{ opacity: 0, y: 10 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -121,10 +121,10 @@ const Skill: React.FC = () => {
                     </div>
                   ))}
                 </div>
-              </motion.div>
+              </m.div>
             ))}
           </div>
-        </motion.div>
+        </m.div>
       </div>
     </section>
   );

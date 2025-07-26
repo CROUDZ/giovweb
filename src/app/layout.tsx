@@ -1,11 +1,16 @@
 'use client';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { LazyMotion, domAnimation, m } from 'framer-motion';
 import { useState } from 'react';
 import Script from 'next/script';
 import Head from 'next/head';
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const [queryClient] = useState(() => new QueryClient());
 
   return (
@@ -23,18 +28,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             gtag('config', 'G-XXXXXXX');
           `}
         </Script>
-  <link
-    rel="preload"
-    href="/fonts/Inter-Medium.woff2"
-    as="font"
-    type="font/woff2"
-    crossOrigin="anonymous"
-  />
+        <link
+          rel="preload"
+          href="/fonts/Inter-Medium.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
       </Head>
       <body>
-        <QueryClientProvider client={queryClient}>
-          {children}
-        </QueryClientProvider>
+        <LazyMotion features={domAnimation}>
+          <QueryClientProvider client={queryClient}>
+            {children}
+          </QueryClientProvider>
+        </LazyMotion>
       </body>
     </html>
   );

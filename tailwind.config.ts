@@ -12,18 +12,17 @@ const config: Config = {
   theme: {
     extend: {
       screens: {
-        '2xs': '320px',   // Très petits téléphones
-        xs: '480px',      // Petits téléphones
-        sm: '640px',      // Standard Tailwind
-        md: '768px',      // Tablettes
-        lg: '1024px',     // Desktop
+        '2xs': '320px', // Très petits téléphones
+        xs: '480px', // Petits téléphones
+        sm: '640px', // Standard Tailwind
+        md: '768px', // Tablettes
+        lg: '1024px', // Desktop
         xl: '1280px',
         '2xl': '1536px',
       },
       fontFamily: {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
-
     },
   },
   plugins: [],

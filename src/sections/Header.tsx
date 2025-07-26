@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { Menu, X, Home, User, Zap, Rocket, Mail } from 'lucide-react';
 import { cn, scrollToSection } from '@/lib/utils';
 
@@ -108,7 +108,6 @@ const Header = () => {
 
     // Gestion du scroll avec debounce léger
     const handleScroll = () => {
-
       // Clear le timeout précédent
       if (scrollTimeout) {
         clearTimeout(scrollTimeout);
@@ -116,7 +115,6 @@ const Header = () => {
 
       // Mettre à jour immédiatement
       updateActiveSection();
-
     };
 
     // Throttle avec requestAnimationFrame pour la performance
@@ -171,7 +169,7 @@ const Header = () => {
     <>
       {isMobile ? (
         showHeader && (
-          <motion.header
+          <m.header
             initial={{ y: -100, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             // Animation simplifiée : durée réduite
@@ -233,7 +231,7 @@ const Header = () => {
             {/* Menu Mobile simplifié */}
             <AnimatePresence>
               {mobileMenuOpen && (
-                <motion.div
+                <m.div
                   initial={{ opacity: 0, height: 0, y: -10 }}
                   animate={{ opacity: 1, height: 'auto', y: 0 }}
                   exit={{ opacity: 0, height: 0, y: -10 }}
@@ -263,15 +261,15 @@ const Header = () => {
                       );
                     })}
                   </nav>
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
-          </motion.header>
+          </m.header>
         )
       ) : (
         <AnimatePresence>
           {showHeader && (
-            <motion.header
+            <m.header
               initial={{ y: -100, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ duration: 0.3, ease: 'easeOut' }}
@@ -333,7 +331,7 @@ const Header = () => {
               {/* Menu Mobile simplifié */}
               <AnimatePresence>
                 {mobileMenuOpen && (
-                  <motion.div
+                  <m.div
                     initial={{ opacity: 0, height: 0, y: -10 }}
                     animate={{ opacity: 1, height: 'auto', y: 0 }}
                     exit={{ opacity: 0, height: 0, y: -10 }}
@@ -363,10 +361,10 @@ const Header = () => {
                         );
                       })}
                     </nav>
-                  </motion.div>
+                  </m.div>
                 )}
               </AnimatePresence>
-            </motion.header>
+            </m.header>
           )}
         </AnimatePresence>
       )}

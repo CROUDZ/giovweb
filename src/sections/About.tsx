@@ -1,20 +1,20 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 
 // Memo pour éviter rerender si props identiques (ici pas de props donc simple)
 const About: React.FC = React.memo(() => {
   return (
     <section id="a-propos" className="py-20 lg:py-32 bg-gray-800/50">
       <div className="flex justify-center items-center mx-auto px-4 lg:px-8">
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.7 }}
         >
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
@@ -34,9 +34,9 @@ const About: React.FC = React.memo(() => {
               Développeur full-stack avec une passion pour créer des solutions
               innovantes et des expériences utilisateur exceptionnelles.
             </p>
-          </motion.div>
+          </m.div>
 
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
@@ -58,8 +58,8 @@ const About: React.FC = React.memo(() => {
               de données SQL et NoSQL. J'ai également de l'expérience dans
               l'intégration d'APIs tierces et l'intégration d'IA.
             </p>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       </div>
     </section>
   );

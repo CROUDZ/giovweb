@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import React from 'react';
+import { m } from 'framer-motion';
 import {
   Check,
   Star,
@@ -97,23 +97,19 @@ const Services: React.FC = () => {
     >
       <div className="container mx-auto px-4 lg:px-8 relative z-10">
         {/* Header */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.4 }} // réduit la durée
           className="text-center mb-16 max-w-4xl mx-auto"
         >
-          <span
-            className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-full text-sm font-medium mb-6 shadow-lg"
-          >
+          <span className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-full text-sm font-medium mb-6 shadow-lg">
             <Zap className="w-4 h-4 mr-2" />
             Solutions sur-mesure
           </span>
 
-          <h2
-            className="text-4xl md:text-6xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-white via-blue-100 to-purple-100"
-          >
+          <h2 className="text-4xl md:text-6xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-white via-blue-100 to-purple-100">
             Votre présence digitale,
             <br />
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400">
@@ -125,7 +121,7 @@ const Services: React.FC = () => {
             Chaque projet est unique. Découvrez nos formules et obtenez un devis
             personnalisé gratuit.
           </p>
-        </motion.div>
+        </m.div>
 
         {/* Benefits */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20">
@@ -146,9 +142,7 @@ const Services: React.FC = () => {
         </div>
 
         {/* Price Disclaimer */}
-        <div
-          className="bg-gradient-to-r from-amber-500/10 to-orange-500/10 backdrop-blur-sm rounded-2xl p-6 mb-12 border border-amber-500/20 max-w-4xl mx-auto"
-        >
+        <div className="bg-gradient-to-r from-amber-500/10 to-orange-500/10 backdrop-blur-sm rounded-2xl p-6 mb-12 border border-amber-500/20 max-w-4xl mx-auto">
           <div className="flex flex-col md:flex-row items-center text-center md:text-left">
             <div className="mr-4 text-amber-400 mb-4 md:mb-0 flex-shrink-0">
               <svg
@@ -292,17 +286,13 @@ const Services: React.FC = () => {
         </div>
 
         {/* CTA Section */}
-        <div
-          className="bg-gradient-to-r from-blue-600/20 to-purple-600/20 backdrop-blur-sm rounded-3xl p-8 md:p-12 border border-blue-500/20 text-center relative overflow-hidden"
-        >
+        <div className="bg-gradient-to-r from-blue-600/20 to-purple-600/20 backdrop-blur-sm rounded-3xl p-8 md:p-12 border border-blue-500/20 text-center relative overflow-hidden">
           {/* Background decoration */}
           <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-full blur-2xl"></div>
           <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-full blur-2xl"></div>
 
           <div className="relative z-10 max-w-3xl mx-auto">
-            <div
-              className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 text-white mb-6 shadow-xl"
-            >
+            <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 text-white mb-6 shadow-xl">
               <MessageCircle className="w-10 h-10" />
             </div>
 
@@ -340,9 +330,7 @@ const Services: React.FC = () => {
         </div>
 
         {/* Guarantee */}
-        <div
-          className="mt-16 text-center max-w-2xl mx-auto"
-        >
+        <div className="mt-16 text-center max-w-2xl mx-auto">
           <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-green-500/20">
             <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-green-500/20 text-green-400 mb-4">
               <ShieldCheck className="w-6 h-6" />

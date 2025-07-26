@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import {
   Mail,
   MapPin,
@@ -59,10 +59,10 @@ const Contact: React.FC = React.memo(() => {
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
 
     if (errors[name as keyof FormErrors]) {
-      setErrors(prev => ({ ...prev, [name]: undefined }));
+      setErrors((prev) => ({ ...prev, [name]: undefined }));
     }
 
     if (successMessage) {
@@ -93,7 +93,9 @@ const Contact: React.FC = React.memo(() => {
       setIsSubmitting(false);
       setFormData({ name: '', email: '', message: '' });
       setErrors({});
-      setSuccessMessage('Message envoyé avec succès ! Je vous répondrai dans les plus brefs délais.');
+      setSuccessMessage(
+        'Message envoyé avec succès ! Je vous répondrai dans les plus brefs délais.'
+      );
     } catch (err: any) {
       console.error(err);
       setIsSubmitting(false);
@@ -135,14 +137,14 @@ const Contact: React.FC = React.memo(() => {
   return (
     <section id="contact" className="py-20 lg:py-32">
       <div className="container mx-auto px-4 lg:px-8">
-        <motion.div
+        <m.div
           initial={false}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.3 }}
           style={{ opacity: 0 }} // fallback pour éviter flash
         >
           {/* Header */}
-          <motion.div
+          <m.div
             initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
@@ -161,10 +163,10 @@ const Contact: React.FC = React.memo(() => {
               Plusieurs moyens de me contacter selon vos préférences. Choisissez
               celui qui vous convient le mieux !
             </p>
-          </motion.div>
+          </m.div>
 
           {/* Contact rapide */}
-          <motion.div
+          <m.div
             initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
@@ -172,7 +174,9 @@ const Contact: React.FC = React.memo(() => {
           >
             <div className="text-center mb-8">
               <h3 className="text-2xl font-bold mb-2">Contact direct</h3>
-              <p className="text-gray-400">Pour une réponse rapide et personnalisée</p>
+              <p className="text-gray-400">
+                Pour une réponse rapide et personnalisée
+              </p>
             </div>
 
             <div className="flex flex-row flex-wrap justify-center gap-6 max-w-4xl mx-auto">
@@ -193,18 +197,22 @@ const Contact: React.FC = React.memo(() => {
 
                   <div className="relative z-10">
                     <div className="flex items-center justify-between mb-4">
-                      <div className="p-3 bg-white/10 rounded-xl backdrop-blur-sm">{method.icon}</div>
+                      <div className="p-3 bg-white/10 rounded-xl backdrop-blur-sm">
+                        {method.icon}
+                      </div>
                       <ExternalLink className="w-5 h-5 opacity-60 group-hover:opacity-100 transition-opacity" />
                     </div>
 
                     <h4 className="text-2xl font-bold mb-2">{method.title}</h4>
                     <p className="text-white/80 mb-3">{method.description}</p>
-                    <p className="text-sm text-white/60 font-medium">{method.subtitle}</p>
+                    <p className="text-sm text-white/60 font-medium">
+                      {method.subtitle}
+                    </p>
                   </div>
                 </a>
               ))}
             </div>
-          </motion.div>
+          </m.div>
 
           {/* Séparateur "OU" */}
           <div className="flex items-center justify-center mb-16">
@@ -218,7 +226,7 @@ const Contact: React.FC = React.memo(() => {
           {/* Formulaire et informations */}
           <div className="flex flex-col justify-center gap-8 max-w-7xl mx-auto">
             {/* Formulaire de contact */}
-            <motion.div
+            <m.div
               initial={false}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.3 }}
@@ -358,10 +366,10 @@ const Contact: React.FC = React.memo(() => {
                   </button>
                 </form>
               </div>
-            </motion.div>
+            </m.div>
 
             {/* Informations supplémentaires */}
-            <motion.div
+            <m.div
               initial={false}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.3 }}
@@ -376,9 +384,13 @@ const Contact: React.FC = React.memo(() => {
                 <div className="lg:space-x-16 flex lg:flex-row flex-col space-y-6 justify-start">
                   {additionalInfo.map((info, index) => (
                     <div key={index} className="flex items-start gap-4">
-                      <div className={cn('p-2 rounded-lg', info.color)}>{info.icon}</div>
+                      <div className={cn('p-2 rounded-lg', info.color)}>
+                        {info.icon}
+                      </div>
                       <div>
-                        <h4 className="font-medium text-gray-200 mb-1">{info.title}</h4>
+                        <h4 className="font-medium text-gray-200 mb-1">
+                          {info.title}
+                        </h4>
                         {info.href ? (
                           <a
                             href={info.href}
@@ -390,16 +402,18 @@ const Contact: React.FC = React.memo(() => {
                             <ExternalLink className="w-3 h-3" />
                           </a>
                         ) : (
-                          <p className="text-gray-400 text-sm">{info.description}</p>
+                          <p className="text-gray-400 text-sm">
+                            {info.description}
+                          </p>
                         )}
                       </div>
                     </div>
                   ))}
                 </div>
               </div>
-            </motion.div>
+            </m.div>
           </div>
-        </motion.div>
+        </m.div>
       </div>
     </section>
   );

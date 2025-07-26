@@ -29,8 +29,8 @@ const Footer: React.FC = React.memo(() => {
               <span className="text-xl md:text-2xl font-bold">GiovDev</span>
             </div>
             <p className="text-gray-400 max-w-md text-center md:text-left text-sm md:text-base">
-              Développeur full-stack passionné par la création d&apos;expériences
-              numériques exceptionnelles.
+              Développeur full-stack passionné par la création
+              d&apos;expériences numériques exceptionnelles.
             </p>
           </div>
 

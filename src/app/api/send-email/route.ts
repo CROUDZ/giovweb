@@ -55,7 +55,9 @@ const verifyConnection = async () => {
 // Handler POST pour l'API route
 export async function POST(req: NextRequest) {
   if (req.method !== 'POST') {
-    return new Response(JSON.stringify({ error: 'Méthode non autorisée' }), { status: 405 });
+    return new Response(JSON.stringify({ error: 'Méthode non autorisée' }), {
+      status: 405,
+    });
   }
 
   const body = await req.json();
@@ -67,7 +69,11 @@ export async function POST(req: NextRequest) {
   const { name, email, message } = body;
 
   try {
-    if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+    if (
+      !process.env.SMTP_HOST ||
+      !process.env.SMTP_USER ||
+      !process.env.SMTP_PASS
+    ) {
       throw new Error("Variables d'environnement SMTP manquantes");
     }
 
@@ -129,20 +135,41 @@ Envoyé depuis votre portfolio
 
     const info = await transporter.sendMail(mailOptions);
 
-    return new Response(JSON.stringify({
-      success: true,
-      message: 'Email envoyé avec succès',
-      messageId: info.messageId,
-    }), { status: 200 });
+    return new Response(
+      JSON.stringify({
+        success: true,
+        message: 'Email envoyé avec succès',
+        messageId: info.messageId,
+      }),
+      { status: 200 }
+    );
   } catch (error: any) {
     if (error.code === 'EAUTH') {
-      return new Response(JSON.stringify({ error: "Erreur d'authentification SMTP. Vérifiez vos identifiants." }), { status: 401 });
+      return new Response(
+        JSON.stringify({
+          error: "Erreur d'authentification SMTP. Vérifiez vos identifiants.",
+        }),
+        { status: 401 }
+      );
     } else if (error.code === 'ECONNECTION') {
-      return new Response(JSON.stringify({ error: 'Impossible de se connecter au serveur SMTP.' }), { status: 503 });
+      return new Response(
+        JSON.stringify({
+          error: 'Impossible de se connecter au serveur SMTP.',
+        }),
+        { status: 503 }
+      );
     } else if (error.code === 'ETIMEDOUT') {
-      return new Response(JSON.stringify({ error: 'Timeout de connexion SMTP.' }), { status: 504 });
+      return new Response(
+        JSON.stringify({ error: 'Timeout de connexion SMTP.' }),
+        { status: 504 }
+      );
     } else {
-      return new Response(JSON.stringify({ error: `Échec de l'envoi de l'email: ${error.message}` }), { status: 500 });
+      return new Response(
+        JSON.stringify({
+          error: `Échec de l'envoi de l'email: ${error.message}`,
+        }),
+        { status: 500 }
+      );
     }
   }
 }

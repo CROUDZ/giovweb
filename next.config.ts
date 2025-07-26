@@ -1,5 +1,5 @@
-import type { NextConfig } from 'next'
-import withBundleAnalyzer from '@next/bundle-analyzer'
+import type { NextConfig } from 'next';
+import withBundleAnalyzer from '@next/bundle-analyzer';
 
 const nextConfig: NextConfig = {
   eslint: {
@@ -16,8 +16,8 @@ const nextConfig: NextConfig = {
       test: /\.svg$/,
       issuer: /\.[jt]sx?$/,
       use: ['@svgr/webpack'],
-    })
-    return config
+    });
+    return config;
   },
 
   turbopack: {
@@ -36,8 +36,8 @@ const nextConfig: NextConfig = {
     },
     resolveExtensions: ['.js', '.jsx', '.ts', '.tsx', '.json'],
   },
-}
+};
 
 export default withBundleAnalyzer({
   enabled: process.env.ANALYZE === 'true',
-})(nextConfig)
+})(nextConfig);

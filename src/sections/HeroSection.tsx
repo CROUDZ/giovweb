@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { m, useScroll, useTransform } from 'framer-motion';
 import { scrollToSection } from '@/lib/utils';
 import { Mail, ChevronDown, ArrowRight } from 'lucide-react';
 
@@ -54,19 +54,24 @@ const HeroSection: React.FC = React.memo(() => {
     >
       {/* Background effects - moins d'éléments et animations plus simples */}
       <div className="absolute inset-0 overflow-hidden">
-        <motion.div
+        <m.div
           className="absolute top-1/4 left-[10%] w-64 h-64 bg-blue-500/10 rounded-full blur-[80px]"
           animate={{ scale: [1, 1.1, 1], y: [-10, 10, -10] }}
           transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
         />
-        <motion.div
+        <m.div
           className="absolute bottom-1/3 right-[15%] w-72 h-72 bg-purple-500/15 rounded-full blur-[90px]"
           animate={{ scale: [1, 1.15, 1], x: [-15, 15, -15] }}
-          transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
+          transition={{
+            duration: 7,
+            repeat: Infinity,
+            ease: 'easeInOut',
+            delay: 0.5,
+          }}
         />
         {/* Réduction du nombre de petits cercles animés */}
         {[...Array(3)].map((_, i) => (
-          <motion.div
+          <m.div
             key={i}
             className="absolute w-2 h-2 rounded-full bg-blue-500/30"
             style={{ top: `${20 + i * 25}%`, left: `${30 + i * 20}%` }}
@@ -79,38 +84,40 @@ const HeroSection: React.FC = React.memo(() => {
       <div className="container mx-auto pt-16 px-4 lg:px-8 relative z-10">
         <div className="flex justify-center min-h-[calc(100vh-4rem)]">
           <div className="w-full max-w-3xl text-center">
-            <motion.div
+            <m.div
               style={{ opacity: welcomeBadgeOpacity, scale: welcomeBadgeScale }}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1, duration: 0.4 }}
               className="mb-8"
             >
-              <motion.span
+              <m.span
                 className="inline-block px-4 py-2 bg-blue-900/20 text-blue-400 rounded-full text-sm font-medium"
                 whileHover={{ scale: 1.05 }}
               >
                 👋 Bienvenue sur mon portfolio
-              </motion.span>
-            </motion.div>
+              </m.span>
+            </m.div>
 
-            <motion.h1
+            <m.h1
               style={{ opacity: titleOpacity, scale: titleScale }}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2, duration: 0.4 }}
               className="text-5xl md:text-6xl lg:text-7xl font-bold leading-tight mb-6"
             >
-              <motion.span
+              <m.span
                 className="bg-gradient-to-r from-blue-600 via-purple-600 to-blue-800 bg-clip-text text-transparent"
-                animate={{ backgroundPosition: ['0% 50%', '100% 50%', '0% 50%'] }}
+                animate={{
+                  backgroundPosition: ['0% 50%', '100% 50%', '0% 50%'],
+                }}
                 transition={{ duration: 6, repeat: Infinity }}
               >
                 Développeur Full-Stack
-              </motion.span>
-            </motion.h1>
+              </m.span>
+            </m.h1>
 
-            <motion.p
+            <m.p
               style={{ opacity: descriptionOpacity, scale: descriptionScale }}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -118,27 +125,33 @@ const HeroSection: React.FC = React.memo(() => {
               className="text-xl md:text-2xl text-gray-300 mb-10 max-w-2xl mx-auto"
             >
               Je transforme des{' '}
-              <span className="font-semibold text-blue-400">idées complexes</span> en{' '}
-              <span className="font-semibold text-purple-400">solutions élégantes</span> et performantes
-            </motion.p>
+              <span className="font-semibold text-blue-400">
+                idées complexes
+              </span>{' '}
+              en{' '}
+              <span className="font-semibold text-purple-400">
+                solutions élégantes
+              </span>{' '}
+              et performantes
+            </m.p>
 
-            <motion.div
+            <m.div
               style={{ opacity: buttonsOpacity, scale: buttonsScale }}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4, duration: 0.4 }}
               className="flex flex-col sm:flex-row gap-4 justify-center mb-12"
             >
-              <motion.button
+              <m.button
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={onScrollToProjets}
                 className="px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2"
               >
                 Voir mes projets <ArrowRight className="w-5 h-5" />
-              </motion.button>
+              </m.button>
 
-              <motion.button
+              <m.button
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={onScrollToContact}
@@ -146,10 +159,10 @@ const HeroSection: React.FC = React.memo(() => {
               >
                 <Mail className="w-5 h-5" />
                 Me contacter
-              </motion.button>
-            </motion.div>
+              </m.button>
+            </m.div>
 
-            <motion.div
+            <m.div
               style={{ opacity: codeBoxOpacity, scale: codeBoxScale }}
               className="relative mx-auto max-w-2xl h-40 mb-12 rounded-2xl bg-gray-900/80 backdrop-blur-sm border border-gray-700 overflow-hidden"
               initial={{ opacity: 0 }}
@@ -163,9 +176,13 @@ const HeroSection: React.FC = React.memo(() => {
                 <div className="w-3 h-3 bg-green-500 rounded-full"></div>
               </div>
               <div className="pt-12 px-6 font-mono text-sm leading-relaxed">
-                <motion.div
+                <m.div
                   animate={{ y: [-420, 0] }}
-                  transition={{ duration: 10, repeat: Infinity, ease: 'linear' }}
+                  transition={{
+                    duration: 10,
+                    repeat: Infinity,
+                    ease: 'linear',
+                  }}
                   className="space-y-1"
                 >
                   {/* lignes de code colorées (inchangées) */}
@@ -194,11 +211,11 @@ const HeroSection: React.FC = React.memo(() => {
                   <div className="text-purple-400">{`<WebApp performance={true} design={élégant} />`}</div>
                   <div className="text-yellow-400">{`function transformerVisionEnRéalité(client) {`}</div>
                   <div className="text-blue-300">{`  return solutionsSurMesure(client.besoins);`}</div>
-                </motion.div>
+                </m.div>
               </div>
-            </motion.div>
+            </m.div>
 
-            <motion.div
+            <m.div
               style={{ opacity: socialOpacity, scale: socialScale }}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -206,7 +223,7 @@ const HeroSection: React.FC = React.memo(() => {
               className="flex items-center justify-center gap-6 pb-24"
             >
               {socialLinks.map((social, index) => (
-                <motion.a
+                <m.a
                   key={index}
                   href={social.href}
                   target="_blank"
@@ -217,13 +234,13 @@ const HeroSection: React.FC = React.memo(() => {
                   aria-label={social.label}
                 >
                   {social.icon}
-                </motion.a>
+                </m.a>
               ))}
-            </motion.div>
+            </m.div>
           </div>
         </div>
 
-        <motion.div
+        <m.div
           className="absolute bottom-8 left-1/2 transform -translate-x-1/2"
           animate={{ y: [0, 10, 0] }}
           transition={{ duration: 1, repeat: Infinity }}
@@ -236,7 +253,7 @@ const HeroSection: React.FC = React.memo(() => {
           >
             <ChevronDown className="w-6 h-6 text-blue-400 group-hover:text-purple-600 transition-colors" />
           </button>
-        </motion.div>
+        </m.div>
       </div>
     </section>
   );
