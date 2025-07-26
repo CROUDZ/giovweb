@@ -1,0 +1,14 @@
+{
+  "name": "Giovanni Dev | Développeur Web & IA",
+  "short_name": "Giovanni Dev",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#111827",
+  "icons": [
+    {
+      "src": "/favicon.webp",
+      "type": "image/webp"
+    }
+  ]
+}

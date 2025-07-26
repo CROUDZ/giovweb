@@ -1,12 +1,7 @@
-'use client';
-
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { LazyMotion, domAnimation } from 'framer-motion';
 import { StructuredData } from '@/components/StructuredData';
-import { useState } from 'react';
 import Script from 'next/script';
-import Head from 'next/head';
 import { metadata } from '@/lib/seo.config';
+import { ClientProviders } from '@/components/ClientProviders';
 
 export { metadata };
 
@@ -15,11 +10,9 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [queryClient] = useState(() => new QueryClient());
-
   return (
     <html lang="fr">
-      <Head>
+      <head>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXX"
           strategy="lazyOnload"
@@ -39,14 +32,12 @@ export default function RootLayout({
           type="font/woff2"
           crossOrigin="anonymous"
         />
-      </Head>
+      </head>
       <body>
-        <LazyMotion features={domAnimation}>
-          <QueryClientProvider client={queryClient}>
-            <StructuredData />
-            {children}
-          </QueryClientProvider>
-        </LazyMotion>
+        <ClientProviders>
+          <StructuredData />
+          {children}
+        </ClientProviders>
       </body>
     </html>
   );

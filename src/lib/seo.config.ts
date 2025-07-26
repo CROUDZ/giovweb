@@ -16,24 +16,24 @@ export const metadata = {
     'consultant web',
     'développement sur mesure',
   ],
-  metadataBase: new URL('https://giovanni-dev.fr'),
+  metadataBase: new URL('https://portfolio-giov.fr'),
   alternates: {
-    canonical: 'https://giovanni-dev.fr',
+    canonical: 'https://portfolio-giov.fr',
     languages: {
-      'fr-FR': 'https://giovanni-dev.fr',
+      'fr-FR': 'https://portfolio-giov.fr',
     },
   },
   openGraph: {
     type: 'website',
     locale: 'fr_FR',
-    url: 'https://giovanni-dev.fr',
+    url: 'https://portfolio-giov.fr',
     title: 'Giovanni Dev | Développeur Web & IA',
     description:
       "Développeur web freelance spécialisé Next.js et React, créateur de sites web modernes, applications IA et solutions digitales sur mesure. Basé en France, disponible pour vos projets.",
     siteName: 'Giovanni Dev | Développeur Web & IA',
     images: [
       {
-        url: 'https://giovanni-dev.fr/og-image.jpg',
+        url: 'https://portfolio-giov.fr/og-image.jpg',
         width: 1200,
         height: 630,
         alt: 'Giovanni Dev - Développeur Web & IA',
@@ -47,7 +47,7 @@ export const metadata = {
     title: 'Giovanni Dev | Développeur Web & IA',
     description:
       "Développeur web freelance Next.js/React, créateur de sites web et applications IA. Basé en France.",
-    images: ['https://giovanni-dev.fr/og-image.jpg'],
+    images: ['https://portfolio-giov.fr/og-image.jpg'],
   },
   robots: {
     index: true,
@@ -64,14 +64,12 @@ export const metadata = {
   },
   icons: {
     icon: [
-      { url: '/favicon.ico' },
-      { url: '/favicon-32x32.png', sizes: '32x32' },
-      { url: '/favicon-16x16.png', sizes: '16x16' },
+      { url: '/favicon.webp' }
     ],
     apple: [
       { url: '/apple-touch-icon.png', sizes: '180x180' },
     ],
-    shortcut: ['/favicon.ico'],
+    shortcut: ['/favicon.webp'],
   },
   appleWebApp: {
     title: 'Giovanni Dev | Développeur Web & IA',
@@ -79,5 +77,4 @@ export const metadata = {
     capable: true,
   },
   manifest: '/site.webmanifest',
-  themeColor: '#111827',
 };
