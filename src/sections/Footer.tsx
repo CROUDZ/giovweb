@@ -18,7 +18,7 @@ const Footer: React.FC = React.memo(() => {
   }, []);
 
   return (
-    <footer className="bg-gray-950 text-white py-12">
+    <footer className="bg-black text-white py-12">
       <div className="container mx-auto px-4 lg:px-8">
         <div className="flex flex-col md:flex-row flex-wrap justify-between items-center gap-8 md:gap-0">
           <div className="mb-6 md:mb-0 w-full md:w-auto flex-shrink-0">
@@ -28,7 +28,7 @@ const Footer: React.FC = React.memo(() => {
               </div>
               <span className="text-xl md:text-2xl font-bold">GiovDev</span>
             </div>
-            <p className="text-gray-400 max-w-md text-center md:text-left text-sm md:text-base">
+            <p className="text-gray-200 max-w-md text-center md:text-left text-sm md:text-base">
               Développeur full-stack passionné par la création
               d&apos;expériences numériques exceptionnelles.
             </p>
@@ -51,10 +51,10 @@ const Footer: React.FC = React.memo(() => {
         </div>
 
         <div className="mt-8 pt-8 border-t border-gray-800 text-center">
-          <p className="text-gray-400 text-xs md:text-base">
+          <p className="text-gray-200 text-xs md:text-base">
             &copy; {new Date().getFullYear()} JeanDev. Tous droits réservés.
           </p>
-          <p className="text-gray-500 text-xs md:text-sm mt-2">
+          <p className="text-gray-200 text-xs md:text-sm mt-2">
             Conçu avec ❤️ en utilisant Next.js, TypeScript et Tailwind CSS
           </p>
         </div>

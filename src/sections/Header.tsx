@@ -200,6 +200,7 @@ const Header = () => {
                       <button
                         key={item.id}
                         onClick={() => handleNavClick(item.id)}
+                        aria-label={`Aller à la section ${item.label}`}
                         className={cn(
                           'relative px-6 py-3 font-medium rounded-full group overflow-hidden focus:outline-none transition-colors duration-200',
                           activeSection === item.id
@@ -215,9 +216,12 @@ const Header = () => {
                     );
                   })}
                 </nav>
-                {/* Bouton menu mobile simplifié */}
+                {/* Bouton menu mobile avec accessibilité corrigée */}
                 <button
                   onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                  aria-label={mobileMenuOpen ? "Fermer le menu de navigation" : "Ouvrir le menu de navigation"}
+                  aria-expanded={mobileMenuOpen}
+                  aria-controls="mobile-menu"
                   className="md:hidden p-3 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-600 text-white shadow-lg focus:outline-none"
                 >
                   {mobileMenuOpen ? (
@@ -232,13 +236,14 @@ const Header = () => {
             <AnimatePresence>
               {mobileMenuOpen && (
                 <m.div
+                  id="mobile-menu"
                   initial={{ opacity: 0, height: 0, y: -10 }}
                   animate={{ opacity: 1, height: 'auto', y: 0 }}
                   exit={{ opacity: 0, height: 0, y: -10 }}
                   transition={{ duration: 0.2, ease: 'easeOut' }}
                   className="md:hidden bg-gray-900/95 backdrop-blur-xl border-t border-gray-700/50 shadow-2xl"
                 >
-                  <nav className="container mx-auto px-4 py-6">
+                  <nav className="container mx-auto px-4 py-6" role="navigation" aria-label="Menu de navigation mobile">
                     {navItems.map((item) => {
                       const IconComponent = item.icon;
                       return (
@@ -248,6 +253,7 @@ const Header = () => {
                             handleNavClick(item.id);
                             setMobileMenuOpen(false);
                           }}
+                          aria-label={`Aller à la section ${item.label}`}
                           className={cn(
                             'flex items-center space-x-4 w-full text-left px-6 py-4 rounded-2xl font-medium mb-2 group focus:outline-none transition-colors duration-200',
                             activeSection === item.id
@@ -293,13 +299,14 @@ const Header = () => {
                     </span>
                   </div>
                   {/* Navigation Desktop simplifiée */}
-                  <nav className="hidden md:flex items-center space-x-2">
+                  <nav className="hidden md:flex items-center space-x-2" role="navigation" aria-label="Menu de navigation principal">
                     {navItems.map((item) => {
                       const IconComponent = item.icon;
                       return (
                         <button
                           key={item.id}
                           onClick={() => handleNavClick(item.id)}
+                          aria-label={`Aller à la section ${item.label}`}
                           className={cn(
                             'relative px-6 py-3 font-medium rounded-full group overflow-hidden focus:outline-none transition-colors duration-200',
                             activeSection === item.id
@@ -315,9 +322,12 @@ const Header = () => {
                       );
                     })}
                   </nav>
-                  {/* Bouton menu mobile simplifié */}
+                  {/* Bouton menu mobile avec accessibilité corrigée */}
                   <button
                     onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                    aria-label={mobileMenuOpen ? "Fermer le menu de navigation" : "Ouvrir le menu de navigation"}
+                    aria-expanded={mobileMenuOpen}
+                    aria-controls="mobile-menu"
                     className="md:hidden p-3 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-600 text-white shadow-lg focus:outline-none"
                   >
                     {mobileMenuOpen ? (
@@ -332,13 +342,14 @@ const Header = () => {
               <AnimatePresence>
                 {mobileMenuOpen && (
                   <m.div
+                    id="mobile-menu"
                     initial={{ opacity: 0, height: 0, y: -10 }}
                     animate={{ opacity: 1, height: 'auto', y: 0 }}
                     exit={{ opacity: 0, height: 0, y: -10 }}
                     transition={{ duration: 0.2, ease: 'easeOut' }}
                     className="md:hidden bg-gray-900/95 backdrop-blur-xl border-t border-gray-700/50 shadow-2xl"
                   >
-                    <nav className="container mx-auto px-4 py-6">
+                    <nav className="container mx-auto px-4 py-6" role="navigation" aria-label="Menu de navigation mobile">
                       {navItems.map((item) => {
                         const IconComponent = item.icon;
                         return (
@@ -348,6 +359,7 @@ const Header = () => {
                               handleNavClick(item.id);
                               setMobileMenuOpen(false);
                             }}
+                            aria-label={`Aller à la section ${item.label}`}
                             className={cn(
                               'flex items-center space-x-4 w-full text-left px-6 py-4 rounded-2xl font-medium mb-2 group focus:outline-none transition-colors duration-200',
                               activeSection === item.id
