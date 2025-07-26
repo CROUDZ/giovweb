@@ -1,14 +1,36 @@
 "use client";
 
 import dynamic from 'next/dynamic';
+import Loader from '@/components/Loader';
 
-const Header = dynamic(() => import('@/sections/Header'), { ssr: false });
-const HeroSection = dynamic(() => import('@/sections/HeroSection'), { ssr: false });
-const About = dynamic(() => import('@/sections/About'), { ssr: false });
-const Skill = dynamic(() => import('@/sections/Skill'), { ssr: false });
-const Project = dynamic(() => import('@/sections/Service'), { ssr: false });
-const Contact = dynamic(() => import('@/sections/Contact'), { ssr: false });
-const Footer = dynamic(() => import('@/sections/Footer'), { ssr: false });
+const Header = dynamic(() => import('@/sections/Header'), {
+  loading: () => <Loader />,
+  ssr: false,
+});
+const HeroSection = dynamic(() => import('@/sections/HeroSection'), {
+  loading: () => <Loader />,
+  ssr: false,
+});
+const About = dynamic(() => import('@/sections/About'), {
+  loading: () => <Loader />,
+  ssr: false,
+});
+const Skill = dynamic(() => import('@/sections/Skill'), {
+  loading: () => <Loader />,
+  ssr: false,
+});
+const Project = dynamic(() => import('@/sections/Service'), {
+  loading: () => <Loader />,
+  ssr: false,
+});
+const Contact = dynamic(() => import('@/sections/Contact'), {
+  loading: () => <Loader />,
+  ssr: false,
+});
+const Footer = dynamic(() => import('@/sections/Footer'), {
+  loading: () => <Loader />,
+  ssr: false,
+});
 
 export default function PortfolioClient() {
   return (

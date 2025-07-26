@@ -38,7 +38,7 @@ const transporter = nodemailer.createTransport({
   tls: {
     rejectUnauthorized: false,
   },
-  debug: true,
+  debug: false,
   logger: true,
 });
 

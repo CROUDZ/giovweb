@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Mail,
@@ -10,7 +10,6 @@ import {
   User,
   Send,
 } from 'lucide-react';
-import { useState } from 'react';
 import { cn } from '../lib/utils';
 
 import GithubSvg from '@/assets/github.svg';
@@ -22,7 +21,7 @@ interface FormErrors {
   message?: string;
 }
 
-const Contact: React.FC = () => {
+const Contact: React.FC = React.memo(() => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -60,16 +59,10 @@ const Contact: React.FC = () => {
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target;
-    setFormData({
-      ...formData,
-      [name]: value,
-    });
+    setFormData(prev => ({ ...prev, [name]: value }));
 
     if (errors[name as keyof FormErrors]) {
-      setErrors({
-        ...errors,
-        [name]: undefined,
-      });
+      setErrors(prev => ({ ...prev, [name]: undefined }));
     }
 
     if (successMessage) {
@@ -77,55 +70,40 @@ const Contact: React.FC = () => {
     }
   };
 
-const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
 
-  if (!validateForm()) return;
+    if (!validateForm()) return;
 
-  setIsSubmitting(true);
+    setIsSubmitting(true);
 
-  try {
-    const res = await fetch('/api/send-email', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(formData),
-    });
+    try {
+      const res = await fetch('/api/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
 
-    const data = await res.json();
+      const data = await res.json();
 
-    if (!res.ok) {
-      throw new Error(data.error || 'Erreur lors de l’envoi de l’email.');
+      if (!res.ok) {
+        throw new Error(data.error || 'Erreur lors de l’envoi de l’email.');
+      }
+
+      setIsSubmitting(false);
+      setFormData({ name: '', email: '', message: '' });
+      setErrors({});
+      setSuccessMessage('Message envoyé avec succès ! Je vous répondrai dans les plus brefs délais.');
+    } catch (err: any) {
+      console.error(err);
+      setIsSubmitting(false);
+      setErrors({
+        message: err.message || 'Une erreur est survenue. Veuillez réessayer.',
+      });
     }
-
-    setIsSubmitting(false);
-    setFormData({ name: '', email: '', message: '' });
-    setErrors({});
-    setSuccessMessage(
-      'Message envoyé avec succès ! Je vous répondrai dans les plus brefs délais.'
-    );
-  } catch (err: any) {
-    console.error(err);
-    setIsSubmitting(false);
-    setErrors({
-      message: err.message || 'Une erreur est survenue. Veuillez réessayer.',
-    });
-  }
-};
-
+  };
 
   const contactMethods = [
-    /*{
-      icon: <SiLinkedin className="w-8 h-8" />,
-      title: 'LinkedIn',
-      description: 'Connectons-nous professionnellement',
-      subtitle: 'Réponse sous 24h',
-      href: 'https://www.linkedin.com/in/giovanni-di-via-b2ba08291',
-      color: 'from-blue-600 to-blue-800',
-      hoverColor: 'hover:from-blue-500 hover:to-blue-700',
-      primary: true,
-    },*/
     {
       icon: <DiscordSvg className="w-8 h-8" />,
       title: 'Discord',
@@ -162,6 +140,7 @@ const handleSubmit = async (e: React.FormEvent) => {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true, margin: '-100px' }}
           transition={{ staggerChildren: 0.1 }}
+          style={{ opacity: 0 }} // fallback pour éviter flash
         >
           {/* Header */}
           <motion.div
@@ -196,9 +175,7 @@ const handleSubmit = async (e: React.FormEvent) => {
           >
             <div className="text-center mb-8">
               <h3 className="text-2xl font-bold mb-2">Contact direct</h3>
-              <p className="text-gray-400">
-                Pour une réponse rapide et personnalisée
-              </p>
+              <p className="text-gray-400">Pour une réponse rapide et personnalisée</p>
             </div>
 
             <div className="flex flex-row flex-wrap justify-center gap-6 max-w-4xl mx-auto">
@@ -220,17 +197,13 @@ const handleSubmit = async (e: React.FormEvent) => {
 
                   <div className="relative z-10">
                     <div className="flex items-center justify-between mb-4">
-                      <div className="p-3 bg-white/10 rounded-xl backdrop-blur-sm">
-                        {method.icon}
-                      </div>
+                      <div className="p-3 bg-white/10 rounded-xl backdrop-blur-sm">{method.icon}</div>
                       <ExternalLink className="w-5 h-5 opacity-60 group-hover:opacity-100 transition-opacity" />
                     </div>
 
                     <h4 className="text-2xl font-bold mb-2">{method.title}</h4>
                     <p className="text-white/80 mb-3">{method.description}</p>
-                    <p className="text-sm text-white/60 font-medium">
-                      {method.subtitle}
-                    </p>
+                    <p className="text-sm text-white/60 font-medium">{method.subtitle}</p>
                   </div>
                 </motion.a>
               ))}
@@ -282,8 +255,9 @@ const handleSubmit = async (e: React.FormEvent) => {
                   </motion.div>
                 )}
 
-                <form onSubmit={handleSubmit} className="space-y-6">
+                <form onSubmit={handleSubmit} className="space-y-6" noValidate>
                   <div className="grid md:grid-cols-2 gap-6">
+                    {/* Nom */}
                     <div>
                       <label
                         htmlFor="name"
@@ -318,6 +292,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                       )}
                     </div>
 
+                    {/* Email */}
                     <div>
                       <label
                         htmlFor="email"
@@ -353,6 +328,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                     </div>
                   </div>
 
+                  {/* Message */}
                   <div>
                     <label
                       htmlFor="message"
@@ -412,6 +388,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                 </form>
               </div>
             </motion.div>
+
             {/* Informations supplémentaires */}
             <motion.div
               initial={{ opacity: 0, x: -20 }}
@@ -429,13 +406,9 @@ const handleSubmit = async (e: React.FormEvent) => {
                 <div className="lg:space-x-16 flex lg:flex-row flex-col space-y-6 justify-start">
                   {additionalInfo.map((info, index) => (
                     <div key={index} className="flex items-start gap-4">
-                      <div className={cn('p-2 rounded-lg', info.color)}>
-                        {info.icon}
-                      </div>
+                      <div className={cn('p-2 rounded-lg', info.color)}>{info.icon}</div>
                       <div>
-                        <h4 className="font-medium text-gray-200 mb-1">
-                          {info.title}
-                        </h4>
+                        <h4 className="font-medium text-gray-200 mb-1">{info.title}</h4>
                         {info.href ? (
                           <a
                             href={info.href}
@@ -447,9 +420,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                             <ExternalLink className="w-3 h-3" />
                           </a>
                         ) : (
-                          <p className="text-gray-400 text-sm">
-                            {info.description}
-                          </p>
+                          <p className="text-gray-400 text-sm">{info.description}</p>
                         )}
                       </div>
                     </div>
@@ -462,6 +433,6 @@ const handleSubmit = async (e: React.FormEvent) => {
       </div>
     </section>
   );
-};
+});
 
 export default Contact;

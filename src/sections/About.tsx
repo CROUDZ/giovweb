@@ -1,9 +1,10 @@
-"use client";
+'use client';
 
 import React from 'react';
 import { motion } from 'framer-motion';
 
-const About: React.FC = () => {
+// Memo pour éviter rerender si props identiques (ici pas de props donc simple)
+const About: React.FC = React.memo(() => {
   return (
     <section id="a-propos" className="py-20 lg:py-32 bg-gray-800/50">
       <div className="flex justify-center items-center mx-auto px-4 lg:px-8">
@@ -12,6 +13,7 @@ const About: React.FC = () => {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
           transition={{ staggerChildren: 0.2 }}
+          style={{ opacity: 0 }}
         >
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -62,6 +64,6 @@ const About: React.FC = () => {
       </div>
     </section>
   );
-};
+});
 
 export default About;

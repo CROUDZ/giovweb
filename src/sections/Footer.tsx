@@ -1,16 +1,22 @@
-"use client";
+'use client';
 
-import React from 'react';
+import React, { useCallback } from 'react';
 import { scrollToSection } from '@/lib/utils';
 
-const Footer: React.FC = () => {
-  const navItems = [
-    { id: 'accueil', label: 'Accueil' },
-    { id: 'a-propos', label: 'À propos' },
-    { id: 'competences', label: 'Compétences' },
-    { id: 'projets', label: 'Projets' },
-    { id: 'contact', label: 'Contact' },
-  ];
+const navItems = [
+  { id: 'accueil', label: 'Accueil' },
+  { id: 'a-propos', label: 'À propos' },
+  { id: 'competences', label: 'Compétences' },
+  { id: 'projets', label: 'Projets' },
+  { id: 'contact', label: 'Contact' },
+];
+
+const Footer: React.FC = React.memo(() => {
+  // Memoiser la fonction de scroll pour éviter de la recréer à chaque rendu
+  const handleClick = useCallback((id: string) => {
+    scrollToSection(id);
+  }, []);
+
   return (
     <footer className="bg-gray-950 text-white py-12">
       <div className="container mx-auto px-4 lg:px-8">
@@ -23,7 +29,7 @@ const Footer: React.FC = () => {
               <span className="text-xl md:text-2xl font-bold">GiovDev</span>
             </div>
             <p className="text-gray-400 max-w-md text-center md:text-left text-sm md:text-base">
-              Développeur full-stack passionné par la création d'expériences
+              Développeur full-stack passionné par la création d&apos;expériences
               numériques exceptionnelles.
             </p>
           </div>
@@ -33,8 +39,9 @@ const Footer: React.FC = () => {
               {navItems.map((item) => (
                 <button
                   key={item.id}
-                  onClick={() => scrollToSection(item.id)}
+                  onClick={() => handleClick(item.id)}
                   className="text-gray-300 hover:text-white transition-colors text-base md:text-lg px-2 py-1"
+                  type="button"
                 >
                   {item.label}
                 </button>
@@ -54,6 +61,6 @@ const Footer: React.FC = () => {
       </div>
     </footer>
   );
-};
+});
 
 export default Footer;
