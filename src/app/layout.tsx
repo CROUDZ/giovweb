@@ -1,7 +1,8 @@
 'use client';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { LazyMotion, domAnimation, m } from 'framer-motion';
+import { LazyMotion, domAnimation } from 'framer-motion';
+import { StructuredData } from '@/components/StructuredData';
 import { useState } from 'react';
 import Script from 'next/script';
 import Head from 'next/head';
@@ -39,6 +40,7 @@ export default function RootLayout({
       <body>
         <LazyMotion features={domAnimation}>
           <QueryClientProvider client={queryClient}>
+            <StructuredData />
             {children}
           </QueryClientProvider>
         </LazyMotion>
