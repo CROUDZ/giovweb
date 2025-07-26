@@ -78,7 +78,7 @@ const Header = () => {
       'contact',
     ];
 
-    let scrollTimeout: NodeJS.Timeout | null = null;
+    const scrollTimeout: NodeJS.Timeout | null = null;
 
     // Fonction pour déterminer la section active basée sur la position de scroll
     const updateActiveSection = () => {
@@ -383,5 +383,7 @@ const Header = () => {
     </>
   );
 };
+
+Header.displayName = 'Header';
 
 export default Header;

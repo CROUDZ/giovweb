@@ -96,11 +96,15 @@ const Contact: React.FC = React.memo(() => {
       setSuccessMessage(
         'Message envoyé avec succès ! Je vous répondrai dans les plus brefs délais.'
       );
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
       setIsSubmitting(false);
+      let errorMessage = 'Une erreur est survenue. Veuillez réessayer.';
+      if (err instanceof Error) {
+        errorMessage = err.message || errorMessage;
+      }
       setErrors({
-        message: err.message || 'Une erreur est survenue. Veuillez réessayer.',
+        message: errorMessage,
       });
     }
   };
@@ -418,5 +422,7 @@ const Contact: React.FC = React.memo(() => {
     </section>
   );
 });
+
+Contact.displayName = 'Contact';
 
 export default Contact;

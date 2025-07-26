@@ -9,7 +9,6 @@ import {
   Database,
   Smartphone,
   Code2,
-  Palette,
 } from 'lucide-react';
 
 const Skill: React.FC = () => {
@@ -129,5 +128,7 @@ const Skill: React.FC = () => {
     </section>
   );
 };
+
+Skill.displayName = 'Skill';
 
 export default Skill;

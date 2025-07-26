@@ -259,4 +259,7 @@ const HeroSection: React.FC = React.memo(() => {
   );
 });
 
+
+HeroSection.displayName = 'HeroSection';
+
 export default HeroSection;

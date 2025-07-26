@@ -187,7 +187,7 @@ const Services: React.FC = () => {
 
         {/* Services Cards */}
         <div className="grid md:grid-cols-3 gap-8 mb-16">
-          {services.map((service, index) => (
+          {services.map((service) => (
             <div
               key={service.id}
               className={cn(
@@ -348,5 +348,7 @@ const Services: React.FC = () => {
     </section>
   );
 };
+
+Services.displayName = 'Services';
 
 export default Services;
