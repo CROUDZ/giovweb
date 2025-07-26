@@ -101,57 +101,38 @@ const Services: React.FC = () => {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.4 }} // réduit la durée
           className="text-center mb-16 max-w-4xl mx-auto"
         >
-          <motion.span
+          <span
             className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-full text-sm font-medium mb-6 shadow-lg"
-            initial={{ scale: 0.9 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.2, type: 'spring' }}
           >
             <Zap className="w-4 h-4 mr-2" />
             Solutions sur-mesure
-          </motion.span>
+          </span>
 
-          <motion.h2
+          <h2
             className="text-4xl md:text-6xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-white via-blue-100 to-purple-100"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
           >
             Votre présence digitale,
             <br />
             <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400">
               votre succès
             </span>
-          </motion.h2>
+          </h2>
 
-          <motion.p
-            className="text-xl text-gray-300 leading-relaxed"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.6 }}
-          >
+          <p className="text-xl text-gray-300 leading-relaxed">
             Chaque projet est unique. Découvrez nos formules et obtenez un devis
             personnalisé gratuit.
-          </motion.p>
+          </p>
         </motion.div>
 
         {/* Benefits */}
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.2, staggerChildren: 0.1 }}
-        >
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-20">
           {benefits.map((benefit, index) => (
-            <motion.div
+            <div
               key={index}
-              className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10 text-center"
-              whileHover={{ y: -5, scale: 1.005 }}
-              transition={{ type: 'spring', stiffness: 300 }}
+              className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10 text-center hover:-translate-y-1 transition-transform duration-200"
             >
               <div className="text-blue-400 mb-4 flex justify-center">
                 {benefit.icon}
@@ -160,17 +141,13 @@ const Services: React.FC = () => {
                 {benefit.title}
               </h3>
               <p className="text-gray-400 text-sm">{benefit.desc}</p>
-            </motion.div>
+            </div>
           ))}
-        </motion.div>
+        </div>
 
         {/* Price Disclaimer */}
-        <motion.div
+        <div
           className="bg-gradient-to-r from-amber-500/10 to-orange-500/10 backdrop-blur-sm rounded-2xl p-6 mb-12 border border-amber-500/20 max-w-4xl mx-auto"
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.2 }}
         >
           <div className="flex flex-col md:flex-row items-center text-center md:text-left">
             <div className="mr-4 text-amber-400 mb-4 md:mb-0 flex-shrink-0">
@@ -212,24 +189,19 @@ const Services: React.FC = () => {
               </p>
             </div>
           </div>
-        </motion.div>
+        </div>
 
         {/* Services Cards */}
         <div className="grid md:grid-cols-3 gap-8 mb-16">
           {services.map((service, index) => (
-            <motion.div
+            <div
               key={service.id}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              viewport={{ once: true }}
               className={cn(
-                'relative bg-white/5 backdrop-blur-sm rounded-3xl border border-white/10 overflow-hidden group cursor-pointer transition-all duration-300',
+                'relative bg-white/5 backdrop-blur-sm rounded-3xl border border-white/10 overflow-hidden group cursor-pointer transition-all duration-200',
                 service.popular &&
                   'ring-2 ring-purple-500/50 shadow-2xl shadow-purple-500/20 scale-105'
               )}
               onClick={() => scrollToSection('contact')}
-              whileHover={{ y: -10 }}
             >
               {service.popular && (
                 <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 z-10">
@@ -243,7 +215,7 @@ const Services: React.FC = () => {
               {/* Background Gradient */}
               <div
                 className={cn(
-                  'absolute inset-0 bg-gradient-to-br opacity-0 group-hover:opacity-100 transition-opacity duration-300',
+                  'absolute inset-0 bg-gradient-to-br opacity-0 group-hover:opacity-100 transition-opacity duration-200',
                   service.bgGradient
                 )}
               />
@@ -303,44 +275,36 @@ const Services: React.FC = () => {
                 </div>
 
                 {/* CTA Button */}
-                <motion.button
+                <button
                   className={cn(
                     'w-full py-3 px-6 rounded-xl font-bold transition-all flex items-center justify-center text-white shadow-lg',
                     'bg-gradient-to-r hover:shadow-xl transform cursor-pointer',
                     service.gradient
                   )}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.95 }}
                   onClick={() => scrollToSection('contact')}
                 >
                   Démarrer mon projet
                   <ArrowRight className="ml-2 w-4 h-4" />
-                </motion.button>
+                </button>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
 
         {/* CTA Section */}
-        <motion.div
+        <div
           className="bg-gradient-to-r from-blue-600/20 to-purple-600/20 backdrop-blur-sm rounded-3xl p-8 md:p-12 border border-blue-500/20 text-center relative overflow-hidden"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
         >
           {/* Background decoration */}
           <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-full blur-2xl"></div>
           <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-full blur-2xl"></div>
 
           <div className="relative z-10 max-w-3xl mx-auto">
-            <motion.div
+            <div
               className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 text-white mb-6 shadow-xl"
-              whileHover={{ rotate: 360 }}
-              transition={{ duration: 0.5 }}
             >
               <MessageCircle className="w-10 h-10" />
-            </motion.div>
+            </div>
 
             <h3 className="text-3xl md:text-4xl font-bold text-white mb-4">
               Prêt à démarrer votre projet ?
@@ -359,15 +323,13 @@ const Services: React.FC = () => {
             </p>
 
             <div className="flex flex-col sm:flex-row justify-center gap-4">
-              <motion.button
+              <button
                 className="px-8 py-4 bg-gradient-to-r from-blue-500 to-purple-600 text-white font-bold rounded-xl flex items-center justify-center gap-3 shadow-xl hover:shadow-2xl text-lg"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
                 onClick={() => scrollToSection('contact')}
               >
                 <MessageCircle className="w-5 h-5" />
                 Connaître le prix réel de mon projet
-              </motion.button>
+              </button>
             </div>
 
             <p className="text-sm text-gray-400 mt-4">
@@ -375,15 +337,11 @@ const Services: React.FC = () => {
               Conseils personnalisés
             </p>
           </div>
-        </motion.div>
+        </div>
 
         {/* Guarantee */}
-        <motion.div
+        <div
           className="mt-16 text-center max-w-2xl mx-auto"
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5 }}
-          viewport={{ once: true }}
         >
           <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-green-500/20">
             <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-green-500/20 text-green-400 mb-4">
@@ -397,7 +355,7 @@ const Services: React.FC = () => {
               est notre priorité.
             </p>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

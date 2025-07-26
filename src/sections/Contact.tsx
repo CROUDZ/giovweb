@@ -136,18 +136,16 @@ const Contact: React.FC = React.memo(() => {
     <section id="contact" className="py-20 lg:py-32">
       <div className="container mx-auto px-4 lg:px-8">
         <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true, margin: '-100px' }}
-          transition={{ staggerChildren: 0.1 }}
+          initial={false}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.3 }}
           style={{ opacity: 0 }} // fallback pour éviter flash
         >
           {/* Header */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
+            initial={false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
             className="text-center mb-16"
           >
             <span className="inline-block px-4 py-2 bg-blue-900/20 text-blue-400 rounded-full text-sm font-medium mb-4">
@@ -167,10 +165,9 @@ const Contact: React.FC = React.memo(() => {
 
           {/* Contact rapide */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
+            initial={false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
             className="mb-16"
           >
             <div className="text-center mb-8">
@@ -180,18 +177,17 @@ const Contact: React.FC = React.memo(() => {
 
             <div className="flex flex-row flex-wrap justify-center gap-6 max-w-4xl mx-auto">
               {contactMethods.map((method, index) => (
-                <motion.a
+                <a
                   key={index}
                   href={method.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  whileHover={{ y: -5, scale: 1.01 }}
-                  whileTap={{ scale: 0.98 }}
                   className={cn(
-                    'group relative p-8 bg-gradient-to-br rounded-2xl border border-gray-700/50 hover:border-gray-600 transition-all duration-300 overflow-hidden',
+                    'group relative p-8 bg-gradient-to-br rounded-2xl border border-gray-700/50 hover:border-gray-600 transition-all duration-200 overflow-hidden',
                     method.color,
                     method.hoverColor
                   )}
+                  style={{ transition: 'transform 0.15s' }}
                 >
                   <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
@@ -205,34 +201,27 @@ const Contact: React.FC = React.memo(() => {
                     <p className="text-white/80 mb-3">{method.description}</p>
                     <p className="text-sm text-white/60 font-medium">{method.subtitle}</p>
                   </div>
-                </motion.a>
+                </a>
               ))}
             </div>
           </motion.div>
 
           {/* Séparateur "OU" */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            className="flex items-center justify-center mb-16"
-          >
+          <div className="flex items-center justify-center mb-16">
             <div className="flex-1 h-px bg-gradient-to-r from-transparent to-gray-600"></div>
             <div className="px-8 py-3 bg-gray-800 border border-gray-700 rounded-full">
               <span className="text-gray-300 font-medium">OU</span>
             </div>
             <div className="flex-1 h-px bg-gradient-to-l from-transparent to-gray-600"></div>
-          </motion.div>
+          </div>
 
           {/* Formulaire et informations */}
           <div className="flex flex-col justify-center gap-8 max-w-7xl mx-auto">
             {/* Formulaire de contact */}
             <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.2 }}
+              initial={false}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.3 }}
               className="lg:col-span-2"
             >
               <div className="bg-gradient-to-br from-blue-900/10 to-purple-900/10 p-8 lg:p-12 rounded-2xl border border-gray-700/50">
@@ -243,16 +232,12 @@ const Contact: React.FC = React.memo(() => {
 
                 {/* Message de succès */}
                 {successMessage && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="mb-6 p-4 bg-green-900/20 border border-green-800 rounded-xl flex items-start gap-3"
-                  >
+                  <div className="mb-6 p-4 bg-green-900/20 border border-green-800 rounded-xl flex items-start gap-3 transition-opacity duration-200">
                     <div className="p-1 bg-green-900/50 rounded-full">
                       <Mail className="w-4 h-4 text-green-400" />
                     </div>
                     <p className="text-green-200 text-sm">{successMessage}</p>
-                  </motion.div>
+                  </div>
                 )}
 
                 <form onSubmit={handleSubmit} className="space-y-6" noValidate>
@@ -281,14 +266,10 @@ const Contact: React.FC = React.memo(() => {
                         placeholder="Votre nom complet"
                       />
                       {errors.name && (
-                        <motion.p
-                          initial={{ opacity: 0, y: -5 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          className="mt-2 text-sm text-red-400 flex items-center gap-2"
-                        >
+                        <p className="mt-2 text-sm text-red-400 flex items-center gap-2 transition-opacity duration-200">
                           <AlertCircle className="w-4 h-4" />
                           {errors.name}
-                        </motion.p>
+                        </p>
                       )}
                     </div>
 
@@ -316,14 +297,10 @@ const Contact: React.FC = React.memo(() => {
                         placeholder="votre@email.com"
                       />
                       {errors.email && (
-                        <motion.p
-                          initial={{ opacity: 0, y: -5 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          className="mt-2 text-sm text-red-400 flex items-center gap-2"
-                        >
+                        <p className="mt-2 text-sm text-red-400 flex items-center gap-2 transition-opacity duration-200">
                           <AlertCircle className="w-4 h-4" />
                           {errors.email}
-                        </motion.p>
+                        </p>
                       )}
                     </div>
                   </div>
@@ -355,23 +332,17 @@ const Contact: React.FC = React.memo(() => {
                       placeholder="Décrivez votre projet, vos besoins ou posez-moi vos questions..."
                     />
                     {errors.message && (
-                      <motion.p
-                        initial={{ opacity: 0, y: -5 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="mt-2 text-sm text-red-400 flex items-center gap-2"
-                      >
+                      <p className="mt-2 text-sm text-red-400 flex items-center gap-2 transition-opacity duration-200">
                         <AlertCircle className="w-4 h-4" />
                         {errors.message}
-                      </motion.p>
+                      </p>
                     )}
                   </div>
 
-                  <motion.button
+                  <button
                     type="submit"
                     disabled={isSubmitting}
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="w-full px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    className="w-full px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                   >
                     {isSubmitting ? (
                       <>
@@ -384,17 +355,16 @@ const Contact: React.FC = React.memo(() => {
                         Envoyer le message
                       </>
                     )}
-                  </motion.button>
+                  </button>
                 </form>
               </div>
             </motion.div>
 
             {/* Informations supplémentaires */}
             <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.2 }}
+              initial={false}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.3 }}
               className="lg:col-span-1"
             >
               <div className="bg-gradient-to-br from-gray-900/50 to-gray-800/50 p-8 rounded-2xl border border-gray-700/50 h-fit">
