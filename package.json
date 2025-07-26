@@ -3,10 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --turbo",
+    "dev:webpack": "next dev",
+    "build:webpack": "next build",
+    "analyze": "cross-env ANALYZE=true next build",
     "format": "prettier --write .",
     "clean": "rm -rf dist .next node_modules",
-    "build": "next build",
+    "build": "next build --turbo",
     "start": "next start",
     "lint": "next lint"
   },
