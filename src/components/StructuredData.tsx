@@ -25,7 +25,7 @@ export function StructuredData() {
             addressCountry: 'FR',
           },
           description:
-            "Développeur web freelance spécialisé Next.js et React, créateur de sites web, applications IA et solutions digitales sur mesure. Basé en France.",
+            'Développeur web freelance spécialisé Next.js et React, créateur de sites web, applications IA et solutions digitales sur mesure. Basé en France.',
         }),
       }}
     />

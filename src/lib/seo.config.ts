@@ -1,7 +1,7 @@
 export const metadata = {
   title: 'Giovanni Dev | Développeur Web & IA',
   description:
-    "Développeur web freelance spécialisé Next.js et React, créateur de sites web modernes, applications IA et solutions digitales sur mesure. Basé en France, disponible pour vos projets.",
+    'Développeur web freelance spécialisé Next.js et React, créateur de sites web modernes, applications IA et solutions digitales sur mesure. Basé en France, disponible pour vos projets.',
   keywords: [
     'développeur web freelance',
     'créateur de site web',
@@ -29,7 +29,7 @@ export const metadata = {
     url: 'https://portfolio-giov.fr',
     title: 'Giovanni Dev | Développeur Web & IA',
     description:
-      "Développeur web freelance spécialisé Next.js et React, créateur de sites web modernes, applications IA et solutions digitales sur mesure. Basé en France, disponible pour vos projets.",
+      'Développeur web freelance spécialisé Next.js et React, créateur de sites web modernes, applications IA et solutions digitales sur mesure. Basé en France, disponible pour vos projets.',
     siteName: 'Giovanni Dev | Développeur Web & IA',
     images: [
       {
@@ -46,7 +46,7 @@ export const metadata = {
     creator: '@giovannidvia',
     title: 'Giovanni Dev | Développeur Web & IA',
     description:
-      "Développeur web freelance Next.js/React, créateur de sites web et applications IA. Basé en France.",
+      'Développeur web freelance Next.js/React, créateur de sites web et applications IA. Basé en France.',
     images: ['https://portfolio-giov.fr/og-image.jpg'],
   },
   robots: {
@@ -63,12 +63,8 @@ export const metadata = {
     },
   },
   icons: {
-    icon: [
-      { url: '/favicon.webp' }
-    ],
-    apple: [
-      { url: '/apple-touch-icon.png', sizes: '180x180' },
-    ],
+    icon: [{ url: '/favicon.webp' }],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
     shortcut: ['/favicon.webp'],
   },
   appleWebApp: {

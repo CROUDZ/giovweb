@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import React from 'react';
 import { m } from 'framer-motion';
@@ -109,10 +109,7 @@ const Skill: React.FC = () => {
                 <div className="space-y-3">
                   {skill.technologies.map((tech, techIndex) => (
                     // Suppression de l'animation individuelle pour chaque technologie
-                    <div
-                      key={techIndex}
-                      className="flex items-center"
-                    >
+                    <div key={techIndex} className="flex items-center">
                       <CheckCircle className="w-4 h-4 text-green-500 mr-3" />
                       <span className="text-gray-600 dark:text-gray-300">
                         {tech}
