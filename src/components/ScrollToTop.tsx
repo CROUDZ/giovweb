@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { FaArrowUp } from 'react-icons/fa';
+import { ArrowUp } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
 export default function ScrollToTop() {
@@ -40,7 +40,7 @@ export default function ScrollToTop() {
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
         >
-          <FaArrowUp className="text-lg" />
+          <ArrowUp className="text-lg" />
         </motion.button>
       )}
     </>

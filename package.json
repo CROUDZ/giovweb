@@ -6,7 +6,7 @@
     "dev": "next dev --turbo",
     "dev:webpack": "next dev",
     "build:webpack": "next build",
-    "analyze": "cross-env ANALYZE=true next build",
+    "analyze": "ANALYZE=true next build",
     "format": "prettier --write .",
     "clean": "rm -rf dist .next node_modules",
     "build": "next build --turbo",
@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",
+    "@next/bundle-analyzer": "^15.4.4",
     "@trpc/client": "^11.0.4",
     "@trpc/next": "^11.0.4",
     "@trpc/react-query": "^11.0.4",
@@ -28,12 +29,12 @@
     "prettier": "^3.6.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-icons": "^5.5.0",
     "tailwind-merge": "^3.3.1",
     "zod": "^4.0.10"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@svgr/webpack": "^8.1.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/nodemailer": "^6.4.17",

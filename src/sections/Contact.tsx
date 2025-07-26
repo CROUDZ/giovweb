@@ -10,11 +10,12 @@ import {
   Clock,
   Send,
 } from 'lucide-react';
-import { SiGithub, SiLinkedin } from 'react-icons/si';
 import { useState } from 'react';
 import { cn } from '../lib/utils';
-import { FaDiscord } from 'react-icons/fa';
 import { trpc } from '@/lib/trpc';
+
+import GithubSvg from '@/assets/github.svg';
+import DiscordSvg from '@/assets/discord.svg';
 
 interface FormErrors {
   name?: string;
@@ -118,7 +119,7 @@ const Contact: React.FC = () => {
       primary: true,
     },*/
     {
-      icon: <FaDiscord className="w-8 h-8" />,
+      icon: <DiscordSvg className="w-8 h-8" />,
       title: 'Discord',
       description: 'Discussion instantanée disponible',
       subtitle: 'croudz_',
@@ -131,7 +132,7 @@ const Contact: React.FC = () => {
 
   const additionalInfo = [
     {
-      icon: <SiGithub className="w-6 h-6" />,
+      icon: <GithubSvg className="w-6 h-6" />,
       title: 'GitHub',
       description: 'Découvrez mes projets',
       href: 'https://github.com/CROUDZ',

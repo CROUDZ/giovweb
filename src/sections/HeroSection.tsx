@@ -2,7 +2,8 @@ import React from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { scrollToSection } from '@/lib/utils';
 import { Mail, ChevronDown, ArrowRight } from 'lucide-react';
-import { SiGithub, SiLinkedin } from 'react-icons/si';
+
+import GithubSvg from '@/assets/github.svg';
 
 const HeroSection: React.FC = () => {
   const { scrollY } = useScroll();
@@ -234,15 +235,15 @@ const HeroSection: React.FC = () => {
             >
               {[
                 {
-                  icon: <SiGithub className="w-6 h-6" />,
+                  icon: <GithubSvg className="w-6 h-6" />,
                   href: 'https://github.com',
                   label: 'GitHub',
                 },
-                {
+                /*{
                   icon: <SiLinkedin className="w-6 h-6" />,
                   href: 'https://linkedin.com',
                   label: 'LinkedIn',
-                },
+                },*/
                 {
                   icon: <Mail className="w-6 h-6" />,
                   href: 'mailto:contact@jeandev.com',
