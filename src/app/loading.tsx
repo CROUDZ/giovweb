@@ -21,7 +21,7 @@ export default function Loading() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-blue-50 dark:from-gray-950 dark:via-gray-900 dark:to-blue-950 flex items-center justify-center px-4">
+    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-blue-950 flex items-center justify-center px-4">
       <div className="text-center">
         {/* Main Logo */}
         <motion.div
@@ -68,7 +68,7 @@ export default function Loading() {
               Giovanni
             </span>
           </h1>
-          <p className="text-gray-600 dark:text-gray-400 font-medium">
+          <p className="text-gray-400 font-medium">
             Développeur Full-Stack
           </p>
         </motion.div>
@@ -93,7 +93,7 @@ export default function Loading() {
                   repeatType: 'reverse',
                   repeatDelay: 3,
                 }}
-                className="w-12 h-12 bg-white dark:bg-gray-800 rounded-xl shadow-lg flex items-center justify-center"
+                className="w-12 h-12 bg-gray-800 rounded-xl shadow-lg flex items-center justify-center"
               >
                 <motion.div
                   animate={{
@@ -106,7 +106,7 @@ export default function Loading() {
                     delay: delay,
                   }}
                 >
-                  <Icon className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                  <Icon className="w-6 h-6 text-blue-400" />
                 </motion.div>
               </motion.div>
             ))}
@@ -121,7 +121,7 @@ export default function Loading() {
           className="mb-8"
         >
           {/* Progress Bar */}
-          <div className="w-64 h-2 bg-gray-200 dark:bg-gray-700 rounded-full mx-auto mb-4 overflow-hidden">
+          <div className="w-64 h-2 bg-gray-700 rounded-full mx-auto mb-4 overflow-hidden">
             <motion.div
               className="h-full bg-gradient-to-r from-blue-500 to-purple-600 rounded-full"
               initial={{ width: 0 }}
@@ -162,7 +162,7 @@ export default function Loading() {
           className="space-y-2"
         >
           <motion.p
-            className="text-gray-600 dark:text-gray-400 font-medium"
+            className="text-gray-400 font-medium"
             animate={{ opacity: [0.5, 1, 0.5] }}
             transition={{
               duration: 2,
@@ -174,7 +174,7 @@ export default function Loading() {
           </motion.p>
 
           <motion.p
-            className="text-sm text-gray-500 dark:text-gray-500"
+            className="text-sm text-gray-500"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 1.5 }}

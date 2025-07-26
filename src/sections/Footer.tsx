@@ -10,7 +10,7 @@ const Footer: React.FC = () => {
     { id: 'contact', label: 'Contact' },
   ];
   return (
-    <footer className="bg-gray-900 dark:bg-gray-950 text-white py-12">
+    <footer className="bg-gray-950 text-white py-12">
       <div className="container mx-auto px-4 lg:px-8">
         <div className="flex flex-col md:flex-row justify-between items-center">
           <div className="mb-6 md:mb-0">

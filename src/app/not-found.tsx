@@ -6,7 +6,7 @@ import Link from 'next/link';
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-blue-50 dark:from-gray-950 dark:via-gray-900 dark:to-blue-950 flex items-center justify-center px-4">
+    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-blue-950 flex items-center justify-center px-4">
       <div className="max-w-2xl mx-auto text-center">
         {/* 404 Animation */}
         <motion.div
@@ -61,10 +61,10 @@ export default function NotFound() {
           transition={{ delay: 0.3, duration: 0.6 }}
           className="mb-8"
         >
-          <h1 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4">
+          <h1 className="text-3xl md:text-4xl font-bold text-white mb-4">
             Page introuvable
           </h1>
-          <p className="text-xl text-gray-600 dark:text-gray-300 mb-6 max-w-lg mx-auto">
+          <p className="text-xl text-gray-300 mb-6 max-w-lg mx-auto">
             Oups ! Il semblerait que vous vous soyez perdu dans l'espace
             numérique. La page que vous cherchez n'existe pas ou a été déplacée.
           </p>
@@ -77,11 +77,11 @@ export default function NotFound() {
           transition={{ delay: 0.5, duration: 0.6 }}
           className="mb-8"
         >
-          <div className="bg-blue-50 dark:bg-blue-900/20 rounded-2xl p-6 border border-blue-200 dark:border-blue-800">
+          <div className="bg-blue-900/20 rounded-2xl p-6 border border-blue-800">
             <div className="flex items-center justify-center mb-4">
-              <Search className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+              <Search className="w-8 h-8 text-blue-400" />
             </div>
-            <h3 className="text-lg font-semibold text-blue-900 dark:text-blue-100 mb-2">
+            <h3 className="text-lg font-semibold text-blue-100 mb-2">
               Que cherchiez-vous ?
             </h3>
             <div className="flex flex-wrap justify-center gap-2">
@@ -95,7 +95,7 @@ export default function NotFound() {
                 <motion.span
                   key={index}
                   whileHover={{ scale: 1.05 }}
-                  className="px-3 py-1 bg-blue-100 dark:bg-blue-800 text-blue-700 dark:text-blue-300 rounded-full text-sm font-medium cursor-pointer hover:bg-blue-200 dark:hover:bg-blue-700 transition-colors"
+                  className="px-3 py-1 bg-blue-800 text-blue-300 rounded-full text-sm font-medium cursor-pointer hover:bg-blue-700 transition-colors"
                 >
                   {item}
                 </motion.span>
@@ -124,7 +124,7 @@ export default function NotFound() {
           <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
             <button
               onClick={() => window.history.back()}
-              className="inline-flex items-center px-8 py-4 bg-white dark:bg-gray-800 border-2 border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+              className="inline-flex items-center px-8 py-4 bg-gray-800 border-2 border-blue-400 text-blue-400 font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
             >
               <ArrowLeft className="w-5 h-5 mr-2" />
               Page précédente
@@ -137,12 +137,12 @@ export default function NotFound() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.9, duration: 0.6 }}
-          className="bg-gray-50 dark:bg-gray-800 rounded-2xl p-6 border border-gray-200 dark:border-gray-700"
+          className="bg-gray-800 rounded-2xl p-6 border border-gray-700"
         >
-          <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">
+          <h4 className="text-lg font-semibold text-white mb-3">
             Le saviez-vous ?
           </h4>
-          <p className="text-gray-600 dark:text-gray-300 text-sm">
+          <p className="text-gray-300 text-sm">
             L'erreur 404 tire son nom du bureau 404 du CERN où était hébergé le
             premier serveur web au monde. Quand une page n'était pas trouvée, on
             disait qu'elle était "404 - Not Found" !
@@ -155,7 +155,7 @@ export default function NotFound() {
           {['4', '0', '4'].map((num, i) => (
             <motion.div
               key={i}
-              className="absolute text-6xl font-bold text-blue-200/10 dark:text-blue-800/10"
+              className="absolute text-6xl font-bold text-blue-800/10"
               style={{
                 top: `${20 + i * 30}%`,
                 left: `${10 + i * 30}%`,

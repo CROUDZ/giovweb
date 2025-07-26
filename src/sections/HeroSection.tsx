@@ -11,20 +11,20 @@ const HeroSection: React.FC = () => {
   const welcomeBadgeOpacity = useTransform(scrollY, [0, 150], [1, 0]);
   const welcomeBadgeScale = useTransform(scrollY, [0, 150], [1, 0.7]);
 
-  const titleOpacity = useTransform(scrollY, [0, 200], [1, 0]);
-  const titleScale = useTransform(scrollY, [0, 200], [1, 0.8]);
+  const titleOpacity = useTransform(scrollY, [0, 250], [1, 0]);
+  const titleScale = useTransform(scrollY, [0, 250], [1, 0.8]);
 
-  const descriptionOpacity = useTransform(scrollY, [0, 250], [1, 0]);
-  const descriptionScale = useTransform(scrollY, [0, 250], [1, 0.85]);
+  const descriptionOpacity = useTransform(scrollY, [0, 350], [1, 0]);
+  const descriptionScale = useTransform(scrollY, [0, 350], [1, 0.85]);
 
-  const buttonsOpacity = useTransform(scrollY, [0, 300], [1, 0]);
-  const buttonsScale = useTransform(scrollY, [0, 300], [1, 0.9]);
+  const buttonsOpacity = useTransform(scrollY, [0, 450], [1, 0]);
+  const buttonsScale = useTransform(scrollY, [0, 450], [1, 0.9]);
 
-  const codeBoxOpacity = useTransform(scrollY, [0, 350], [1, 0]);
-  const codeBoxScale = useTransform(scrollY, [0, 350], [1, 0.95]);
+  const codeBoxOpacity = useTransform(scrollY, [0, 550], [1, 0]);
+  const codeBoxScale = useTransform(scrollY, [0, 550], [1, 0.95]);
 
-  const socialOpacity = useTransform(scrollY, [0, 400], [1, 0]);
-  const socialScale = useTransform(scrollY, [0, 400], [1, 0.95]);
+  const socialOpacity = useTransform(scrollY, [0, 650], [1, 0]);
+  const socialScale = useTransform(scrollY, [0, 650], [1, 0.95]);
 
   return (
     <section
@@ -93,7 +93,7 @@ const HeroSection: React.FC = () => {
               className="mb-8"
             >
               <motion.span
-                className="inline-block px-4 py-2 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded-full text-sm font-medium"
+                className="inline-block px-4 py-2 bg-blue-900/20 text-blue-400 rounded-full text-sm font-medium"
                 whileHover={{ scale: 1.05 }}
               >
                 👋 Bienvenue sur mon portfolio
@@ -125,14 +125,14 @@ const HeroSection: React.FC = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6, duration: 0.6 }}
-              className="text-xl md:text-2xl text-gray-600 dark:text-gray-300 mb-10 max-w-2xl mx-auto"
+              className="text-xl md:text-2xl text-gray-300 mb-10 max-w-2xl mx-auto"
             >
               Je transforme des{' '}
-              <span className="font-semibold text-blue-600 dark:text-blue-400">
+              <span className="font-semibold text-blue-400">
                 idées complexes
               </span>{' '}
               en{' '}
-              <span className="font-semibold text-purple-600 dark:text-purple-400">
+              <span className="font-semibold text-purple-400">
                 solutions élégantes
               </span>{' '}
               et performantes
@@ -163,7 +163,7 @@ const HeroSection: React.FC = () => {
                 whileHover={{ scale: 1.05, borderColor: '#3b82f6' }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => scrollToSection('contact')}
-                className="px-8 py-4 bg-white dark:bg-gray-800 border-2 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100 font-semibold rounded-xl transition-colors flex items-center justify-center gap-2"
+                className="px-8 py-4 bg-gray-800 border-2 border-gray-600 text-gray-100 font-semibold rounded-xl transition-colors flex items-center justify-center gap-2"
               >
                 <Mail className="w-5 h-5" />
                 Me contacter
@@ -237,7 +237,7 @@ const HeroSection: React.FC = () => {
                   rel="noopener noreferrer"
                   whileHover={{ y: -5, scale: 1.2 }}
                   whileTap={{ scale: 0.9 }}
-                  className="p-3 bg-gray-100 dark:bg-gray-800 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-xl transition-all shadow-sm"
+                  className="p-3 bg-gray-800 hover:bg-blue-900/20 rounded-xl transition-all shadow-sm"
                   aria-label={social.label}
                 >
                   {social.icon}
@@ -255,9 +255,9 @@ const HeroSection: React.FC = () => {
         >
           <button
             onClick={() => scrollToSection('a-propos')}
-            className="p-3 rounded-full bg-white dark:bg-gray-800 shadow-lg hover:shadow-xl transition-all group"
+            className="p-3 rounded-full bg-gray-800 shadow-lg hover:shadow-xl transition-all group"
           >
-            <ChevronDown className="w-6 h-6 text-blue-600 dark:text-blue-400 group-hover:text-purple-600 transition-colors" />
+            <ChevronDown className="w-6 h-6 text-blue-400 group-hover:text-purple-600 transition-colors" />
           </button>
         </motion.div>
       </div>

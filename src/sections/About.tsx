@@ -1,27 +1,27 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Download, Star, CheckCircle } from 'lucide-react';
 
 const About: React.FC = () => {
   return (
     <section
       id="a-propos"
-      className="py-20 lg:py-32 bg-gray-50 dark:bg-gray-800/50"
+      className="py-20 lg:py-32 bg-gray-800/50"
     >
       <div className="flex justify-center items-center mx-auto px-4 lg:px-8">
         <motion.div
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
-          viewport={{ once: true, margin: '-100px' }}
+          viewport={{ once: true }}
           transition={{ staggerChildren: 0.2 }}
         >
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
             transition={{ duration: 0.6 }}
             className="text-center mb-16"
           >
-            <span className="inline-block px-4 py-2 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded-full text-sm font-medium mb-4">
+            <span className="inline-block px-4 py-2 bg-blue-900/20 text-blue-400 rounded-full text-sm font-medium mb-4">
               À propos de moi
             </span>
             <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6">
@@ -30,7 +30,7 @@ const About: React.FC = () => {
                 technologie
               </span>
             </h2>
-            <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
+            <p className="text-xl text-gray-300 max-w-3xl mx-auto">
               Développeur full-stack avec une passion pour créer des solutions
               innovantes et des expériences utilisateur exceptionnelles.
             </p>
@@ -39,6 +39,7 @@ const About: React.FC = () => {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.4 }}
             className="space-y-6 text-center"
           >
@@ -46,13 +47,13 @@ const About: React.FC = () => {
               Mon parcours en quelques mots
             </h3>
 
-            <p className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed">
+            <p className="text-lg text-gray-300 leading-relaxed">
               Développeur full-stack passionné avec plus de 2 ans d'expérience
               dans la création d'applications web modernes et performantes. Je
               maîtrise l'écosystème JavaScript/TypeScript de bout en bout.
             </p>
 
-            <p className="text-lg text-gray-600 dark:text-gray-300 leading-relaxed">
+            <p className="text-lg text-gray-300 leading-relaxed">
               Mon expertise couvre React, Next.js, Node.js, ainsi que les bases
               de données SQL et NoSQL. J'ai également de l'expérience dans
               l'intégration d'APIs tierces et l'intégration d'IA.

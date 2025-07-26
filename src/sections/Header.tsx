@@ -63,23 +63,78 @@ const Header = () => {
       'services',
       'contact',
     ];
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveSection(entry.target.id);
+
+    let isUserScrolling = false;
+    let scrollTimeout: NodeJS.Timeout | null = null;
+
+    // Fonction pour déterminer la section active basée sur la position de scroll
+    const updateActiveSection = () => {
+      const scrollPosition = window.scrollY + 120; // Offset pour le header fixe
+      let currentSection = sections[0]; // Par défaut sur accueil
+      
+      for (let i = 0; i < sections.length; i++) {
+        const element = document.getElementById(sections[i]);
+        if (element) {
+          const elementTop = element.offsetTop;
+          const elementBottom = elementTop + element.offsetHeight;
+          
+          // Si on est dans cette section ou après son début
+          if (scrollPosition >= elementTop && scrollPosition < elementBottom) {
+            currentSection = sections[i];
+            break;
           }
+          // Pour la dernière section, on la considère active même si on dépasse
+          if (i === sections.length - 1 && scrollPosition >= elementTop) {
+            currentSection = sections[i];
+          }
+        }
+      }
+      
+      setActiveSection(currentSection);
+    };
+
+    // Gestion du scroll avec debounce léger
+    const handleScroll = () => {
+      isUserScrolling = true;
+      
+      // Clear le timeout précédent
+      if (scrollTimeout) {
+        clearTimeout(scrollTimeout);
+      }
+      
+      // Mettre à jour immédiatement
+      updateActiveSection();
+      
+      // Marquer que l'utilisateur a fini de scroller après 150ms
+      scrollTimeout = setTimeout(() => {
+        isUserScrolling = false;
+      }, 150);
+    };
+
+    // Throttle avec requestAnimationFrame pour la performance
+    let ticking = false;
+    const throttledHandleScroll = () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          handleScroll();
+          ticking = false;
         });
-      },
-      { threshold: 0.3 }
-    );
+        ticking = true;
+      }
+    };
 
-    sections.forEach((section) => {
-      const element = document.getElementById(section);
-      if (element) observer.observe(element);
-    });
+    // Écouter le scroll
+    window.addEventListener('scroll', throttledHandleScroll, { passive: true });
 
-    return () => observer.disconnect();
+    // Initialiser la section active
+    updateActiveSection();
+
+    return () => {
+      window.removeEventListener('scroll', throttledHandleScroll);
+      if (scrollTimeout) {
+        clearTimeout(scrollTimeout);
+      }
+    };
   }, []);
 
   const navItems = [
@@ -89,6 +144,20 @@ const Header = () => {
     { id: 'services', label: 'Services', icon: Rocket },
     { id: 'contact', label: 'Contact', icon: Mail },
   ];
+
+  // Fonction pour gérer le clic sur navigation avec transition fluide
+  const handleNavClick = (sectionId: string) => {
+    // Mise à jour immédiate pour le feedback visuel
+    setActiveSection(sectionId);
+    
+    // Scroll vers la section
+    scrollToSection(sectionId);
+    
+    // Petit délai pour laisser le scroll se terminer avant de réactiver la détection auto
+    setTimeout(() => {
+      // La détection automatique reprendra naturellement avec le scroll
+    }, 100);
+  };
 
   return (
     <>
@@ -106,8 +175,8 @@ const Header = () => {
         className={cn(
           'fixed w-full z-50 transition-all duration-500',
           isScrolled
-            ? 'bg-white/70 dark:bg-gray-900/70 backdrop-blur-xl shadow-2xl border-b border-gray-200/50 dark:border-gray-700/50'
-            : 'bg-white/90 dark:bg-gray-900/90 backdrop-blur-lg border-b border-gray-200/30 dark:border-gray-700/30'
+            ? 'bg-gray-900/70 backdrop-blur-xl shadow-2xl border-b border-gray-700/50'
+            : 'bg-gray-900/90 backdrop-blur-lg border-b border-gray-700/30'
         )}
       >
         {/* Effet de lueur magique */}
@@ -125,8 +194,7 @@ const Header = () => {
             >
               <motion.div
                 whileHover={{
-                  scale: 1.1,
-                  rotateY: 180,
+                  scale: 1.05,
                 }}
                 whileTap={{ scale: 0.95 }}
                 className="relative focus:outline-none"
@@ -135,19 +203,14 @@ const Header = () => {
                   className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center shadow-xl focus:outline-none"
                   animate={{
                     boxShadow: [
-                      '0 0 15px rgba(59, 130, 246, 0.3)',
-                      '0 0 20px rgba(147, 51, 234, 0.4)',
-                      '0 0 15px rgba(59, 130, 246, 0.3)',
+                      '0 0 10px rgba(59, 130, 246, 0.2)',
+                      '0 0 15px rgba(147, 51, 234, 0.3)',
+                      '0 0 10px rgba(59, 130, 246, 0.2)',
                     ],
                   }}
                   transition={{ duration: 2, repeat: Infinity }}
                 >
                   <span className="text-white font-bold text-lg">GD</span>
-                  <motion.div
-                    className="absolute inset-0 rounded-2xl bg-gradient-to-br from-blue-400 to-purple-400 opacity-0"
-                    whileHover={{ opacity: 0.3 }}
-                    transition={{ duration: 0.3 }}
-                  />
                 </motion.div>
 
                 {/* Effet sparkle au hover */}
@@ -184,7 +247,7 @@ const Header = () => {
                 return (
                   <motion.button
                     key={item.id}
-                    onClick={() => scrollToSection(item.id)}
+                    onClick={() => handleNavClick(item.id)}
                     initial={{ opacity: 0, y: -20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, delay: index * 0.1 }}
@@ -192,7 +255,7 @@ const Header = () => {
                       'relative px-6 py-3 font-medium transition-all duration-300 rounded-full group overflow-hidden focus:outline-none',
                       activeSection === item.id
                         ? 'text-white shadow-lg'
-                        : 'text-gray-600 dark:text-gray-300 hover:text-white'
+                        : 'text-gray-300 hover:text-white'
                     )}
                     whileTap={{ scale: 0.95 }}
                   >
@@ -263,7 +326,7 @@ const Header = () => {
               animate={{ opacity: 1, height: 'auto', y: 0 }}
               exit={{ opacity: 0, height: 0, y: -20 }}
               transition={{ duration: 0.4, ease: 'easeOut' }}
-              className="md:hidden bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl border-t border-gray-200/50 dark:border-gray-700/50 shadow-2xl"
+              className="md:hidden bg-gray-900/95 backdrop-blur-xl border-t border-gray-700/50 shadow-2xl"
             >
               <motion.nav
                 className="container mx-auto px-4 py-6"
@@ -277,7 +340,7 @@ const Header = () => {
                     <motion.button
                       key={item.id}
                       onClick={() => {
-                        scrollToSection(item.id);
+                        handleNavClick(item.id);
                         setMobileMenuOpen(false);
                       }}
                       initial={{ opacity: 0, x: -50 }}
@@ -287,7 +350,7 @@ const Header = () => {
                         'flex items-center space-x-4 w-full text-left px-6 py-4 rounded-2xl font-medium transition-all duration-300 mb-2 group focus:outline-none',
                         activeSection === item.id
                           ? 'text-white bg-gradient-to-r from-blue-500 to-purple-600 shadow-lg'
-                          : 'text-gray-600 dark:text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-600'
+                          : 'text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-600'
                       )}
                       whileHover={{ x: 10, scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}

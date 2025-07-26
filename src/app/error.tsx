@@ -16,7 +16,7 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-blue-50 dark:from-gray-950 dark:via-gray-900 dark:to-blue-950 flex items-center justify-center px-4">
+    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-blue-950 flex items-center justify-center px-4">
       <div className="max-w-2xl mx-auto text-center">
         {/* Animated Error Icon */}
         <motion.div
@@ -75,10 +75,10 @@ export default function Error({
           transition={{ delay: 0.3, duration: 0.6 }}
           className="mb-8"
         >
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">
+          <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
             Oups ! Quelque chose s'est mal passé
           </h1>
-          <p className="text-xl text-gray-600 dark:text-gray-300 mb-6 max-w-lg mx-auto">
+          <p className="text-xl text-gray-300 mb-6 max-w-lg mx-auto">
             Une erreur inattendue s'est produite. Ne vous inquiétez pas, nos
             développeurs sont déjà en train de résoudre le problème.
           </p>
@@ -89,12 +89,12 @@ export default function Error({
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               transition={{ delay: 0.5 }}
-              className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 mb-6 text-left"
+              className="bg-red-900/20 border border-red-800 rounded-xl p-4 mb-6 text-left"
             >
-              <h3 className="font-semibold text-red-800 dark:text-red-200 mb-2">
+              <h3 className="font-semibold text-red-200 mb-2">
                 Détails de l'erreur (mode développement) :
               </h3>
-              <code className="text-sm text-red-700 dark:text-red-300 break-all">
+              <code className="text-sm text-red-300 break-all">
                 {error.message}
               </code>
             </motion.div>
@@ -122,7 +122,7 @@ export default function Error({
             onClick={() => (window.location.href = '/')}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            className="inline-flex items-center px-8 py-4 bg-white dark:bg-gray-800 border-2 border-blue-600 dark:border-blue-400 text-blue-600 dark:text-blue-400 font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+            className="inline-flex items-center px-8 py-4 bg-gray-800 border-2 border-blue-400 text-blue-400 font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
           >
             <Home className="w-5 h-5 mr-2" />
             Retour à l'accueil
@@ -134,18 +134,18 @@ export default function Error({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.7, duration: 0.6 }}
-          className="mt-12 p-6 bg-blue-50 dark:bg-blue-900/20 rounded-2xl border border-blue-200 dark:border-blue-800"
+          className="mt-12 p-6 bg-blue-900/20 rounded-2xl border border-blue-800"
         >
-          <h3 className="text-lg font-semibold text-blue-900 dark:text-blue-100 mb-2">
+          <h3 className="text-lg font-semibold text-blue-100 mb-2">
             Besoin d'aide ?
           </h3>
-          <p className="text-blue-700 dark:text-blue-300 mb-4">
+          <p className="text-blue-300 mb-4">
             Si le problème persiste, n'hésitez pas à me contacter directement.
           </p>
           <motion.a
             href="mailto:contact@giovanni.dev"
             whileHover={{ scale: 1.02 }}
-            className="inline-flex items-center text-blue-600 dark:text-blue-400 font-medium hover:underline"
+            className="inline-flex items-center text-blue-400 font-medium hover:underline"
           >
             <ArrowLeft className="w-4 h-4 mr-1" />
             contact@giovanni.dev
