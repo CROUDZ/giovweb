@@ -16,10 +16,7 @@
   "dependencies": {
     "@heroicons/react": "^2.2.0",
     "@next/bundle-analyzer": "^15.4.4",
-    "@trpc/client": "^11.0.4",
-    "@trpc/next": "^11.0.4",
-    "@trpc/react-query": "^11.0.4",
-    "@trpc/server": "^11.0.4",
+    "@tanstack/react-query": "^5.83.0",
     "clsx": "^2.1.1",
     "framer-motion": "^12.20.2",
     "lucide-react": "^0.525.0",
@@ -29,13 +26,13 @@
     "prettier": "^3.6.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "tailwind-merge": "^3.3.1",
-    "zod": "^4.0.10"
+    "tailwind-merge": "^3.3.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@svgr/webpack": "^8.1.0",
     "@tailwindcss/postcss": "^4",
+    "@types/estree": "^1.0.8",
     "@types/node": "^20",
     "@types/nodemailer": "^6.4.17",
     "@types/react": "^19",

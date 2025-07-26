@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Sparkles, Home, User, Zap, Rocket, Mail } from 'lucide-react';
@@ -115,7 +117,6 @@ const Header = () => {
       'contact',
     ];
 
-    let isUserScrolling = false;
     let scrollTimeout: NodeJS.Timeout | null = null;
 
     // Fonction pour déterminer la section active basée sur la position de scroll
@@ -146,7 +147,6 @@ const Header = () => {
 
     // Gestion du scroll avec debounce léger
     const handleScroll = () => {
-      isUserScrolling = true;
 
       // Clear le timeout précédent
       if (scrollTimeout) {
@@ -156,10 +156,6 @@ const Header = () => {
       // Mettre à jour immédiatement
       updateActiveSection();
 
-      // Marquer que l'utilisateur a fini de scroller après 150ms
-      scrollTimeout = setTimeout(() => {
-        isUserScrolling = false;
-      }, 150);
     };
 
     // Throttle avec requestAnimationFrame pour la performance
@@ -434,7 +430,6 @@ const Header = () => {
             <motion.header
               initial={{ y: -100, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -100, opacity: 0 }}
               transition={{ duration: 0.5, ease: 'easeOut' }}
               className={cn(
                 'fixed w-full z-50 transition-all duration-500',

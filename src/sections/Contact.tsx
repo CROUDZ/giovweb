@@ -1,18 +1,17 @@
+"use client";
+
 import React from 'react';
 import { motion } from 'framer-motion';
 import {
   Mail,
-  MessageSquare,
   MapPin,
   AlertCircle,
   ExternalLink,
   User,
-  Clock,
   Send,
 } from 'lucide-react';
 import { useState } from 'react';
 import { cn } from '../lib/utils';
-import { trpc } from '@/lib/trpc';
 
 import GithubSvg from '@/assets/github.svg';
 import DiscordSvg from '@/assets/discord.svg';
@@ -78,34 +77,43 @@ const Contact: React.FC = () => {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
 
-    if (!validateForm()) {
-      return;
+  if (!validateForm()) return;
+
+  setIsSubmitting(true);
+
+  try {
+    const res = await fetch('/api/send-email', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(formData),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.error || 'Erreur lors de l’envoi de l’email.');
     }
 
-    setIsSubmitting(true);
-    sendEmail.mutate(formData);
-  };
+    setIsSubmitting(false);
+    setFormData({ name: '', email: '', message: '' });
+    setErrors({});
+    setSuccessMessage(
+      'Message envoyé avec succès ! Je vous répondrai dans les plus brefs délais.'
+    );
+  } catch (err: any) {
+    console.error(err);
+    setIsSubmitting(false);
+    setErrors({
+      message: err.message || 'Une erreur est survenue. Veuillez réessayer.',
+    });
+  }
+};
 
-  const sendEmail = trpc.email.send.useMutation({
-    onSuccess: () => {
-      setIsSubmitting(false);
-      setFormData({ name: '', email: '', message: '' });
-      setErrors({});
-      setSuccessMessage(
-        'Message envoyé avec succès ! Je vous répondrai dans les plus brefs délais.'
-      );
-    },
-    onError: (err: any) => {
-      console.error(err);
-      setIsSubmitting(false);
-      setErrors({
-        message: "Erreur lors de l'envoi de l'email. Veuillez réessayer.",
-      });
-    },
-  });
 
   const contactMethods = [
     /*{
