@@ -10,7 +10,7 @@ import {
   Clock,
   Send,
 } from 'lucide-react';
-import { SiGithub, SiLinkedin } from 'react-icons/si'
+import { SiGithub, SiLinkedin } from 'react-icons/si';
 import { useState } from 'react';
 import { cn } from '../lib/utils';
 import { FaDiscord } from 'react-icons/fa';
@@ -97,7 +97,7 @@ const Contact: React.FC = () => {
         'Message envoyé avec succès ! Je vous répondrai dans les plus brefs délais.'
       );
     },
-    onError: (err) => {
+    onError: (err: any) => {
       console.error(err);
       setIsSubmitting(false);
       setErrors({
@@ -107,7 +107,7 @@ const Contact: React.FC = () => {
   });
 
   const contactMethods = [
-    {
+    /*{
       icon: <SiLinkedin className="w-8 h-8" />,
       title: 'LinkedIn',
       description: 'Connectons-nous professionnellement',
@@ -116,7 +116,7 @@ const Contact: React.FC = () => {
       color: 'from-blue-600 to-blue-800',
       hoverColor: 'hover:from-blue-500 hover:to-blue-700',
       primary: true,
-    },
+    },*/
     {
       icon: <FaDiscord className="w-8 h-8" />,
       title: 'Discord',
@@ -172,8 +172,8 @@ const Contact: React.FC = () => {
               </span>
             </h2>
             <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-              Plusieurs moyens de me contacter selon vos préférences. 
-              Choisissez celui qui vous convient le mieux !
+              Plusieurs moyens de me contacter selon vos préférences. Choisissez
+              celui qui vous convient le mieux !
             </p>
           </motion.div>
 
@@ -187,17 +187,19 @@ const Contact: React.FC = () => {
           >
             <div className="text-center mb-8">
               <h3 className="text-2xl font-bold mb-2">Contact direct</h3>
-              <p className="text-gray-400">Pour une réponse rapide et personnalisée</p>
+              <p className="text-gray-400">
+                Pour une réponse rapide et personnalisée
+              </p>
             </div>
-            
-            <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+
+            <div className="flex flex-row flex-wrap justify-center gap-6 max-w-4xl mx-auto">
               {contactMethods.map((method, index) => (
                 <motion.a
                   key={index}
                   href={method.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  whileHover={{ y: -5, scale: 1.02 }}
+                  whileHover={{ y: -5, scale: 1.01 }}
                   whileTap={{ scale: 0.98 }}
                   className={cn(
                     'group relative p-8 bg-gradient-to-br rounded-2xl border border-gray-700/50 hover:border-gray-600 transition-all duration-300 overflow-hidden',
@@ -206,7 +208,7 @@ const Contact: React.FC = () => {
                   )}
                 >
                   <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  
+
                   <div className="relative z-10">
                     <div className="flex items-center justify-between mb-4">
                       <div className="p-3 bg-white/10 rounded-xl backdrop-blur-sm">
@@ -214,10 +216,12 @@ const Contact: React.FC = () => {
                       </div>
                       <ExternalLink className="w-5 h-5 opacity-60 group-hover:opacity-100 transition-opacity" />
                     </div>
-                    
+
                     <h4 className="text-2xl font-bold mb-2">{method.title}</h4>
                     <p className="text-white/80 mb-3">{method.description}</p>
-                    <p className="text-sm text-white/60 font-medium">{method.subtitle}</p>
+                    <p className="text-sm text-white/60 font-medium">
+                      {method.subtitle}
+                    </p>
                   </div>
                 </motion.a>
               ))}
@@ -241,7 +245,6 @@ const Contact: React.FC = () => {
 
           {/* Formulaire et informations */}
           <div className="flex flex-col justify-center gap-8 max-w-7xl mx-auto">
-
             {/* Formulaire de contact */}
             <motion.div
               initial={{ opacity: 0, x: 20 }}
@@ -266,9 +269,7 @@ const Contact: React.FC = () => {
                     <div className="p-1 bg-green-900/50 rounded-full">
                       <Mail className="w-4 h-4 text-green-400" />
                     </div>
-                    <p className="text-green-200 text-sm">
-                      {successMessage}
-                    </p>
+                    <p className="text-green-200 text-sm">{successMessage}</p>
                   </motion.div>
                 )}
 
@@ -416,7 +417,7 @@ const Contact: React.FC = () => {
                   <h3 className="text-xl font-bold">À propos</h3>
                 </div>
 
-                <div className="space-x-16 flex flex-row justify-start">
+                <div className="lg:space-x-16 flex lg:flex-row flex-col space-y-6 justify-start">
                   {additionalInfo.map((info, index) => (
                     <div key={index} className="flex items-start gap-4">
                       <div className={cn('p-2 rounded-lg', info.color)}>
@@ -437,7 +438,9 @@ const Contact: React.FC = () => {
                             <ExternalLink className="w-3 h-3" />
                           </a>
                         ) : (
-                          <p className="text-gray-400 text-sm">{info.description}</p>
+                          <p className="text-gray-400 text-sm">
+                            {info.description}
+                          </p>
                         )}
                       </div>
                     </div>

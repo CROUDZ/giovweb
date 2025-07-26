@@ -3,10 +3,7 @@ import { motion } from 'framer-motion';
 
 const About: React.FC = () => {
   return (
-    <section
-      id="a-propos"
-      className="py-20 lg:py-32 bg-gray-800/50"
-    >
+    <section id="a-propos" className="py-20 lg:py-32 bg-gray-800/50">
       <div className="flex justify-center items-center mx-auto px-4 lg:px-8">
         <motion.div
           initial={{ opacity: 0 }}

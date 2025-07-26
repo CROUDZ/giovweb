@@ -68,9 +68,7 @@ export default function Loading() {
               Giovanni
             </span>
           </h1>
-          <p className="text-gray-400 font-medium">
-            Développeur Full-Stack
-          </p>
+          <p className="text-gray-400 font-medium">Développeur Full-Stack</p>
         </motion.div>
 
         {/* Floating Tech Icons */}

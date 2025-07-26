@@ -2,7 +2,7 @@ import React from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { scrollToSection } from '@/lib/utils';
 import { Mail, ChevronDown, ArrowRight } from 'lucide-react';
-import { SiGithub, SiLinkedin } from 'react-icons/si'
+import { SiGithub, SiLinkedin } from 'react-icons/si';
 
 const HeroSection: React.FC = () => {
   const { scrollY } = useScroll();
@@ -184,23 +184,42 @@ const HeroSection: React.FC = () => {
                 <div className="w-3 h-3 bg-green-500 rounded-full"></div>
               </div>
 
-              <div className="pt-12 px-6 font-mono text-sm text-blue-400">
+              <div className="pt-12 px-6 font-mono text-sm leading-relaxed">
                 <motion.div
-                  animate={{ y: [0, -120, -240] }}
+                  animate={{ y: [-420, 0] }}
                   transition={{
-                    duration: 15,
+                    duration: 20,
                     repeat: Infinity,
                     ease: 'linear',
                   }}
+                  className="space-y-1"
                 >
-                  <pre>{`// Création d'expériences digitales exceptionnelles`}</pre>
-                  <pre>{`const innovation = idées => solutions;`}</pre>
-                  <pre>{`<WebApp performance={true} design={élégant} />`}</pre>
-                  <pre>{`function transformerVisionEnRéalité(client) {`}</pre>
-                  <pre>{`  return solutionsSurMesure(client.besoins);`}</pre>
-                  <pre>{`}`}</pre>
-                  <pre>{`// Technologies maîtrisées: React, Node.js, NextJS`}</pre>
-                  <pre>{`const stack = ["Frontend", "Backend", "DevOps"];`}</pre>
+                  <div className="text-blue-400">{`// Création d'expériences digitales exceptionnelles`}</div>
+                  <div className="text-green-400">{`const innovation = idées => solutions;`}</div>
+                  <div className="text-purple-400">{`<WebApp performance={true} design={élégant} />`}</div>
+                  <div className="text-yellow-400">{`function transformerVisionEnRéalité(client) {`}</div>
+                  <div className="text-blue-300">{`  return solutionsSurMesure(client.besoins);`}</div>
+                  <div className="text-yellow-400">{`}`}</div>
+                  <div className="text-gray-400">{`// Technologies maîtrisées`}</div>
+                  <div className="text-green-400">{`const stack = ["React", "Node.js", "NextJS"];`}</div>
+                  <div className="text-purple-400">{`const database = ["MongoDB", "PostgreSQL"];`}</div>
+                  <div className="text-blue-400">{`const cloud = ["AWS", "Docker", "Kubernetes"];`}</div>
+                  <div className="text-orange-400">{`class DeveloperExperience {`}</div>
+                  <div className="text-blue-300">{`  constructor() { this.passion = true; }`}</div>
+                  <div className="text-blue-300">{`  createAmazingApps() { return "✨"; }`}</div>
+                  <div className="text-orange-400">{`}`}</div>
+                  <div className="text-gray-400">{`// Chaque projet est unique`}</div>
+                  <div className="text-green-400">{`const approche = "sur-mesure";`}</div>
+                  <div className="text-purple-400">{`const qualité = "premium";`}</div>
+                  <div className="text-blue-400">{`const résultat = "exceptionnel";`}</div>
+                  <div className="text-yellow-400">{`console.log("Prêt pour votre projet!");`}</div>
+                  <div className="text-gray-400">{``}</div>
+                  {/* Duplication pour transition fluide */}
+                  <div className="text-blue-400">{`// Création d'expériences digitales exceptionnelles`}</div>
+                  <div className="text-green-400">{`const innovation = idées => solutions;`}</div>
+                  <div className="text-purple-400">{`<WebApp performance={true} design={élégant} />`}</div>
+                  <div className="text-yellow-400">{`function transformerVisionEnRéalité(client) {`}</div>
+                  <div className="text-blue-300">{`  return solutionsSurMesure(client.besoins);`}</div>
                 </motion.div>
               </div>
             </motion.div>
@@ -211,7 +230,7 @@ const HeroSection: React.FC = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1.4, duration: 0.6 }}
-              className="flex items-center justify-center gap-6"
+              className="flex items-center justify-center gap-6 pb-24"
             >
               {[
                 {

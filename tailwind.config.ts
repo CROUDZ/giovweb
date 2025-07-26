@@ -3,8 +3,11 @@ import type { Config } from 'tailwindcss';
 const config: Config = {
   darkMode: 'class',
   content: [
-    './src/app/**/*.{ts,tsx,js,jsx}', // Pages et layouts Next.js
-    './src/components/**/*.{ts,tsx,js,jsx}', // Composants React
+    './src/app/**/*.{ts,tsx,js,jsx}',
+    './src/components/**/*.{ts,tsx,js,jsx}',
+    './src/pages/**/*.{ts,tsx,js,jsx}',
+    './src/sections/**/*.{ts,tsx,js,jsx}',
+    './src/styles/**/*.{ts,tsx,js,jsx,css}',
   ],
   theme: {
     extend: {

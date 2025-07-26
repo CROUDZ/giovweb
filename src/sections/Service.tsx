@@ -16,7 +16,6 @@ import {
 import { cn, scrollToSection } from '@/lib/utils';
 
 const Services: React.FC = () => {
-
   const services = [
     {
       id: 1,
@@ -29,7 +28,7 @@ const Services: React.FC = () => {
         'Design moderne et responsive',
         'Optimisation SEO incluse',
         'Formulaire de contact',
-        'Mise en ligne complète'
+        'Mise en ligne complète',
       ],
       popular: false,
       gradient: 'from-blue-500 to-cyan-500',
@@ -46,7 +45,7 @@ const Services: React.FC = () => {
         'Plusieurs pages optimisées',
         'Système de gestion de contenu',
         'Analytics avancés',
-        'Design sur-mesure'
+        'Design sur-mesure',
       ],
       popular: true,
       gradient: 'from-purple-500 to-pink-500',
@@ -63,7 +62,7 @@ const Services: React.FC = () => {
         'Fonctionnalités sur-mesure',
         'Espace membre sécurisé',
         'Intégrations API',
-        'Maintenance incluse'
+        'Maintenance incluse',
       ],
       popular: false,
       gradient: 'from-emerald-500 to-teal-500',
@@ -75,23 +74,25 @@ const Services: React.FC = () => {
     {
       icon: <Sparkles className="w-6 h-6" />,
       title: 'Design Modern',
-      desc: 'Interface qui convertit vos visiteurs en clients'
+      desc: 'Interface qui convertit vos visiteurs en clients',
     },
     {
       icon: <TrendingUp className="w-6 h-6" />,
       title: 'SEO Optimisé',
-      desc: 'Visible sur Google dès le premier jour'
+      desc: 'Visible sur Google dès le premier jour',
     },
     {
       icon: <ShieldCheck className="w-6 h-6" />,
       title: 'Sécurisé',
-      desc: 'Protection complète et certificat SSL inclus'
-    }
+      desc: 'Protection complète et certificat SSL inclus',
+    },
   ];
 
   return (
-    <section id="services" className="py-20 lg:py-32 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 relative overflow-hidden">
-
+    <section
+      id="services"
+      className="py-20 lg:py-32 bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 relative overflow-hidden"
+    >
       <div className="container mx-auto px-4 lg:px-8 relative z-10">
         {/* Header */}
         <motion.div
@@ -130,7 +131,8 @@ const Services: React.FC = () => {
             animate={{ opacity: 1 }}
             transition={{ delay: 0.6 }}
           >
-            Chaque projet est unique. Découvrez nos formules et obtenez un devis personnalisé gratuit.
+            Chaque projet est unique. Découvrez nos formules et obtenez un devis
+            personnalisé gratuit.
           </motion.p>
         </motion.div>
 
@@ -152,7 +154,9 @@ const Services: React.FC = () => {
               <div className="text-blue-400 mb-4 flex justify-center">
                 {benefit.icon}
               </div>
-              <h3 className="text-lg font-bold mb-2 text-white">{benefit.title}</h3>
+              <h3 className="text-lg font-bold mb-2 text-white">
+                {benefit.title}
+              </h3>
               <p className="text-gray-400 text-sm">{benefit.desc}</p>
             </motion.div>
           ))}
@@ -188,10 +192,21 @@ const Services: React.FC = () => {
                 💡 Prix uniquement indicatifs
               </h3>
               <p className="text-gray-300 leading-relaxed">
-                Les tarifs affichés sont des <span className="font-bold text-amber-300">estimations de base</span>. 
-                Selon la complexité, les fonctionnalités demandées et vos besoins spécifiques, 
-                <span className="font-bold text-white"> le prix final peut être inférieur ou supérieur</span>. 
-                Contactez-moi pour un <span className="font-bold text-amber-300">devis précis et gratuit</span> !
+                Les tarifs affichés sont des{' '}
+                <span className="font-bold text-amber-300">
+                  estimations de base
+                </span>
+                . Selon la complexité, les fonctionnalités demandées et vos
+                besoins spécifiques,
+                <span className="font-bold text-white">
+                  {' '}
+                  le prix final peut être inférieur ou supérieur
+                </span>
+                . Contactez-moi pour un{' '}
+                <span className="font-bold text-amber-300">
+                  devis précis et gratuit
+                </span>{' '}
+                !
               </p>
             </div>
           </div>
@@ -208,7 +223,8 @@ const Services: React.FC = () => {
               viewport={{ once: true }}
               className={cn(
                 'relative bg-white/5 backdrop-blur-sm rounded-3xl border border-white/10 overflow-hidden group cursor-pointer transition-all duration-300',
-                service.popular && 'ring-2 ring-purple-500/50 shadow-2xl shadow-purple-500/20 scale-105'
+                service.popular &&
+                  'ring-2 ring-purple-500/50 shadow-2xl shadow-purple-500/20 scale-105'
               )}
               onClick={() => scrollToSection('contact')}
               whileHover={{ y: -10 }}
@@ -223,38 +239,52 @@ const Services: React.FC = () => {
               )}
 
               {/* Background Gradient */}
-              <div className={cn(
-                'absolute inset-0 bg-gradient-to-br opacity-0 group-hover:opacity-100 transition-opacity duration-300',
-                service.bgGradient
-              )} />
+              <div
+                className={cn(
+                  'absolute inset-0 bg-gradient-to-br opacity-0 group-hover:opacity-100 transition-opacity duration-300',
+                  service.bgGradient
+                )}
+              />
 
               <div className="relative z-10 p-8">
                 {/* Icon */}
-                <div className={cn(
-                  'inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-r mb-6 text-white shadow-lg',
-                  service.gradient
-                )}>
+                <div
+                  className={cn(
+                    'inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-r mb-6 text-white shadow-lg',
+                    service.gradient
+                  )}
+                >
                   {service.icon}
                 </div>
 
                 {/* Content */}
                 <div className="mb-6">
-                  <h3 className="text-2xl font-bold text-white mb-2">{service.title}</h3>
-                  <p className="text-sm text-gray-400 mb-3">{service.subtitle}</p>
+                  <h3 className="text-2xl font-bold text-white mb-2">
+                    {service.title}
+                  </h3>
+                  <p className="text-sm text-gray-400 mb-3">
+                    {service.subtitle}
+                  </p>
                   <p className="text-gray-300">{service.description}</p>
                 </div>
 
                 {/* Price */}
                 <div className="mb-6">
-                  <div className={cn(
-                    'text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r',
-                    service.gradient
-                  )}>
+                  <div
+                    className={cn(
+                      'text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r',
+                      service.gradient
+                    )}
+                  >
                     {service.price}
                   </div>
                   <div className="space-y-1">
-                    <p className="text-xs text-yellow-400 font-medium">Prix indicatif uniquement</p>
-                    <p className="text-xs text-gray-500">Peut varier selon vos besoins</p>
+                    <p className="text-xs text-yellow-400 font-medium">
+                      Prix indicatif uniquement
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      Peut varier selon vos besoins
+                    </p>
                   </div>
                 </div>
 
@@ -313,10 +343,17 @@ const Services: React.FC = () => {
             <h3 className="text-3xl md:text-4xl font-bold text-white mb-4">
               Prêt à démarrer votre projet ?
             </h3>
-          
+
             <p className="text-xl text-gray-300 mb-8 leading-relaxed">
-              Les prix affichés sont des <span className="font-bold text-blue-300">estimations qui peuvent varier</span> selon vos besoins. 
-              Parlons de votre projet pour un <span className="font-bold text-white">devis précis et gratuit</span> en 24h.
+              Les prix affichés sont des{' '}
+              <span className="font-bold text-blue-300">
+                estimations qui peuvent varier
+              </span>{' '}
+              selon vos besoins. Parlons de votre projet pour un{' '}
+              <span className="font-bold text-white">
+                devis précis et gratuit
+              </span>{' '}
+              en 24h.
             </p>
 
             <div className="flex flex-col sm:flex-row justify-center gap-4">
@@ -332,7 +369,8 @@ const Services: React.FC = () => {
             </div>
 
             <p className="text-sm text-gray-400 mt-4">
-              ✓ Devis précis sous 24h • ✓ Prix adapté à votre budget • ✓ Conseils personnalisés
+              ✓ Devis précis sous 24h • ✓ Prix adapté à votre budget • ✓
+              Conseils personnalisés
             </p>
           </div>
         </motion.div>
@@ -349,9 +387,12 @@ const Services: React.FC = () => {
             <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-green-500/20 text-green-400 mb-4">
               <ShieldCheck className="w-6 h-6" />
             </div>
-            <h4 className="text-lg font-bold text-white mb-2">Garantie satisfaction</h4>
+            <h4 className="text-lg font-bold text-white mb-2">
+              Garantie satisfaction
+            </h4>
             <p className="text-gray-400 text-sm">
-              Révisions illimitées jusqu'à validation finale. Votre satisfaction est notre priorité.
+              Révisions illimitées jusqu'à validation finale. Votre satisfaction
+              est notre priorité.
             </p>
           </div>
         </motion.div>
