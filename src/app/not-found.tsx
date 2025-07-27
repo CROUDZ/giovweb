@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { Home, Search, ArrowLeft, Compass } from 'lucide-react';
 import Link from 'next/link';
 
@@ -9,7 +9,7 @@ export default function NotFound() {
     <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-blue-950 flex items-center justify-center px-4">
       <div className="max-w-2xl mx-auto text-center">
         {/* 404 Animation */}
-        <motion.div
+        <m.div
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{
@@ -21,7 +21,7 @@ export default function NotFound() {
           className="mb-8"
         >
           <div className="relative inline-block">
-            <motion.div
+            <m.div
               animate={{
                 rotate: [0, -5, 5, -5, 0],
               }}
@@ -33,10 +33,10 @@ export default function NotFound() {
               className="text-8xl md:text-9xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent"
             >
               404
-            </motion.div>
+            </m.div>
 
             {/* Floating compass */}
-            <motion.div
+            <m.div
               className="absolute -top-4 -right-4"
               animate={{
                 rotate: [0, 360],
@@ -50,12 +50,12 @@ export default function NotFound() {
               <div className="w-16 h-16 bg-gradient-to-br from-orange-400 to-red-500 rounded-full flex items-center justify-center text-white shadow-xl">
                 <Compass className="w-8 h-8" />
               </div>
-            </motion.div>
+            </m.div>
           </div>
-        </motion.div>
+        </m.div>
 
         {/* Error Message */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3, duration: 0.6 }}
@@ -68,10 +68,10 @@ export default function NotFound() {
             Oups ! Il semblerait que vous vous soyez perdu dans l'espace
             numérique. La page que vous cherchez n'existe pas ou a été déplacée.
           </p>
-        </motion.div>
+        </m.div>
 
         {/* Search Suggestion */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5, duration: 0.6 }}
@@ -92,26 +92,26 @@ export default function NotFound() {
                 'À propos',
                 'Services',
               ].map((item, index) => (
-                <motion.span
+                <m.span
                   key={index}
                   whileHover={{ scale: 1.05 }}
                   className="px-3 py-1 bg-blue-800 text-blue-300 rounded-full text-sm font-medium cursor-pointer hover:bg-blue-700 transition-colors"
                 >
                   {item}
-                </motion.span>
+                </m.span>
               ))}
             </div>
           </div>
-        </motion.div>
+        </m.div>
 
         {/* Action Buttons */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.7, duration: 0.6 }}
           className="flex flex-col sm:flex-row gap-4 justify-center mb-8"
         >
-          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+          <m.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
             <Link
               href="/"
               className="group inline-flex items-center px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
@@ -119,9 +119,9 @@ export default function NotFound() {
               <Home className="w-5 h-5 mr-2" />
               Retour à l'accueil
             </Link>
-          </motion.div>
+          </m.div>
 
-          <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+          <m.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
             <button
               onClick={() => window.history.back()}
               className="inline-flex items-center px-8 py-4 bg-gray-800 border-2 border-blue-400 text-blue-400 font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
@@ -129,11 +129,11 @@ export default function NotFound() {
               <ArrowLeft className="w-5 h-5 mr-2" />
               Page précédente
             </button>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
 
         {/* Fun Facts */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.9, duration: 0.6 }}
@@ -147,13 +147,13 @@ export default function NotFound() {
             premier serveur web au monde. Quand une page n'était pas trouvée, on
             disait qu'elle était "404 - Not Found" !
           </p>
-        </motion.div>
+        </m.div>
 
         {/* Animated Background Elements */}
         <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
           {/* Floating numbers */}
           {['4', '0', '4'].map((num, i) => (
-            <motion.div
+            <m.div
               key={i}
               className="absolute text-6xl font-bold text-blue-800/10"
               style={{
@@ -172,12 +172,12 @@ export default function NotFound() {
               }}
             >
               {num}
-            </motion.div>
+            </m.div>
           ))}
 
           {/* Floating particles */}
           {[...Array(15)].map((_, i) => (
-            <motion.div
+            <m.div
               key={i}
               className="absolute w-2 h-2 bg-blue-400/20 rounded-full"
               style={{
@@ -201,7 +201,7 @@ export default function NotFound() {
         </div>
 
         {/* Geometric Shapes */}
-        <motion.div
+        <m.div
           className="fixed top-16 right-16 w-16 h-16 border-2 border-purple-300/20 rounded-full"
           animate={{
             rotate: [0, 360],
@@ -214,7 +214,7 @@ export default function NotFound() {
           }}
         />
 
-        <motion.div
+        <m.div
           className="fixed bottom-16 left-16 w-12 h-12 bg-gradient-to-br from-orange-400/20 to-red-400/20 rounded-lg"
           animate={{
             rotate: [0, -360],

@@ -9,7 +9,7 @@
     "analyze": "ANALYZE=true next build",
     "format": "prettier --write .",
     "clean": "rm -rf dist .next node_modules",
-    "build": "next build --turbo",
+    "build": "NODE_ENV=production next build --turbo",
     "start": "next start",
     "lint": "next lint"
   },

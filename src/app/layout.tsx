@@ -2,9 +2,15 @@ import { StructuredData } from '@/components/StructuredData';
 import Script from 'next/script';
 import { metadata } from '@/lib/seo.config';
 import { ClientProviders } from '@/components/ClientProviders';
-import Head from 'next/head';
+import { Inter } from 'next/font/google';;
 
 export { metadata };
+
+const inter = Inter({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-inter',
+});
 
 export default function RootLayout({
   children,
@@ -12,17 +18,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="fr">
-      <Head>
-        <link
-          rel="preload"
-          href="/fonts/Inter-Medium.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
-        <link rel="preload" href="/styles/globals.css" as="style" />
-      </Head>
+    <html lang="fr" className={inter.variable}>
       <Script
         src={`https://www.googletagmanager.com/gtag/js?id=G-XXXXXXX`}
         strategy="afterInteractive"

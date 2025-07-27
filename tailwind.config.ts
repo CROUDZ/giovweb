@@ -6,9 +6,8 @@ const config: Config = {
     './src/app/**/*.{ts,tsx,js,jsx}',
     './src/components/**/*.{ts,tsx,js,jsx}',
     './src/sections/**/*.{ts,tsx,js,jsx}',
-    './src/styles/**/*.{ts,tsx,js,jsx,css}',
+    './src/styles/**/*',
   ],
-
   theme: {
     extend: {
       screens: {
@@ -21,7 +20,7 @@ const config: Config = {
         '2xl': '1536px',
       },
       fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-inter)', 'sans-serif'],
       },
     },
   },

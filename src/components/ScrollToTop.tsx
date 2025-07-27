@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
@@ -30,7 +30,7 @@ export default function ScrollToTop() {
   return (
     <>
       {isVisible && (
-        <motion.button
+        <m.button
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.8 }}
@@ -41,7 +41,7 @@ export default function ScrollToTop() {
           whileTap={{ scale: 0.9 }}
         >
           <ArrowUp className="text-lg" />
-        </motion.button>
+        </m.button>
       )}
     </>
   );

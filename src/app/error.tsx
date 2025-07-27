@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { AlertTriangle, RefreshCw, Home, ArrowLeft } from 'lucide-react';
 
 export default function Error({
@@ -19,7 +19,7 @@ export default function Error({
     <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-blue-950 flex items-center justify-center px-4">
       <div className="max-w-2xl mx-auto text-center">
         {/* Animated Error Icon */}
-        <motion.div
+        <m.div
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{
@@ -31,7 +31,7 @@ export default function Error({
           className="mb-8"
         >
           <div className="relative inline-block">
-            <motion.div
+            <m.div
               animate={{
                 rotate: [0, -10, 10, -10, 0],
               }}
@@ -43,11 +43,11 @@ export default function Error({
               className="w-32 h-32 mx-auto bg-gradient-to-br from-red-500 to-orange-500 rounded-3xl flex items-center justify-center shadow-2xl"
             >
               <AlertTriangle className="w-16 h-16 text-white" />
-            </motion.div>
+            </m.div>
 
             {/* Floating particles */}
             {[...Array(6)].map((_, i) => (
-              <motion.div
+              <m.div
                 key={i}
                 className="absolute w-2 h-2 bg-red-400 rounded-full"
                 style={{
@@ -66,10 +66,10 @@ export default function Error({
               />
             ))}
           </div>
-        </motion.div>
+        </m.div>
 
         {/* Error Message */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.3, duration: 0.6 }}
@@ -85,7 +85,7 @@ export default function Error({
 
           {/* Error Details (Development mode) */}
           {process.env.NODE_ENV === 'development' && (
-            <motion.div
+            <m.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               transition={{ delay: 0.5 }}
@@ -97,18 +97,18 @@ export default function Error({
               <code className="text-sm text-red-300 break-all">
                 {error.message}
               </code>
-            </motion.div>
+            </m.div>
           )}
-        </motion.div>
+        </m.div>
 
         {/* Action Buttons */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5, duration: 0.6 }}
           className="flex flex-col sm:flex-row gap-4 justify-center"
         >
-          <motion.button
+          <m.button
             onClick={reset}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
@@ -116,9 +116,9 @@ export default function Error({
           >
             <RefreshCw className="w-5 h-5 mr-2 group-hover:rotate-180 transition-transform duration-500" />
             Réessayer
-          </motion.button>
+          </m.button>
 
-          <motion.button
+          <m.button
             onClick={() => (window.location.href = '/')}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
@@ -126,11 +126,11 @@ export default function Error({
           >
             <Home className="w-5 h-5 mr-2" />
             Retour à l'accueil
-          </motion.button>
-        </motion.div>
+          </m.button>
+        </m.div>
 
         {/* Additional Help */}
-        <motion.div
+        <m.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.7, duration: 0.6 }}
@@ -142,20 +142,20 @@ export default function Error({
           <p className="text-blue-300 mb-4">
             Si le problème persiste, n'hésitez pas à me contacter directement.
           </p>
-          <motion.a
+          <m.a
             href="mailto:contact@giovanni.dev"
             whileHover={{ scale: 1.02 }}
             className="inline-flex items-center text-blue-400 font-medium hover:underline"
           >
             <ArrowLeft className="w-4 h-4 mr-1" />
             contact@giovanni.dev
-          </motion.a>
-        </motion.div>
+          </m.a>
+        </m.div>
 
         {/* Background Animation */}
         <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
           {[...Array(20)].map((_, i) => (
-            <motion.div
+            <m.div
               key={i}
               className="absolute w-1 h-1 bg-red-400/30 rounded-full"
               style={{
