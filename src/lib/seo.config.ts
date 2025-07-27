@@ -16,24 +16,24 @@ export const metadata = {
     'consultant web',
     'développement sur mesure',
   ],
-  metadataBase: new URL('https://portfolio-giov.fr'),
+  metadataBase: new URL('https://giovweb.com'),
   alternates: {
-    canonical: 'https://portfolio-giov.fr',
+    canonical: 'https://giovweb.com',
     languages: {
-      'fr-FR': 'https://portfolio-giov.fr',
+      'fr-FR': 'https://giovweb.com',
     },
   },
   openGraph: {
     type: 'website',
     locale: 'fr_FR',
-    url: 'https://portfolio-giov.fr',
+    url: 'https://giovweb.com',
     title: 'Giovanni Dev | Développeur Web & IA',
     description:
       'Développeur web freelance spécialisé Next.js et React, créateur de sites web modernes, applications IA et solutions digitales sur mesure. Basé en France, disponible pour vos projets.',
     siteName: 'Giovanni Dev | Développeur Web & IA',
     images: [
       {
-        url: 'https://portfolio-giov.fr/og-image.jpg',
+        url: 'https://giovweb.com/og-image.jpg',
         width: 1200,
         height: 630,
         alt: 'Giovanni Dev - Développeur Web & IA',
@@ -47,7 +47,7 @@ export const metadata = {
     title: 'Giovanni Dev | Développeur Web & IA',
     description:
       'Développeur web freelance Next.js/React, créateur de sites web et applications IA. Basé en France.',
-    images: ['https://portfolio-giov.fr/og-image.jpg'],
+    images: ['https://giovweb.com/og-image.jpg'],
   },
   robots: {
     index: true,
