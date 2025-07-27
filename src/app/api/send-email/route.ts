@@ -2,7 +2,13 @@ import { NextRequest } from 'next/server';
 import nodemailer from 'nodemailer';
 
 // Validation manuelle des champs
-function validateEmailData(data: any) {
+type EmailData = {
+  name: string;
+  email: string;
+  message: string;
+};
+
+function validateEmailData(data: EmailData) {
   if (
     typeof data.name !== 'string' ||
     data.name.length < 2 ||
@@ -143,33 +149,47 @@ Envoyé depuis votre portfolio
       }),
       { status: 200 }
     );
-  } catch (error: any) {
-    if (error.code === 'EAUTH') {
-      return new Response(
-        JSON.stringify({
-          error: "Erreur d'authentification SMTP. Vérifiez vos identifiants.",
-        }),
-        { status: 401 }
-      );
-    } else if (error.code === 'ECONNECTION') {
-      return new Response(
-        JSON.stringify({
-          error: 'Impossible de se connecter au serveur SMTP.',
-        }),
-        { status: 503 }
-      );
-    } else if (error.code === 'ETIMEDOUT') {
-      return new Response(
-        JSON.stringify({ error: 'Timeout de connexion SMTP.' }),
-        { status: 504 }
-      );
-    } else {
-      return new Response(
-        JSON.stringify({
-          error: `Échec de l'envoi de l'email: ${error.message}`,
-        }),
-        { status: 500 }
-      );
+  } catch (error: unknown) {
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      typeof (error as { code: unknown }).code === 'string'
+    ) {
+      const code = (error as { code: string }).code;
+      if (code === 'EAUTH') {
+        return new Response(
+          JSON.stringify({
+            error: "Erreur d'authentification SMTP. Vérifiez vos identifiants.",
+          }),
+          { status: 401 }
+        );
+      } else if (code === 'ECONNECTION') {
+        return new Response(
+          JSON.stringify({
+            error: 'Impossible de se connecter au serveur SMTP.',
+          }),
+          { status: 503 }
+        );
+      } else if (code === 'ETIMEDOUT') {
+        return new Response(
+          JSON.stringify({ error: 'Timeout de connexion SMTP.' }),
+          { status: 504 }
+        );
+      }
     }
+    const message =
+      typeof error === 'object' &&
+      error !== null &&
+      'message' in error &&
+      typeof (error as { message: unknown }).message === 'string'
+        ? (error as { message: string }).message
+        : 'Erreur inconnue';
+    return new Response(
+      JSON.stringify({
+        error: `Échec de l'envoi de l'email: ${message}`,
+      }),
+      { status: 500 }
+    );
   }
 }

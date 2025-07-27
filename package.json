@@ -9,7 +9,7 @@
     "analyze": "ANALYZE=true next build",
     "format": "prettier --write .",
     "clean": "rm -rf dist .next node_modules",
-    "build": "NODE_ENV=production next build --turbo",
+    "build": "next build --turbo",
     "start": "next start",
     "lint": "next lint"
   },
@@ -33,7 +33,7 @@
     "@svgr/webpack": "^8.1.0",
     "@tailwindcss/postcss": "^4",
     "@types/estree": "^1.0.8",
-    "@types/node": "^20",
+    "@types/node": "^20.19.9",
     "@types/nodemailer": "^6.4.17",
     "@types/react": "^19",
     "@types/react-dom": "^19",

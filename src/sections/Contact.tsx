@@ -10,7 +10,7 @@ import {
   User,
   Send,
 } from 'lucide-react';
-import { cn } from '../lib/utils';
+import { cn } from '@/lib/utils.js';
 
 import GithubSvg from '@/assets/github.svg';
 import DiscordSvg from '@/assets/discord.svg';
@@ -78,7 +78,7 @@ const Contact: React.FC = React.memo(() => {
     setIsSubmitting(true);
 
     try {
-      const res = await fetch('/api/send-email', {
+      const res = await fetch('/.netlify/functions/sendEmail', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
