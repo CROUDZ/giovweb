@@ -1,3 +1,4 @@
+// pas utlisé avec netlify
 import { NextRequest } from 'next/server';
 import nodemailer from 'nodemailer';
 
