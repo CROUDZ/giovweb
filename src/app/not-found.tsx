@@ -7,7 +7,8 @@ import Link from 'next/link';
 export default function NotFound() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-blue-950 flex items-center justify-center px-4">
-      <div className="max-w-2xl mx-auto text-center">
+      {/* Wrapper principal supprimé, contenu fusionné */}
+      <>
         {/* 404 Animation */}
         <m.div
           initial={{ scale: 0 }}
@@ -18,9 +19,9 @@ export default function NotFound() {
             damping: 20,
             delay: 0.1,
           }}
-          className="mb-8"
+          className="mb-8 text-center max-w-2xl mx-auto"
         >
-          <div className="relative inline-block">
+          <span className="relative inline-block">
             <m.div
               animate={{
                 rotate: [0, -5, 5, -5, 0],
@@ -34,7 +35,6 @@ export default function NotFound() {
             >
               404
             </m.div>
-
             {/* Floating compass */}
             <m.div
               className="absolute -top-4 -right-4"
@@ -47,11 +47,11 @@ export default function NotFound() {
                 y: { duration: 2, repeat: Infinity, ease: 'easeInOut' },
               }}
             >
-              <div className="w-16 h-16 bg-gradient-to-br from-orange-400 to-red-500 rounded-full flex items-center justify-center text-white shadow-xl">
+              <span className="w-16 h-16 bg-gradient-to-br from-orange-400 to-red-500 rounded-full flex items-center justify-center text-white shadow-xl">
                 <Compass className="w-8 h-8" />
-              </div>
+              </span>
             </m.div>
-          </div>
+          </span>
         </m.div>
 
         {/* Error Message */}
@@ -77,14 +77,14 @@ export default function NotFound() {
           transition={{ delay: 0.5, duration: 0.6 }}
           className="mb-8"
         >
-          <div className="bg-blue-900/20 rounded-2xl p-6 border border-blue-800">
-            <div className="flex items-center justify-center mb-4">
+          <span className="bg-blue-900/20 rounded-2xl p-6 border border-blue-800 block">
+            <span className="flex items-center justify-center mb-4">
               <Search className="w-8 h-8 text-blue-400" />
-            </div>
+            </span>
             <h3 className="text-lg font-semibold text-blue-100 mb-2">
               Que cherchiez-vous ?
             </h3>
-            <div className="flex flex-wrap justify-center gap-2">
+            <span className="flex flex-wrap justify-center gap-2">
               {[
                 'Mes projets',
                 'Mes compétences',
@@ -100,8 +100,8 @@ export default function NotFound() {
                   {item}
                 </m.span>
               ))}
-            </div>
-          </div>
+            </span>
+          </span>
         </m.div>
 
         {/* Action Buttons */}
@@ -111,7 +111,7 @@ export default function NotFound() {
           transition={{ delay: 0.7, duration: 0.6 }}
           className="flex flex-col sm:flex-row gap-4 justify-center mb-8"
         >
-          <m.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+          <m.span whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
             <Link
               href="/"
               className="group inline-flex items-center px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
@@ -119,9 +119,9 @@ export default function NotFound() {
               <Home className="w-5 h-5 mr-2" />
               Retour à l'accueil
             </Link>
-          </m.div>
+          </m.span>
 
-          <m.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+          <m.span whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
             <button
               onClick={() => window.history.back()}
               className="inline-flex items-center px-8 py-4 bg-gray-800 border-2 border-blue-400 text-blue-400 font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
@@ -129,7 +129,7 @@ export default function NotFound() {
               <ArrowLeft className="w-5 h-5 mr-2" />
               Page précédente
             </button>
-          </m.div>
+          </m.span>
         </m.div>
 
         {/* Fun Facts */}
@@ -150,10 +150,10 @@ export default function NotFound() {
         </m.div>
 
         {/* Animated Background Elements */}
-        <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <span className="fixed inset-0 -z-10 overflow-hidden pointer-events-none block">
           {/* Floating numbers */}
           {['4', '0', '4'].map((num, i) => (
-            <m.div
+            <m.span
               key={i}
               className="absolute text-6xl font-bold text-blue-800/10"
               style={{
@@ -172,12 +172,12 @@ export default function NotFound() {
               }}
             >
               {num}
-            </m.div>
+            </m.span>
           ))}
 
-          {/* Floating particles */}
-          {[...Array(15)].map((_, i) => (
-            <m.div
+          {/* Floating particles (slice 0, 6) */}
+          {[...Array(15)].slice(0, 6).map((_, i) => (
+            <m.span
               key={i}
               className="absolute w-2 h-2 bg-blue-400/20 rounded-full"
               style={{
@@ -198,10 +198,10 @@ export default function NotFound() {
               }}
             />
           ))}
-        </div>
+        </span>
 
         {/* Geometric Shapes */}
-        <m.div
+        <m.span
           className="fixed top-16 right-16 w-16 h-16 border-2 border-purple-300/20 rounded-full"
           animate={{
             rotate: [0, 360],
@@ -214,7 +214,7 @@ export default function NotFound() {
           }}
         />
 
-        <m.div
+        <m.span
           className="fixed bottom-16 left-16 w-12 h-12 bg-gradient-to-br from-orange-400/20 to-red-400/20 rounded-lg"
           animate={{
             rotate: [0, -360],
@@ -226,7 +226,7 @@ export default function NotFound() {
             ease: 'easeInOut',
           }}
         />
-      </div>
+      </>
     </div>
   );
 }

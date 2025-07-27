@@ -2,7 +2,7 @@ import { StructuredData } from '@/components/StructuredData';
 import Script from 'next/script';
 import { metadata } from '@/lib/seo.config';
 import { ClientProviders } from '@/components/ClientProviders';
-import { Inter } from 'next/font/google';;
+import { Inter } from 'next/font/google';
 
 export { metadata };
 

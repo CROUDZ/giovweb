@@ -55,74 +55,66 @@ const Skill: React.FC = () => {
     },
   ];
   return (
-    <section id="competences" className="py-20 lg:py-32">
-      <div className="container mx-auto px-4 lg:px-8">
-        {/* Animation simplifiée pour le conteneur principal */}
-        <m.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-        >
-          {/* Animation simplifiée pour le header */}
+    <m.div
+      initial={{ opacity: 0 }}
+      whileInView={{ opacity: 1 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.5 }}
+      className="py-20 lg:py-32 container mx-auto px-4 lg:px-8"
+    >
+      <m.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.4 }}
+        className="text-center mb-16"
+      >
+        <span className="inline-block px-4 py-2 bg-blue-900/20 text-blue-400 rounded-full text-sm font-medium mb-4">
+          Mes compétences
+        </span>
+        <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6">
+          Technologies que je{' '}
+          <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+            maîtrise
+          </span>
+        </h2>
+        <p className="text-xl text-gray-300 max-w-3xl mx-auto">
+          Un éventail complet de technologies modernes pour créer des
+          solutions robustes et évolutives.
+        </p>
+      </m.div>
+      {/* Flat grid, no extra div */}
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {skills.map((skill, index) => (
           <m.div
-            initial={{ opacity: 0, y: 20 }}
+            key={index}
+            initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.4 }}
-            className="text-center mb-16"
+            whileHover={{ scale: 1.03 }}
+            className="bg-gray-800 p-8 rounded-2xl shadow-sm border not-last:border-gray-700 hover:shadow-lg transition-shadow"
           >
-            <span className="inline-block px-4 py-2 bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 rounded-full text-sm font-medium mb-4">
-              Mes compétences
-            </span>
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6">
-              Technologies que je{' '}
-              <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                maîtrise
-              </span>
-            </h2>
-            <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
-              Un éventail complet de technologies modernes pour créer des
-              solutions robustes et évolutives.
-            </p>
+            {/* Fusion des wrappers */}
+            <div className="flex items-center mb-6">
+              <div className="p-3 bg-blue-900/20 rounded-xl text-blue-400 mr-4">
+                {skill.icon}
+              </div>
+              <h3 className="text-xl font-bold">{skill.name}</h3>
+            </div>
+            {/* Technologies limitées à 6, fragment utilisé */}
+            <>
+              {skill.technologies.slice(0, 6).map((tech, techIndex) => (
+                <div key={techIndex} className="flex items-center mb-2">
+                  <CheckCircle className="w-4 h-4 text-green-500 mr-3" />
+                  <span className="text-gray-300">{tech}</span>
+                </div>
+              ))}
+            </>
           </m.div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {skills.map((skill, index) => (
-              // Animation simplifiée pour chaque carte compétence
-              <m.div
-                key={index}
-                initial={{ opacity: 0, y: 10 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4 }}
-                whileHover={{ scale: 1.03 }}
-                className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow"
-              >
-                <div className="flex items-center mb-6">
-                  <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl text-blue-600 dark:text-blue-400 mr-4">
-                    {skill.icon}
-                  </div>
-                  <h3 className="text-xl font-bold">{skill.name}</h3>
-                </div>
-
-                <div className="space-y-3">
-                  {skill.technologies.map((tech, techIndex) => (
-                    // Suppression de l'animation individuelle pour chaque technologie
-                    <div key={techIndex} className="flex items-center">
-                      <CheckCircle className="w-4 h-4 text-green-500 mr-3" />
-                      <span className="text-gray-600 dark:text-gray-300">
-                        {tech}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </m.div>
-            ))}
-          </div>
-        </m.div>
+        ))}
       </div>
-    </section>
+    </m.div>
   );
 };
 
