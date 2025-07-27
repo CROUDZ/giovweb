@@ -79,8 +79,8 @@ const Skill: React.FC = () => {
           </span>
         </h2>
         <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-          Un éventail complet de technologies modernes pour créer des
-          solutions robustes et évolutives.
+          Un éventail complet de technologies modernes pour créer des solutions
+          robustes et évolutives.
         </p>
       </m.div>
       {/* Flat grid, no extra div */}

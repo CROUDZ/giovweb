@@ -55,8 +55,8 @@ const About: React.FC = React.memo(() => {
           </p>
 
           <p className="text-lg text-gray-300 leading-relaxed">
-            Mon expertise couvre React, Next.js, Node.js, ainsi que les bases
-            de données SQL et NoSQL. J'ai également de l'expérience dans
+            Mon expertise couvre React, Next.js, Node.js, ainsi que les bases de
+            données SQL et NoSQL. J'ai également de l'expérience dans
             l'intégration d'APIs tierces et l'intégration d'IA.
           </p>
         </m.div>
