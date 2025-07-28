@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { m } from 'framer-motion';
 import {
   CheckCircle,
@@ -10,6 +10,7 @@ import {
   Smartphone,
   Code2,
 } from 'lucide-react';
+import SkillsPopup from './SkillsPopup';
 
 const Skill: React.FC = () => {
   // Portfolio data
@@ -54,25 +55,28 @@ const Skill: React.FC = () => {
       technologies: ['Vercel', 'GitHub'],
     },
   ];
+
+  const [popupOpen, setPopupOpen] = useState(false);
+
   return (
     <m.div
       initial={{ opacity: 0 }}
       whileInView={{ opacity: 1 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5 }}
-      className="py-20 lg:py-32 container mx-auto px-4 lg:px-8"
+      className="py-20 lg:py-32 container mx-auto px-4 lg:px-8 relative"
     >
       <m.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.4 }}
-        className="text-center mb-16"
+        className="text-center mb-16 flex flex-col items-center gap-2 lg:gap-4"
       >
-        <span className="inline-block px-4 py-2 bg-blue-900/20 text-blue-400 rounded-full text-sm font-medium mb-4">
+        <span className="inline-block px-4 py-2 bg-blue-900/20 text-blue-400 rounded-full text-sm font-medium">
           Mes compétences
         </span>
-        <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6">
+        <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold">
           Technologies que je{' '}
           <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
             maîtrise
@@ -82,6 +86,14 @@ const Skill: React.FC = () => {
           Un éventail complet de technologies modernes pour créer des solutions
           robustes et évolutives.
         </p>
+        <button
+          onClick={() => setPopupOpen(true)}
+          className="bg-gray-800/80 cursor-pointer hover:bg-gray-700/90 text-gray-300 px-4 py-2 rounded-full shadow transition-all text-sm flex items-center gap-2 backdrop-blur border border-gray-700"
+          style={{ opacity: 0.7 }}
+          aria-label="Voir les détails des compétences"
+        >
+          <span>Détails</span>
+        </button>
       </m.div>
       {/* Flat grid, no extra div */}
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -93,7 +105,7 @@ const Skill: React.FC = () => {
             viewport={{ once: true }}
             transition={{ duration: 0.4 }}
             whileHover={{ scale: 1.03 }}
-            className="bg-gray-800 p-8 rounded-2xl shadow-sm border not-last:border-gray-700 hover:shadow-lg transition-shadow"
+            className="bg-gray-800 p-8 rounded-2xl shadow-sm border border-gray-700 hover:shadow-lg transition-shadow"
           >
             {/* Fusion des wrappers */}
             <div className="flex items-center mb-6">
@@ -114,6 +126,7 @@ const Skill: React.FC = () => {
           </m.div>
         ))}
       </div>
+      <SkillsPopup open={popupOpen} onClose={() => setPopupOpen(false)} />
     </m.div>
   );
 };
