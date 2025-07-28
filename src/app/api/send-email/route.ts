@@ -1,8 +1,6 @@
-// pages/api/contact.js (Next.js API Route using Resend)
-import { Resend } from 'resend';
-import { NextApiRequest, NextApiResponse } from 'next';
+import type { NextApiRequest, NextApiResponse } from 'next';
+import nodemailer from 'nodemailer';
 
-// Validation manuelle des champs
 interface EmailData {
   name: string;
   email: string;
@@ -37,8 +35,15 @@ function validateEmailData(data: EmailData): ValidationError | null {
   return null;
 }
 
-// Instanciation de Resend
-const resend = new Resend(process.env.RESEND_API_KEY);
+const transporter = nodemailer.createTransport({
+  host: 'smtp-relay.brevo.com',
+  port: 587,
+  secure: false, // TLS via STARTTLS
+  auth: {
+    user: process.env.BREVO_SMTP_USER, // ex: '9352b1002@smtp-brevo.com'
+    pass: process.env.BREVO_SMTP_PASS, // mot de passe SMTP généré dans Brevo
+  },
+});
 
 interface SendEmailResponse {
   success?: boolean;
@@ -52,32 +57,28 @@ export default async function handler(
   res: NextApiResponse<SendEmailResponse>
 ): Promise<void> {
   if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Méthode non autorisée' });
+    res.status(405).json({ error: 'Méthode non autorisée' });
+    return;
   }
 
-  let data: EmailData;
-  try {
-    data = req.body as EmailData;
-  } catch {
-    return res.status(400).json({ error: 'Body JSON invalide' });
-  }
-
+  const data = req.body as EmailData;
   const validationError = validateEmailData(data);
   if (validationError) {
-    return res.status(400).json(validationError);
+    res.status(400).json(validationError);
+    return;
   }
 
   const { name, email, message } = data;
 
-  if (!process.env.RESEND_API_KEY) {
-    return res.status(500).json({ error: 'Clé API Resend manquante' });
+  if (!process.env.BREVO_SMTP_USER || !process.env.BREVO_SMTP_PASS) {
+    res.status(500).json({ error: 'Configuration SMTP Brevo manquante' });
+    return;
   }
 
   try {
-    // Envoi de l'email via Resend
-    const sendResponse = await resend.emails.send({
-      from: `Portfolio Contact <contact@giovweb.com>`,
-      to: ['giov.di.via@gmail.com'],
+    const info = await transporter.sendMail({
+      from: `"Portfolio Contact" <contact@giovweb.com>`,
+      to: 'giov.di.via@gmail.com',
       subject: `🔔 Nouveau message de ${name}`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f9fafb; border-radius: 10px;">
@@ -97,24 +98,16 @@ export default async function handler(
           </p>
         </div>
       `,
+      replyTo: email,
     });
 
-    return res.status(200).json({
+    res.status(200).json({
       success: true,
       message: 'Email envoyé avec succès',
-      id: sendResponse.data?.id,
+      id: info.messageId,
     });
-  } catch (error: unknown) {
-    console.error('Erreur Resend:', error);
-    let errorMessage = 'Erreur inconnue';
-    if (
-      error &&
-      typeof error === 'object' &&
-      'message' in error &&
-      typeof (error as { message?: unknown }).message === 'string'
-    ) {
-      errorMessage = (error as { message: string }).message;
-    }
-    return res.status(500).json({ error: `Échec de l'envoi: ${errorMessage}` });
+  } catch (error) {
+    console.error('Erreur Nodemailer:', error);
+    res.status(500).json({ error: `Échec de l'envoi: ${(error as Error).message}` });
   }
 }

@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
-// Netlify Function using Resend (https://resend.com)
-const { Resend } = require('resend');
+const nodemailer = require('nodemailer');
 
 // Validation manuelle des champs
 function validateEmailData(data) {
@@ -27,8 +26,15 @@ function validateEmailData(data) {
   return null;
 }
 
-// Instanciation de Resend
-const resend = new Resend(process.env.RESEND_API_KEY);
+const transporter = nodemailer.createTransport({
+  host: 'smtp-relay.brevo.com',
+  port: 587,
+  secure: false, // TLS
+  auth: {
+    user: process.env.BREVO_SMTP_USER,    // ex: '9352b1002@smtp-brevo.com'
+    pass: process.env.BREVO_SMTP_PASS,    // mot de passe SMTP généré Brevo
+  },
+});
 
 exports.handler = async function (event) {
   if (event.httpMethod !== 'POST') {
@@ -58,18 +64,17 @@ exports.handler = async function (event) {
 
   const { name, email, message } = body;
 
-  if (!process.env.RESEND_API_KEY) {
+  if (!process.env.BREVO_SMTP_USER || !process.env.BREVO_SMTP_PASS) {
     return {
       statusCode: 500,
-      body: JSON.stringify({ error: 'Clé API Resend manquante' }),
+      body: JSON.stringify({ error: 'Configuration SMTP Brevo manquante' }),
     };
   }
 
   try {
-    // Envoi de l'email via Resend
-    const sendResponse = await resend.emails.send({
-      from: `Portfolio Contact <contact@giovweb.com>`,
-      to: ['giov.di.via@gmail.com'],
+    const info = await transporter.sendMail({
+      from: `"Portfolio Contact" <contact@giovweb.com>`,
+      to: 'giov.di.via@gmail.com',
       subject: `🔔 Nouveau message de ${name}`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f9fafb; border-radius: 10px;">
@@ -89,6 +94,7 @@ exports.handler = async function (event) {
           </p>
         </div>
       `,
+      replyTo: email, // permet de répondre directement à l'expéditeur
     });
 
     return {
@@ -96,11 +102,11 @@ exports.handler = async function (event) {
       body: JSON.stringify({
         success: true,
         message: 'Email envoyé avec succès',
-        id: sendResponse.id,
+        messageId: info.messageId,
       }),
     };
   } catch (error) {
-    console.error('Erreur Resend:', error);
+    console.error('Erreur Nodemailer:', error);
     return {
       statusCode: 500,
       body: JSON.stringify({ error: `Échec de l'envoi: ${error.message}` }),
