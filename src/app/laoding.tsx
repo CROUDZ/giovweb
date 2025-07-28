@@ -91,7 +91,7 @@ export default function Loading() {
           >
             <span className="relative inline-block">
               <span className="w-24 h-24 mx-auto bg-gradient-to-br from-blue-500 via-purple-600 to-indigo-700 rounded-2xl flex items-center justify-center text-white font-bold text-3xl shadow-2xl">
-                GD
+                GW
               </span>
               {/* Pulsing ring */}
               <motion.div

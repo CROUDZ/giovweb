@@ -23,9 +23,9 @@ const Footer: React.FC = React.memo(() => {
           <>
             <div className="flex items-center space-x-3 mb-4 justify-center md:justify-start">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center">
-                <span className="text-white font-bold text-lg">GD</span>
+                <span className="text-white font-bold text-lg">GW</span>
               </div>
-              <span className="text-xl md:text-2xl font-bold">GiovDev</span>
+              <span className="text-xl md:text-2xl font-bold">GiovWeb</span>
             </div>
             <p className="text-gray-200 max-w-md text-center md:text-left text-sm md:text-base mb-6 md:mb-0">
               Développeur full-stack passionné par la création
