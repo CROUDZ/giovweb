@@ -14,12 +14,14 @@ import { cn } from '@/lib/utils.js';
 
 import GithubSvg from '@/assets/github.svg';
 import DiscordSvg from '@/assets/discord.svg';
+import MessengerSvg from '@/assets/messenger.svg';
 
 interface FormErrors {
   name?: string;
   email?: string;
   message?: string;
 }
+
 
 const Contact: React.FC = React.memo(() => {
   const [formData, setFormData] = useState({
@@ -111,13 +113,23 @@ const Contact: React.FC = React.memo(() => {
 
   const contactMethods = [
     {
-      icon: <DiscordSvg className="w-8 h-8" />,
+      icon: <DiscordSvg className="w-7 h-7 text-indigo-400" />,
       title: 'Discord',
-      description: 'Discussion instantanée disponible',
+      description: 'Discussion instantanée',
       subtitle: 'croudz_',
       href: 'https://discord.com/users/585889513935601666',
-      color: 'from-indigo-600 to-purple-600',
-      hoverColor: 'hover:from-indigo-500 hover:to-purple-500',
+      color: 'bg-gray-800',
+      hoverColor: 'hover:bg-gray-700',
+      primary: true,
+    },
+    {
+      icon: <MessengerSvg className="w-7 h-7 text-blue-500" />,
+      title: 'Messenger',
+      description: 'Message privé',
+      subtitle: 'giov.divia',
+      href: 'https://m.me/giov.divia',
+      color: 'bg-gray-800',
+      hoverColor: 'hover:bg-gray-700',
       primary: true,
     },
   ];
@@ -181,34 +193,31 @@ const Contact: React.FC = React.memo(() => {
             Pour une réponse rapide et personnalisée
           </p>
         </div>
-        <div className="flex flex-row flex-wrap justify-center gap-6 max-w-4xl mx-auto">
-          {contactMethods.slice(0, 1).map((method, index) => (
+        <div className="flex flex-row flex-wrap justify-center gap-4 max-w-4xl mx-auto">
+          {contactMethods.map((method, index) => (
             <a
               key={index}
               href={method.href}
               target="_blank"
               rel="noopener noreferrer"
               className={cn(
-                'group relative p-8 bg-gradient-to-br rounded-2xl border border-gray-700/50 hover:border-gray-600 transition-all duration-200 overflow-hidden',
+                'group relative p-6 rounded-xl border border-gray-700 bg-gray-800 hover:bg-gray-700 transition-all duration-150 flex flex-col items-start gap-2 w-64',
                 method.color,
                 method.hoverColor
               )}
               style={{ transition: 'transform 0.15s' }}
             >
-              <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-              <div className="relative z-10 flex flex-col gap-2">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="p-3 bg-white/10 rounded-xl backdrop-blur-sm">
-                    {method.icon}
-                  </div>
-                  <ExternalLink className="w-5 h-5 opacity-60 group-hover:opacity-100 transition-opacity" />
+              <div className="flex items-center gap-3 mb-2">
+                <div className="p-2 rounded-lg bg-gray-900">
+                  {method.icon}
                 </div>
-                <h4 className="text-2xl font-bold">{method.title}</h4>
-                <p className="text-white/80">{method.description}</p>
-                <p className="text-sm text-white/60 font-medium">
-                  {method.subtitle}
-                </p>
+                <ExternalLink className="w-4 h-4 opacity-60 group-hover:opacity-100 transition-opacity" />
               </div>
+              <h4 className="text-lg font-semibold">{method.title}</h4>
+              <p className="text-gray-300 text-sm">{method.description}</p>
+              <p className="text-xs text-gray-400 font-medium">
+                {method.subtitle}
+              </p>
             </a>
           ))}
         </div>
