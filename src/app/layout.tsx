@@ -31,6 +31,11 @@ export default function RootLayout({
             gtag('config', 'G-XXXXXXX');
           `}
       </Script>
+      <Script
+        defer
+        src="https://cloud.umami.is/script.js"
+        data-website-id="c564c349-c231-44b1-aa49-dd7281c50197"
+      ></Script>
       <body>
         <ClientProviders>
           <StructuredData />

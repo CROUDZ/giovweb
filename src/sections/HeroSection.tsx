@@ -5,7 +5,6 @@ import { m, useScroll, useTransform } from 'framer-motion';
 import { scrollToSection } from '@/lib/utils';
 import { Mail, ChevronDown, ArrowRight } from 'lucide-react';
 
-
 const codeLines = [
   <div
     key={0}
