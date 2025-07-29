@@ -59,12 +59,13 @@ const Skill: React.FC = () => {
   const [popupOpen, setPopupOpen] = useState(false);
 
   return (
-    <m.div
+    <m.section
+      id="competences"
       initial={{ opacity: 0 }}
       whileInView={{ opacity: 1 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5 }}
-      className="py-20 lg:py-32 container mx-auto px-4 lg:px-8 relative"
+      className=" py-20 lg:py-32 container mx-auto px-4 lg:px-8 relative overflow-hidden"
     >
       <m.div
         initial={{ opacity: 0, y: 20 }}
@@ -127,7 +128,7 @@ const Skill: React.FC = () => {
         ))}
       </div>
       <SkillsPopup open={popupOpen} onClose={() => setPopupOpen(false)} />
-    </m.div>
+    </m.section>
   );
 };
 

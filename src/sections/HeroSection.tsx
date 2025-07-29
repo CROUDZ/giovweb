@@ -4,20 +4,7 @@ import React, { useCallback } from 'react';
 import { m, useScroll, useTransform } from 'framer-motion';
 import { scrollToSection } from '@/lib/utils';
 import { Mail, ChevronDown, ArrowRight } from 'lucide-react';
-import GithubSvg from '@/assets/github.svg';
 
-const socialLinks = [
-  {
-    icon: <GithubSvg className="w-6 h-6" />,
-    href: 'https://github.com',
-    label: 'GitHub',
-  },
-  {
-    icon: <Mail className="w-6 h-6" />,
-    href: 'mailto:contact@jeandev.com',
-    label: 'Email',
-  },
-];
 
 const codeLines = [
   <div
@@ -99,8 +86,6 @@ const HeroSection: React.FC = React.memo(() => {
   const buttonsScale = useTransform(scrollY, [0, 450], [1, 0.96]);
   const codeBoxOpacity = useTransform(scrollY, [0, 550], [1, 0]);
   const codeBoxScale = useTransform(scrollY, [0, 550], [1, 0.98]);
-  const socialOpacity = useTransform(scrollY, [0, 650], [1, 0]);
-  const socialScale = useTransform(scrollY, [0, 650], [1, 0.98]);
 
   const onScrollToProjets = useCallback(() => scrollToSection('projets'), []);
   const onScrollToContact = useCallback(() => scrollToSection('contact'), []);
@@ -134,8 +119,8 @@ const HeroSection: React.FC = React.memo(() => {
         />
       ))}
 
-      <main className="container mx-auto pt-16 px-4 lg:px-8 relative z-10 flex justify-center min-h-[calc(100vh-4rem)] items-center">
-        <section className="w-full max-w-3xl text-center">
+      <main className="container mx-auto pt-28 px-4 pb-8 lg:px-8 relative z-10 flex justify-center flex-col not-first:items-center">
+        <section id="accueil" className="w-full max-w-3xl text-center">
           <m.div
             style={{ opacity: welcomeBadgeOpacity, scale: welcomeBadgeScale }}
             initial={{ opacity: 0, y: 10 }}
@@ -215,7 +200,7 @@ const HeroSection: React.FC = React.memo(() => {
           {/* Code Box optimisée */}
           <m.div
             style={{ opacity: codeBoxOpacity, scale: codeBoxScale }}
-            className="relative mx-auto max-w-2xl h-40 mb-12 rounded-2xl bg-gray-900/80 backdrop-blur-sm border border-gray-700 overflow-hidden"
+            className="relative mx-auto max-w-2xl h-40 mb-6 rounded-2xl bg-gray-900/80 backdrop-blur-sm border border-gray-700 overflow-hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.5 }}
@@ -267,35 +252,11 @@ const HeroSection: React.FC = React.memo(() => {
             <div className="absolute top-10 left-0 right-0 h-12 bg-gradient-to-b from-gray-900/80 via-gray-900/60 to-transparent pointer-events-none z-10"></div>
             <div className="absolute bottom-4 left-0 right-0 h-12 bg-gradient-to-t from-gray-900/80 via-gray-900/60 to-transparent pointer-events-none z-10"></div>
           </m.div>
-
-          {/* Social links simplifiés */}
-          <m.div
-            style={{ opacity: socialOpacity, scale: socialScale }}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6, duration: 0.4 }}
-            className="flex items-center justify-center gap-6 pb-24"
-          >
-            {socialLinks.map((social, index) => (
-              <m.a
-                key={index}
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                whileHover={{ y: -5, scale: 1.2 }}
-                whileTap={{ scale: 0.9 }}
-                className="p-3 bg-gray-800 hover:bg-blue-900/20 rounded-xl transition-all shadow-sm"
-                aria-label={social.label}
-              >
-                {social.icon}
-              </m.a>
-            ))}
-          </m.div>
         </section>
 
         {/* Flèche scroll */}
         <m.div
-          className="absolute bottom-8 left-1/2 transform -translate-x-1/2"
+          className=""
           animate={{ y: [0, 10, 0] }}
           transition={{ duration: 1, repeat: Infinity }}
         >

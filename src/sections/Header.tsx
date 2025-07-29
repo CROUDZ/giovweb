@@ -16,7 +16,6 @@ const navItems = [
 
 const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('accueil');
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
@@ -29,66 +28,12 @@ const Header = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [mobileMenuOpen]);
 
-  useEffect(() => {
-    const sections = [
-      'accueil',
-      'a-propos',
-      'competences',
-      'services',
-      'contact',
-    ];
-
-    const updateActiveSection = () => {
-      const scrollPosition = window.scrollY + 120;
-      let currentSection = sections[0];
-
-      for (let i = 0; i < sections.length; i++) {
-        const element = document.getElementById(sections[i]);
-        if (element) {
-          const elementTop = element.offsetTop;
-          const elementBottom = elementTop + element.offsetHeight;
-
-          if (scrollPosition >= elementTop && scrollPosition < elementBottom) {
-            currentSection = sections[i];
-            break;
-          }
-          if (i === sections.length - 1 && scrollPosition >= elementTop) {
-            currentSection = sections[i];
-          }
-        }
-      }
-
-      setActiveSection(currentSection);
-    };
-
-    let ticking = false;
-    const throttledHandleScroll = () => {
-      if (!ticking) {
-        requestAnimationFrame(() => {
-          updateActiveSection();
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
-
-    window.addEventListener('scroll', throttledHandleScroll, { passive: true });
-
-    updateActiveSection();
-
-    return () => {
-      window.removeEventListener('scroll', throttledHandleScroll);
-    };
-  }, []);
-
   const handleNavClick = (sectionId: string): void => {
-    setActiveSection(sectionId);
     setMobileMenuOpen(false);
     scrollToSection(sectionId);
   };
 
   const handleMobileNavClick = (sectionId: string): void => {
-    setActiveSection(sectionId);
     setMobileMenuOpen(false);
     setTimeout(() => {
       scrollToSection(sectionId);
@@ -133,9 +78,7 @@ const Header = () => {
                   aria-label={`Aller à la section ${item.label}`}
                   className={cn(
                     'relative px-6 py-3 font-medium rounded-full group overflow-hidden focus:outline-none transition-colors duration-200',
-                    activeSection === item.id
-                      ? 'text-white shadow-lg bg-gradient-to-r from-blue-500 to-purple-600'
-                      : 'text-gray-300 hover:text-white'
+                    'text-gray-300 hover:text-white cursor-pointer '
                   )}
                 >
                   <span className="relative z-10 flex items-center space-x-2">
@@ -184,9 +127,7 @@ const Header = () => {
                       aria-label={`Aller à la section ${item.label}`}
                       className={cn(
                         'flex items-center gap-3 w-full text-left px-5 py-3 rounded-xl font-medium focus:outline-none transition-colors duration-150',
-                        activeSection === item.id
-                          ? 'text-white bg-gradient-to-r from-blue-500 to-purple-600 shadow'
-                          : 'text-gray-300 hover:text-white hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-600'
+                        'text-gray-300 cursor-pointer'
                       )}
                     >
                       <IconComponent className="w-5 h-5" />
