@@ -31,14 +31,6 @@ export const metadata = {
     description:
       'Développeur web freelance spécialisé Next.js et React, créateur de sites web modernes, applications IA et solutions digitales sur mesure. Basé en France, disponible pour vos projets.',
     siteName: 'Giovanni Dev | Développeur Web & IA',
-    images: [
-      {
-        url: 'https://giovweb.com/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Giovanni Dev - Développeur Web & IA',
-      },
-    ],
   },
   twitter: {
     card: 'summary_large_image',
@@ -47,7 +39,6 @@ export const metadata = {
     title: 'Giovanni Dev | Développeur Web & IA',
     description:
       'Développeur web freelance Next.js/React, créateur de sites web et applications IA. Basé en France.',
-    images: ['https://giovweb.com/og-image.jpg'],
   },
   robots: {
     index: true,
