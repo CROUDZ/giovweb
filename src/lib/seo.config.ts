@@ -55,7 +55,6 @@ export const metadata = {
   },
   icons: {
     icon: [{ url: '/favicon.webp' }],
-    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
     shortcut: ['/favicon.webp'],
   },
   appleWebApp: {
