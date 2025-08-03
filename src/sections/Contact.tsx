@@ -22,7 +22,6 @@ interface FormErrors {
   message?: string;
 }
 
-
 const Contact: React.FC = React.memo(() => {
   const [formData, setFormData] = useState({
     name: '',
@@ -208,9 +207,7 @@ const Contact: React.FC = React.memo(() => {
               style={{ transition: 'transform 0.15s' }}
             >
               <div className="flex items-center gap-3 mb-2">
-                <div className="p-2 rounded-lg bg-gray-900">
-                  {method.icon}
-                </div>
+                <div className="p-2 rounded-lg bg-gray-900">{method.icon}</div>
                 <ExternalLink className="w-4 h-4 opacity-60 group-hover:opacity-100 transition-opacity" />
               </div>
               <h4 className="text-lg font-semibold">{method.title}</h4>

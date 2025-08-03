@@ -20,7 +20,7 @@ const Skill = dynamic(() => import('@/sections/Skill'), {
   loading: () => <Loader />,
   ssr: false,
 });
-const Project = dynamic(() => import('@/sections/Service'), {
+const Project = dynamic(() => import('@/sections/Project'), {
   loading: () => <Loader />,
   ssr: false,
 });

@@ -10,7 +10,7 @@ const navItems = [
   { id: 'accueil', label: 'Accueil', icon: Home },
   { id: 'a-propos', label: 'À propos', icon: User },
   { id: 'competences', label: 'Compétences', icon: Zap },
-  { id: 'services', label: 'Services', icon: Rocket },
+  { id: 'projects', label: 'Projets', icon: Rocket },
   { id: 'contact', label: 'Contact', icon: Mail },
 ];
 
