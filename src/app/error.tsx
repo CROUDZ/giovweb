@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, Fragment } from 'react';
+import { useEffect } from 'react';
 import { m } from 'framer-motion';
 import { AlertTriangle, RefreshCw, Home, ArrowLeft } from 'lucide-react';
 
@@ -16,30 +16,6 @@ export default function Error({
   }, [error]);
 
   return (
-    <>
-      {/* Fond animé réduit */}
-      {[...Array(8)].map((_, i) => (
-        <m.div
-          key={i}
-          className="fixed w-1 h-1 bg-red-400/30 rounded-full pointer-events-none"
-          style={{
-            top: `${Math.random() * 100}%`,
-            left: `${Math.random() * 100}%`,
-            zIndex: -10,
-          }}
-          animate={{
-            y: [0, -100, -200],
-            opacity: [0, 1, 0],
-          }}
-          transition={{
-            duration: 3,
-            repeat: Infinity,
-            delay: Math.random() * 3,
-          }}
-        />
-      ))}
-
-      {/* Contenu principal */}
       <main className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-blue-950 flex items-center justify-center px-4">
         <section className="max-w-2xl mx-auto text-center">
           {/* Animated Error Icon */}
@@ -68,26 +44,6 @@ export default function Error({
               >
                 <AlertTriangle className="w-16 h-16 text-white" />
               </m.div>
-              {/* Floating particles (6 max) */}
-              {[...Array(6)].map((_, i) => (
-                <m.div
-                  key={i}
-                  className="absolute w-2 h-2 bg-red-400 rounded-full"
-                  style={{
-                    top: `${20 + i * 15}%`,
-                    left: `${10 + i * 15}%`,
-                  }}
-                  animate={{
-                    y: [0, -20, 0],
-                    opacity: [0.7, 1, 0.7],
-                  }}
-                  transition={{
-                    duration: 2,
-                    repeat: Infinity,
-                    delay: i * 0.2,
-                  }}
-                />
-              ))}
             </span>
           </m.div>
 
@@ -174,6 +130,5 @@ export default function Error({
           </m.div>
         </section>
       </main>
-    </>
   );
 }

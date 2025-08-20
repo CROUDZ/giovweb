@@ -16,14 +16,14 @@ import {
   Percent,
 } from 'lucide-react';
 import { cn, scrollToSection } from '@/lib/utils';
-import Image from 'next/image';
+import Image, { StaticImageData } from 'next/image';
 
 // Types
 interface Project {
   id: string;
   title: string;
   description: string;
-  image: string;
+  image: StaticImageData; // Assuming you are using static images
   url: string;
   technologies: string[];
   completedAt: Date;
@@ -36,6 +36,11 @@ interface Category {
   projects: Project[];
 }
 
+import Osmium from '@/assets/project/osmium.webp';
+import Runkko from '@/assets/project/runkko.webp';
+import Este from '@/assets/project/este.webp';
+import PixelWar from '@/assets/project/pixelWar.webp';
+
 const Services: React.FC = () => {
   const [selectedCategory, setSelectedCategory] =
     React.useState<string>('Site one page');
@@ -45,13 +50,42 @@ const Services: React.FC = () => {
       title: 'Site one page',
       icon: <Globe className="w-6 h-6" />,
       description: 'Page unique percutante pour présenter votre activité',
-      projects: [],
+      projects: [
+        {
+          id: 'Runkko',
+          title: 'Runkko',
+          description: 'Site vitrine pour youtubeur',
+          image: Runkko,
+          url: 'https://runkko.netlify.app/',
+          technologies: ['React', 'Next.js', 'TailwindCSS', "serverless Netlify", "API Youtube"],
+          completedAt: new Date('2024-01-01'),
+        }
+      ],
     },
     {
       title: 'Site vitrine',
       icon: <Sparkles className="w-6 h-6" />,
       description: 'Présentation complète de votre entreprise',
-      projects: [],
+      projects: [
+        {
+          id: 'osmium',
+          title: 'OasmiumCraft',
+          description: 'Serveur Minecraft PvP faction communautaire',
+          image: Osmium,
+          url: 'https://osmiumcraft.netlify.app/', // Mets l’URL de ton site
+          technologies: ['React', 'Next.js', 'TailwindCSS'], // Modifie selon tes technos
+          completedAt: new Date('2024-06-01'), // Mets la date de complétion
+        },
+        {
+          id: 'Este',
+          title: 'Este',
+          description: 'Site vitrine pour youtubeur',
+          image: Este,
+          url: 'https://esteytb.netlify.app/',
+          technologies: ['React', 'Next.js', 'TailwindCSS', "serverless Netlify", "API Youtube"],
+          completedAt: new Date('2024-02-01'),
+        },
+      ],
     },
     {
       title: 'Site e-commerce',
@@ -63,7 +97,17 @@ const Services: React.FC = () => {
       title: 'Application web',
       icon: <Rocket className="w-6 h-6" />,
       description: 'Solution sur-mesure pour vos besoins spécifiques',
-      projects: [],
+      projects: [
+        {
+          id: 'PixelWar',
+          title: 'PixelWar',
+          description: 'Event communautaire organisé par Hub du Rolplay',
+          image: PixelWar,
+          url: 'http://pixelwar-hubdurp.fr/',
+          technologies: ['React', 'Next.js', 'TailwindCSS', 'WebSocket', 'Prisma', 'PostgreSQL', 'Discord API', 'Discord.js','Express'],
+          completedAt: new Date('2024-03-01'),
+        }
+      ],
     },
     {
       title: 'Autre',
@@ -173,7 +217,7 @@ const Services: React.FC = () => {
           <div className="flex flex-wrap justify-center gap-3 mb-12">
             {categories.map((category, index) => {
               const isSelected = selectedCategory === category.title;
-              const hasPromotion = category.projects.length < 3;
+              const hasPromotion = category.projects.length < 3; // Changé la condition
 
               return (
                 <m.button
@@ -210,7 +254,7 @@ const Services: React.FC = () => {
               );
               if (!selectedCat) return null;
 
-              const projectsRemaining = 3 - selectedCat.projects.length;
+              const projectsRemaining = 3 - selectedCat.projects.length; // Toujours basé sur 3 projets max
 
               return (
                 <m.div
@@ -235,57 +279,58 @@ const Services: React.FC = () => {
 
                   {/* Grille des projets */}
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {selectedCat.projects.length > 0 ? (
-                      selectedCat.projects.map((project, index) => (
-                        <m.div
-                          key={project.id}
-                          initial={{ opacity: 0, scale: 0.9 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          transition={{ duration: 0.3, delay: index * 0.1 }}
-                          className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 overflow-hidden hover:-translate-y-2 transition-all duration-300 group cursor-pointer"
-                          onClick={() => window.open(project.url, '_blank')}
-                        >
-                          <div className="aspect-video bg-gradient-to-br from-blue-500/20 to-purple-500/20 relative overflow-hidden">
-                            <Image
-                              src={project.image}
-                              alt={project.title}
-                              width={400}
-                              height={225}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                              <ExternalLink className="w-8 h-8 text-white" />
-                            </div>
+                    {/* Afficher les projets existants */}
+                    {selectedCat.projects.map((project, index) => (
+                      <m.div
+                        key={project.id}
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.3, delay: index * 0.1 }}
+                        className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 overflow-hidden hover:-translate-y-2 transition-all duration-300 group cursor-pointer"
+                        onClick={() => window.open(project.url, '_blank')}
+                      >
+                        <div className="aspect-video bg-gradient-to-br from-blue-500/20 to-purple-500/20 relative overflow-hidden">
+                          <Image
+                            src={project.image}
+                            alt={project.title}
+                            width={200}
+                            height={200}
+                            className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+                            <ExternalLink className="w-8 h-8 text-white" />
                           </div>
-                          <div className="p-6">
-                            <h5 className="text-lg font-bold text-white mb-2 group-hover:text-blue-300 transition-colors">
-                              {project.title}
-                            </h5>
-                            <p className="text-gray-400 text-sm mb-4">
-                              {project.description}
-                            </p>
-                            <div className="flex flex-wrap gap-2">
-                              {project.technologies
-                                .slice(0, 3)
-                                .map((tech, i) => (
-                                  <span
-                                    key={i}
-                                    className="text-xs bg-blue-500/20 text-blue-300 px-2 py-1 rounded-full"
-                                  >
-                                    {tech}
-                                  </span>
-                                ))}
-                              {project.technologies.length > 3 && (
-                                <span className="text-xs text-gray-400">
-                                  +{project.technologies.length - 3}
+                        </div>
+                        <div className="p-6">
+                          <h5 className="text-lg font-bold text-white mb-2 group-hover:text-blue-300 transition-colors">
+                            {project.title}
+                          </h5>
+                          <p className="text-gray-400 text-sm mb-4">
+                            {project.description}
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            {project.technologies
+                              .slice(0, 3)
+                              .map((tech, i) => (
+                                <span
+                                  key={i}
+                                  className="text-xs bg-blue-500/20 text-blue-300 px-2 py-1 rounded-full"
+                                >
+                                  {tech}
                                 </span>
-                              )}
-                            </div>
+                              ))}
+                            {project.technologies.length > 3 && (
+                              <span className="text-xs text-gray-400">
+                                +{project.technologies.length - 3}
+                              </span>
+                            )}
                           </div>
-                        </m.div>
-                      ))
-                    ) : (
-                      /* Promotion pour les catégories sans projets */
+                        </div>
+                      </m.div>
+                    ))}
+
+                    {/* Afficher la promotion s'il reste des places */}
+                    {projectsRemaining > 0 && (
                       <div className="col-span-full">
                         <div className="bg-gradient-to-r from-orange-500/20 to-red-500/20 backdrop-blur-sm rounded-2xl p-8 border border-orange-500/20 text-center">
                           <div className="max-w-2xl mx-auto">
@@ -300,9 +345,7 @@ const Services: React.FC = () => {
                               <span className="font-bold text-2xl">-75%</span>{' '}
                               sur les{' '}
                               <span className="font-bold">
-                                {projectsRemaining} premier
-                                {projectsRemaining > 1 ? 's' : ''} projet
-                                {projectsRemaining > 1 ? 's' : ''}
+                                {projectsRemaining} place{projectsRemaining > 1 ? 's' : ''} restante{projectsRemaining > 1 ? 's' : ''}
                               </span>{' '}
                               de cette catégorie
                             </p>

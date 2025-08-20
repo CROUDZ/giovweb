@@ -20,6 +20,9 @@ const nextConfig: NextConfig = {
     });
     return config;
   },
+  images: {
+    unoptimized: true, // Disable Next.js image optimization
+  },
 
   turbopack: {
     rules: {

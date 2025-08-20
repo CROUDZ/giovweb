@@ -116,7 +116,7 @@ const Contact: React.FC = React.memo(() => {
       title: 'Discord',
       description: 'Discussion instantanée',
       subtitle: 'croudz_',
-      href: 'https://discord.com/users/585889513935601666',
+      href: 'https://discord.gg/gD5gDDmP4r',
       color: 'bg-gray-800',
       hoverColor: 'hover:bg-gray-700',
       primary: true,
