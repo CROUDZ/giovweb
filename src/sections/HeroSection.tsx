@@ -86,7 +86,7 @@ const HeroSection: React.FC = React.memo(() => {
   const codeBoxOpacity = useTransform(scrollY, [0, 550], [1, 0]);
   const codeBoxScale = useTransform(scrollY, [0, 550], [1, 0.98]);
 
-  const onScrollToProjets = useCallback(() => scrollToSection('projets'), []);
+  const onScrollToProjets = useCallback(() => scrollToSection('projects'), []);
   const onScrollToContact = useCallback(() => scrollToSection('contact'), []);
   const onScrollToAPropos = useCallback(() => scrollToSection('a-propos'), []);
 
@@ -180,7 +180,8 @@ const HeroSection: React.FC = React.memo(() => {
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               onClick={onScrollToProjets}
-              className="px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2"
+              className="px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl 
+              shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               Voir mes projets <ArrowRight className="w-5 h-5" />
             </m.button>
