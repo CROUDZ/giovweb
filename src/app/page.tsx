@@ -24,6 +24,10 @@ const Project = dynamic(() => import('@/sections/Project'), {
   loading: () => <Loader />,
   ssr: false,
 });
+const TestimonialsSection = dynamic(() => import('@/sections/TestimonialsSection'), {
+  loading: () => <Loader />,
+  ssr: false,
+});
 const Contact = dynamic(() => import('@/sections/Contact'), {
   loading: () => <Loader />,
   ssr: false,
@@ -41,6 +45,7 @@ export default function PortfolioClient() {
       <About />
       <Skill />
       <Project />
+      <TestimonialsSection />
       <Contact />
       <Footer />
     </div>
