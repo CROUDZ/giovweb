@@ -47,7 +47,7 @@ const Footer: React.FC = React.memo(() => {
         </div>
         <div className="mt-8 pt-8 border-t border-gray-800 text-center">
           <p className="text-gray-200 text-xs md:text-base">
-            &copy; {new Date().getFullYear()} JeanDev. Tous droits réservés.
+            &copy; {new Date().getFullYear()} GiovWeb. Tous droits réservés.
           </p>
           <p className="text-gray-200 text-xs md:text-sm mt-2">
             Conçu avec ❤️ en utilisant Next.js, TypeScript et Tailwind CSS
