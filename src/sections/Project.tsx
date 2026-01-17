@@ -66,7 +66,7 @@ const Services: React.FC = () => {
           title: "Frippouille",
           description: "Site vitrine pour youtubeur",
           image: Frippouille,
-          url: 'https://frippouilleytb.netlify.app/',
+          url: 'https://frippouille.netlify.app/',
           technologies: ['React', 'Next.js', 'TailwindCSS', "serverless Netlify", "API Youtube"],
           completedAt: new Date('2026-01-17'),
         }
