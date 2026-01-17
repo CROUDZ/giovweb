@@ -40,6 +40,7 @@ import Osmium from '@/assets/project/osmium.webp';
 import Runkko from '@/assets/project/runkko.webp';
 import Este from '@/assets/project/este.webp';
 import PixelWar from '@/assets/project/pixelWar.webp';
+import Frippouille from '@/assets/project/frippouille.webp';
 
 const Services: React.FC = () => {
   const [selectedCategory, setSelectedCategory] =
@@ -58,7 +59,16 @@ const Services: React.FC = () => {
           image: Runkko,
           url: 'https://runkko.netlify.app/',
           technologies: ['React', 'Next.js', 'TailwindCSS', "serverless Netlify", "API Youtube"],
-          completedAt: new Date('2024-01-01'),
+          completedAt: new Date('2025-08-01'),
+        },
+        {
+          id: "Frippouille",
+          title: "Frippouille",
+          description: "Site vitrine pour youtubeur",
+          image: Frippouille,
+          url: 'https://frippouilleytb.netlify.app/',
+          technologies: ['React', 'Next.js', 'TailwindCSS', "serverless Netlify", "API Youtube"],
+          completedAt: new Date('2026-01-17'),
         }
       ],
     },
@@ -72,9 +82,9 @@ const Services: React.FC = () => {
           title: 'OasmiumCraft',
           description: 'Serveur Minecraft PvP faction communautaire',
           image: Osmium,
-          url: 'https://osmiumcraft.netlify.app/', // Mets l’URL de ton site
-          technologies: ['React', 'Next.js', 'TailwindCSS'], // Modifie selon tes technos
-          completedAt: new Date('2024-06-01'), // Mets la date de complétion
+          url: 'https://osmiumcraft.netlify.app/',
+          technologies: ['React', 'Next.js', 'TailwindCSS'], 
+          completedAt: new Date('2025-07-10'), 
         },
         {
           id: 'Este',
@@ -83,7 +93,7 @@ const Services: React.FC = () => {
           image: Este,
           url: 'https://esteytb.netlify.app/',
           technologies: ['React', 'Next.js', 'TailwindCSS', "serverless Netlify", "API Youtube"],
-          completedAt: new Date('2024-02-01'),
+          completedAt: new Date('2025-08-21'),
         },
       ],
     },
@@ -105,7 +115,7 @@ const Services: React.FC = () => {
           image: PixelWar,
           url: 'http://pixelwar-hubdurp.fr/',
           technologies: ['React', 'Next.js', 'TailwindCSS', 'WebSocket', 'Prisma', 'PostgreSQL', 'Discord API', 'Discord.js','Express'],
-          completedAt: new Date('2024-03-01'),
+          completedAt: new Date('2025-03-01'),
         }
       ],
     },
