@@ -1,134 +1,332 @@
 'use client';
 
-import React, { useState } from 'react';
-import { m } from 'framer-motion';
-import {
-  CheckCircle,
-  Globe,
-  Server,
-  Database,
-  Smartphone,
-  Code2,
-} from 'lucide-react';
+import React, { useState, useRef } from 'react';
+import { m, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import { Paintbrush, Server, Database, Rocket } from 'lucide-react';
 import SkillsPopup from './SkillsPopup';
+import { StaggerContainer, staggerItem } from '@/components/AnimatedElements';
+
+// Interactive skill card with 3D hover
+const SkillCard: React.FC<{
+  skill: {
+    name: string;
+    description: string;
+    technologies: string[];
+    icon: React.ComponentType<{ className?: string }>;
+  };
+  index: number;
+  isActive: boolean;
+  onHover: (name: string | null) => void;
+}> = ({ skill, isActive, onHover }) => {
+  const cardRef = useRef<HTMLDivElement>(null);
+  
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  
+  const mouseXSpring = useSpring(x, { stiffness: 200, damping: 20 });
+  const mouseYSpring = useSpring(y, { stiffness: 200, damping: 20 });
+  
+  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ['8deg', '-8deg']);
+  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ['-8deg', '8deg']);
+  
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const xPct = (e.clientX - rect.left) / rect.width - 0.5;
+    const yPct = (e.clientY - rect.top) / rect.height - 0.5;
+    x.set(xPct);
+    y.set(yPct);
+  };
+  
+  const handleMouseLeave = () => {
+    x.set(0);
+    y.set(0);
+    onHover(null);
+  };
+
+  return (
+    <m.div
+      ref={cardRef}
+      variants={staggerItem}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={() => onHover(skill.name)}
+      onMouseLeave={handleMouseLeave}
+      style={{
+        rotateX,
+        rotateY,
+        transformStyle: 'preserve-3d',
+      }}
+      className="relative cursor-pointer perspective-1000"
+    >
+      {/* Glow effect */}
+      <m.div
+        className="absolute -inset-1 rounded-2xl opacity-0 blur-xl"
+        style={{ background: 'var(--accent-primary)' }}
+        animate={{ opacity: isActive ? 0.2 : 0 }}
+        transition={{ duration: 0.3 }}
+      />
+      
+      <div 
+        className="relative p-6 rounded-2xl transition-all duration-300"
+        style={{ 
+          background: 'var(--bg-secondary)',
+          border: `1px solid ${isActive ? 'var(--border-accent)' : 'var(--border-subtle)'}`,
+          transformStyle: 'preserve-3d',
+        }}
+      >
+        {/* Icon */}
+        <m.div 
+          className="mb-4"
+          style={{ 
+            transform: 'translateZ(30px)',
+            color: isActive ? 'var(--accent-primary)' : 'var(--text-primary)'
+          }}
+          animate={{ scale: isActive ? 1.05 : 1 }}
+          transition={{ duration: 0.2 }}
+        >
+          <skill.icon className="w-10 h-10" />
+        </m.div>
+        
+        {/* Title & Description */}
+        <div style={{ transform: 'translateZ(20px)' }}>
+          <h3 
+            className="text-xl font-bold mb-2 transition-colors duration-300"
+            style={{ color: isActive ? 'var(--accent-primary)' : 'var(--text-primary)' }}
+          >
+            {skill.name}
+          </h3>
+          <p 
+            className="text-sm mb-4"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            {skill.description}
+          </p>
+        </div>
+        
+        {/* Technologies with staggered reveal on hover */}
+        <div 
+          className="flex flex-wrap gap-2"
+          style={{ transform: 'translateZ(10px)' }}
+        >
+          {skill.technologies.map((tech, i) => (
+            <m.span 
+              key={tech}
+              className="tech-tag"
+              initial={{ opacity: 0.7 }}
+              animate={{ 
+                opacity: isActive ? 1 : 0.7,
+                scale: isActive ? 1.05 : 1,
+                y: isActive ? -2 : 0
+              }}
+              transition={{ 
+                duration: 0.2,
+                delay: isActive ? i * 0.03 : 0
+              }}
+            >
+              {tech}
+            </m.span>
+          ))}
+        </div>
+        
+        {/* Animated corner accent */}
+          <m.div
+          className="absolute bottom-0 right-0 w-16 h-16 "
+          animate={{ opacity: isActive ? 1 : 0 }}
+          transition={{ duration: 0.2 }}
+        >
+            <svg viewBox="0 0 100 100" className="w-full h-full">
+            <m.path
+              d="M100 0 L100 70 Q100 100 70 100 L0 100"
+              fill="none"
+              stroke="var(--accent-primary)"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: isActive ? 1 : 0 }}
+              transition={{ duration: 0.4 }}
+            />
+            </svg>
+        </m.div>
+      </div>
+    </m.div>
+  );
+};
 
 const Skill: React.FC = () => {
-  // Portfolio data
+  const [popupOpen, setPopupOpen] = useState(false);
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+
   const skills = [
     {
       name: 'Frontend',
-      icon: <Globe className="w-6 h-6" />,
-      technologies: [
-        'React',
-        'Next.js',
-        'TypeScript',
-        'Tailwind CSS',
-        'CSS',
-        'HTML',
-        'JavaScript',
-      ],
+      description: 'Interfaces modernes et réactives',
+      technologies: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS'],
+      icon: Paintbrush,
     },
     {
       name: 'Backend',
-      icon: <Server className="w-6 h-6" />,
-      technologies: [
-        'Node.js',
-        'Express',
-        'Rest API',
-        'TypeScript',
-        'JavaScript',
-      ],
+      description: 'APIs robustes et scalables',
+      technologies: ['Node.js', 'Express', 'REST API', 'TypeScript'],
+      icon: Server,
     },
     {
-      name: 'Database',
-      icon: <Database className="w-6 h-6" />,
+      name: 'Base de données',
+      description: 'Stockage et gestion des données',
       technologies: ['PostgreSQL', 'MongoDB', 'Prisma', 'MySQL'],
-    },
-    {
-      name: 'Mobile',
-      icon: <Smartphone className="w-6 h-6" />,
-      technologies: ['React Native'],
+      icon: Database,
     },
     {
       name: 'DevOps',
-      icon: <Code2 className="w-6 h-6" />,
-      technologies: ['Vercel', 'GitHub'],
+      description: 'Déploiement et versioning',
+      technologies: ['Vercel', 'Netlify', 'GitHub', 'Docker'],
+      icon: Rocket,
     },
   ];
 
-  const [popupOpen, setPopupOpen] = useState(false);
+  // Marquee animation for tech stack
+  const allTechs = skills.flatMap(s => s.technologies);
+  const duplicatedTechs = [...allTechs, ...allTechs];
 
   return (
-    <m.section
+    <section
       id="competences"
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5 }}
-      className=" py-20 lg:py-32 container mx-auto px-4 lg:px-8 relative overflow-hidden"
+      className="py-24 lg:py-32 relative overflow-hidden"
     >
-      <m.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.4 }}
-        className="text-center mb-16 flex flex-col items-center gap-2 lg:gap-4"
-      >
-        <span className="inline-block px-4 py-2 bg-blue-900/20 text-blue-400 rounded-full text-sm font-medium">
-          Mes compétences
-        </span>
-        <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold">
-          Technologies que je{' '}
-          <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-            maîtrise
-          </span>
-        </h2>
-        <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-          Un éventail complet de technologies modernes pour créer des solutions
-          robustes et évolutives.
-        </p>
-        <button
-          onClick={() => setPopupOpen(true)}
-          className="bg-gray-800/80 cursor-pointer hover:bg-gray-700/90 text-gray-300 px-4 py-2 rounded-full shadow transition-all text-sm flex items-center gap-2 backdrop-blur border border-gray-700"
-          style={{ opacity: 0.7 }}
-          aria-label="Voir les détails des compétences"
+      <div className="container-narrow relative z-10">
+        {/* Header */}
+        <m.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="text-center mb-16"
         >
-          <span>Détails</span>
-        </button>
-      </m.div>
-      {/* Flat grid, no extra div */}
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {skills.map((skill, index) => (
-          <m.div
-            key={index}
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
+          <m.span 
+            className="badge mb-6"
+            initial={{ opacity: 0, scale: 0.9 }}
+            whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.4 }}
-            whileHover={{ scale: 1.03 }}
-            className="bg-gray-800 p-8 rounded-2xl shadow-sm border border-gray-700 hover:shadow-lg transition-shadow"
           >
-            {/* Fusion des wrappers */}
-            <div className="flex items-center mb-6">
-              <div className="p-3 bg-blue-900/20 rounded-xl text-blue-400 mr-4">
-                {skill.icon}
-              </div>
-              <h3 className="text-xl font-bold">{skill.name}</h3>
-            </div>
-            {/* Technologies limitées à 6, fragment utilisé */}
-            <>
-              {skill.technologies.slice(0, 6).map((tech, techIndex) => (
-                <div key={techIndex} className="flex items-center mb-2">
-                  <CheckCircle className="w-4 h-4 text-green-500 mr-3" />
-                  <span className="text-gray-300">{tech}</span>
+            Expertise
+          </m.span>
+          
+          <h2 className="text-4xl sm:text-5xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>
+            Mon{' '}
+            <span className="relative inline-block">
+              <span style={{ color: 'var(--accent-primary)' }}>stack</span>
+              <m.span
+                className="absolute -bottom-2 left-0 h-1 rounded-full"
+                style={{ background: 'var(--accent-primary)' }}
+                initial={{ width: 0 }}
+                whileInView={{ width: '100%' }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.8, delay: 0.3 }}
+              />
+            </span>
+            {' '}technique
+          </h2>
+          
+          <p 
+            className="text-lg max-w-2xl mx-auto"
+            style={{ color: 'var(--text-secondary)' }}
+          >
+            Des technologies modernes pour créer des solutions performantes et évolutives.
+          </p>
+        </m.div>
+
+        {/* Skills Grid */}
+        <StaggerContainer 
+          className="grid md:grid-cols-2 gap-5"
+          staggerDelay={0.1}
+        >
+          {skills.map((skill, index) => (
+            <SkillCard
+              key={skill.name}
+              skill={skill}
+              index={index}
+              isActive={activeCategory === skill.name}
+              onHover={setActiveCategory}
+            />
+          ))}
+        </StaggerContainer>
+
+        {/* Animated tech marquee */}
+        <m.div
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6, delay: 0.4 }}
+          className="mt-16 overflow-hidden"
+        >
+          <div className="relative">
+            {/* Fade edges */}
+            <div 
+              className="absolute left-0 top-0 bottom-0 w-20 z-10 pointer-events-none"
+              style={{ background: 'linear-gradient(to right, var(--bg-primary), transparent)' }}
+            />
+            <div 
+              className="absolute right-0 top-0 bottom-0 w-20 z-10 pointer-events-none"
+              style={{ background: 'linear-gradient(to left, var(--bg-primary), transparent)' }}
+            />
+            
+            {/* Marquee */}
+            <m.div
+              className="flex gap-4 py-4"
+              animate={{ x: ['0%', '-50%'] }}
+              transition={{
+                duration: 20,
+                repeat: Infinity,
+                ease: 'linear'
+              }}
+            >
+              {duplicatedTechs.map((tech, i) => (
+                <div
+                  key={`${tech}-${i}`}
+                  className="shrink-0 px-5 py-2.5 rounded-full text-sm font-medium whitespace-nowrap"
+                  style={{ 
+                    background: 'var(--bg-secondary)',
+                    border: '1px solid var(--border-subtle)',
+                    color: 'var(--text-secondary)'
+                  }}
+                >
+                  {tech}
                 </div>
               ))}
-            </>
-          </m.div>
-        ))}
+            </m.div>
+          </div>
+        </m.div>
+
+        {/* CTA */}
+        <m.div
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.4, delay: 0.5 }}
+          className="text-center mt-12"
+        >
+          <m.button
+            onClick={() => setPopupOpen(true)}
+            className="inline-flex items-center gap-2 text-sm cursor-pointer group"
+            style={{ color: 'var(--accent-primary)' }}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+          >
+            <span className="border-b border-current pb-0.5 transition-all group-hover:pb-1">
+              Voir toutes mes compétences en détail
+            </span>
+            <m.span
+              animate={{ x: [0, 4, 0] }}
+              transition={{ duration: 1.5, repeat: Infinity }}
+            >
+              →
+            </m.span>
+          </m.button>
+        </m.div>
       </div>
+
       <SkillsPopup open={popupOpen} onClose={() => setPopupOpen(false)} />
-    </m.section>
+    </section>
   );
 };
 

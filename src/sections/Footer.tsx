@@ -7,7 +7,7 @@ const navItems = [
   { id: 'accueil', label: 'Accueil' },
   { id: 'a-propos', label: 'À propos' },
   { id: 'competences', label: 'Compétences' },
-  { id: 'projets', label: 'Projets' },
+  { id: 'projects', label: 'Projets' },
   { id: 'contact', label: 'Contact' },
 ];
 
@@ -17,40 +17,68 @@ const Footer: React.FC = React.memo(() => {
   }, []);
 
   return (
-    <footer className="bg-blue-950/20 text-white py-12">
-      <div className="container mx-auto px-4 lg:px-8">
-        <div className="flex flex-col md:flex-row flex-wrap justify-between items-center gap-8 md:gap-0">
-          <>
-            <div className="flex items-center space-x-3 mb-4 justify-center md:justify-start">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center">
-                <span className="text-white font-bold text-lg">GW</span>
-              </div>
-              <span className="text-xl md:text-2xl font-bold">GiovWeb</span>
+    <footer 
+      className="py-12"
+      style={{ 
+        background: 'var(--bg-secondary)',
+        borderTop: '1px solid var(--border-subtle)'
+      }}
+    >
+      <div className="container-narrow">
+        {/* Top section */}
+        <div className="flex flex-col md:flex-row justify-between items-center gap-8 mb-8">
+          {/* Logo */}
+          <div className="flex items-center gap-3">
+            <div 
+              className="w-10 h-10 rounded-lg flex items-center justify-center font-bold text-sm"
+              style={{ 
+                background: 'var(--accent-primary)', 
+                color: 'var(--bg-primary)' 
+              }}
+            >
+              GW
             </div>
-            <p className="text-gray-200 max-w-md text-center md:text-left text-sm md:text-base mb-6 md:mb-0">
-              Développeur full-stack passionné par la création
-              d&apos;expériences numériques exceptionnelles.
-            </p>
-          </>
-          <nav className="flex flex-wrap justify-center md:justify-start gap-4 md:gap-6 w-full md:w-auto">
-            {navItems.slice(0, 5).map((item) => (
+            <span 
+              className="text-lg font-semibold"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              Giovanni
+            </span>
+          </div>
+
+          {/* Navigation */}
+          <nav className="flex flex-wrap justify-center gap-6">
+            {navItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => handleClick(item.id)}
-                className="text-gray-300 hover:text-white transition-colors text-base md:text-lg px-2 py-1"
-                type="button"
+                className="text-sm transition-colors cursor-pointer"
+                style={{ color: 'var(--text-muted)' }}
+                onMouseEnter={(e) => e.currentTarget.style.color = 'var(--text-primary)'}
+                onMouseLeave={(e) => e.currentTarget.style.color = 'var(--text-muted)'}
               >
                 {item.label}
               </button>
             ))}
           </nav>
         </div>
-        <div className="mt-8 pt-8 border-t border-gray-800 text-center">
-          <p className="text-gray-200 text-xs md:text-base">
-            &copy; {new Date().getFullYear()} GiovWeb. Tous droits réservés.
+
+        {/* Divider */}
+        <div className="divider mb-8" />
+
+        {/* Bottom section */}
+        <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left">
+          <p 
+            className="text-sm"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            © {new Date().getFullYear()} Giovanni. Tous droits réservés.
           </p>
-          <p className="text-gray-200 text-xs md:text-sm mt-2">
-            Conçu avec ❤️ en utilisant Next.js, TypeScript et Tailwind CSS
+          <p 
+            className="text-sm"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            Conçu avec passion à Toulouse 🇫🇷
           </p>
         </div>
       </div>
