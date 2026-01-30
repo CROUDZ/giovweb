@@ -17,8 +17,7 @@ export default function Error({
 
   return (
     <main 
-      className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden"
-      style={{ background: 'var(--bg-primary)' }}
+      className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden bg-bg-primary"
     >
       {/* Background Elements */}
       <span className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
@@ -131,14 +130,12 @@ export default function Error({
           className="mb-8"
         >
           <h1 
-            className="text-4xl md:text-5xl font-bold mb-4"
-            style={{ color: 'var(--text-primary)' }}
+            className="text-4xl md:text-5xl font-bold mb-4 text-text-primary"
           >
             Oups ! Quelque chose s'est mal passé
           </h1>
           <p 
-            className="text-xl mb-6 max-w-lg mx-auto"
-            style={{ color: 'var(--text-secondary)' }}
+            className="text-xl mb-6 max-w-lg mx-auto text-text-secondary"
           >
             Une erreur inattendue s'est produite. Ne vous inquiétez pas, 
             je travaille déjà à résoudre le problème.

@@ -55,12 +55,12 @@ const About: React.FC = React.memo(() => {
               transition={{ duration: 0.5, delay: 0.1 }}
             >
               <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] mb-8">
-                <span style={{ color: 'var(--text-primary)' }}>
+                <span className="text-text-primary">
                   Un développeur
                 </span>
                 <br />
                 <span className="relative inline-block mt-2">
-                  <span style={{ color: 'var(--accent-primary)' }}>passionné</span>
+                  <span className="text-accent-primary">passionné</span>
                   <m.svg
                     className="absolute -bottom-2 left-0 w-full"
                     viewBox="0 0 200 12"
@@ -90,8 +90,7 @@ const About: React.FC = React.memo(() => {
               className="space-y-6"
             >
               <p 
-                className="text-lg leading-relaxed"
-                style={{ color: 'var(--text-secondary)' }}
+                className="text-lg leading-relaxed text-text-secondary"
               >
                 <TextReveal delay={0.4}>
                   Développeur full-stack avec plus de 2 ans d'expérience, je me spécialise dans la création d'applications web modernes et performantes.
@@ -99,8 +98,7 @@ const About: React.FC = React.memo(() => {
               </p>
               
               <p 
-                className="text-lg leading-relaxed"
-                style={{ color: 'var(--text-secondary)' }}
+                className="text-lg leading-relaxed text-text-secondary"
               >
                 <TextReveal delay={0.6}>
                   Chaque projet est une opportunité d'apprendre et de repousser mes limites. Je m'engage à livrer un travail de qualité, dans les délais convenus.
@@ -113,8 +111,7 @@ const About: React.FC = React.memo(() => {
               initial={{ opacity: 0, y: 20 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.6, delay: 0.5 }}
-              className="flex gap-10 mt-10 pt-10"
-              style={{ borderTop: '1px solid var(--border-subtle)' }}
+              className="flex gap-10 mt-10 pt-10 border-t border-border-subtle"
             >
               {[
                 { value: '2+', label: 'Années' },
@@ -128,14 +125,12 @@ const About: React.FC = React.memo(() => {
                   transition={{ duration: 0.4, delay: 0.6 + i * 0.1 }}
                 >
                   <div 
-                    className="text-3xl font-bold mb-1"
-                    style={{ color: 'var(--text-primary)' }}
+                    className="text-3xl font-bold mb-1 text-text-primary"
                   >
                     {stat.value}
                   </div>
                   <div 
-                    className="text-sm"
-                    style={{ color: 'var(--text-muted)' }}
+                    className="text-sm text-text-muted"
                   >
                     {stat.label}
                   </div>
@@ -154,22 +149,16 @@ const About: React.FC = React.memo(() => {
               >
                 {/* Glow on hover */}
                 <div 
-                  className="absolute inset-2 rounded-2xl opacity-0 group-hover:opacity-50 blur-xl transition-opacity duration-500"
-                  style={{ background: 'var(--accent-primary)' }}
+                  className="absolute inset-2 rounded-2xl opacity-0 group-hover:opacity-50 blur-xl transition-opacity duration-500 bg-accent-primary"
                 />
                 
                 <div 
-                  className="relative p-6 rounded-2xl transition-all duration-300 group-hover:translate-x-2"
-                  style={{ 
-                    background: 'var(--bg-tertiary)',
-                    border: '1px solid var(--border-subtle)'
-                  }}
+                  className="relative p-6 rounded-2xl transition-all duration-300 group-hover:translate-x-2 bg-bg-tertiary border border-border-subtle"
                 >
                   <div className="flex items-start gap-4">
                     {/* Number */}
                     <span 
-                      className="text-xs font-mono opacity-30"
-                      style={{ color: 'var(--text-muted)' }}
+                      className="text-xs font-mono opacity-30 text-text-muted"
                     >
                       {item.number}
                     </span>
@@ -177,20 +166,17 @@ const About: React.FC = React.memo(() => {
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-3">
                         <item.icon
-                          className="h-6 w-6"
-                          style={{ color: 'var(--accent-primary)' }}
+                          className="h-6 w-6 text-accent-primary"
                           aria-hidden="true"
                         />
                         <h3 
-                          className="text-lg font-semibold transition-colors duration-300 group-hover:text-[var(--accent-primary)]"
-                          style={{ color: 'var(--text-primary)' }}
+                          className="text-lg font-semibold transition-colors duration-300 group-hover:text-[var(--accent-primary)] text-text-primary"
                         >
                           {item.title}
                         </h3>
                       </div>
                       <p 
-                        className="leading-relaxed"
-                        style={{ color: 'var(--text-secondary)' }}
+                        className="leading-relaxed text-text-secondary"
                       >
                         {item.description}
                       </p>

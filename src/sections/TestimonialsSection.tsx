@@ -62,9 +62,9 @@ const TestimonialsSection: React.FC = () => {
         >
           <span className="badge mb-6">Témoignages</span>
           
-          <h2 className="section-title mb-6" style={{ color: 'var(--text-primary)' }}>
+          <h2 className="section-title mb-6 text-text-primary">
             Ce que disent mes{' '}
-            <span style={{ color: 'var(--accent-primary)' }}>clients</span>
+            <span className="text-accent-primary">clients</span>
           </h2>
           
           <p className="section-subtitle mx-auto">
@@ -83,8 +83,7 @@ const TestimonialsSection: React.FC = () => {
               className="card p-8 relative"
             >
               <Quote 
-                className="absolute top-6 right-6 w-10 h-10 opacity-10"
-                style={{ color: 'var(--accent-primary)' }}
+                className="absolute top-6 right-6 w-10 h-10 opacity-10 text-accent-primary"
               />
 
               <div className="flex items-center gap-1 mb-6">
@@ -92,8 +91,7 @@ const TestimonialsSection: React.FC = () => {
               </div>
 
               <blockquote 
-                className="text-lg leading-relaxed mb-6"
-                style={{ color: 'var(--text-secondary)' }}
+                className="text-lg leading-relaxed mb-6 text-text-secondary"
               >
                 "{testimonial.content}"
               </blockquote>
@@ -109,14 +107,12 @@ const TestimonialsSection: React.FC = () => {
                   />
                   <div>
                     <h4 
-                      className="font-semibold"
-                      style={{ color: 'var(--text-primary)' }}
+                      className="font-semibold text-text-primary"
                     >
                       {testimonial.name}
                     </h4>
                     <p 
-                      className="text-sm"
-                      style={{ color: 'var(--text-muted)' }}
+                      className="text-sm text-text-muted"
                     >
                       {testimonial.role} • {testimonial.date}
                     </p>
@@ -128,8 +124,7 @@ const TestimonialsSection: React.FC = () => {
                     href={testimonial.profileUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-2 text-sm transition-colors group"
-                    style={{ color: 'var(--accent-primary)' }}
+                    className="flex items-center gap-2 text-sm transition-colors group text-accent-primary"
                   >
                     Voir le profil
                     <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -148,8 +143,7 @@ const TestimonialsSection: React.FC = () => {
           className="text-center mt-16"
         >
           <p 
-            className="mb-6"
-            style={{ color: 'var(--text-secondary)' }}
+            className="mb-6 text-text-secondary"
           >
             Rejoignez mes clients satisfaits et donnez vie à votre projet !
           </p>

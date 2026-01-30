@@ -1,10 +1,11 @@
 import { StructuredData } from '@/components/StructuredData';
 import Script from 'next/script';
 import { metadata } from '@/lib/seo.config';
+import { viewport } from '@/app/viewport';
 import { ClientProviders } from '@/components/ClientProviders';
 import { Inter } from 'next/font/google';
 
-export { metadata };
+export { metadata, viewport };
 
 const inter = Inter({
   subsets: ['latin'],
@@ -17,25 +18,34 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const gaId = process.env.NEXT_PUBLIC_GA_ID;
+  const umamiId = process.env.NEXT_PUBLIC_UMAMI_ID;
+  
   return (
     <html lang="fr" className={inter.variable}>
-      <Script
-        src={`https://www.googletagmanager.com/gtag/js?id=G-XXXXXXX`}
-        strategy="afterInteractive"
-      />
-      <Script id="gtag-init" strategy="afterInteractive">
-        {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-XXXXXXX');
-          `}
-      </Script>
-      <Script
-        defer
-        src="https://cloud.umami.is/script.js"
-        data-website-id="c564c349-c231-44b1-aa49-dd7281c50197"
-      ></Script>
+      {gaId && (
+        <>
+          <Script
+            src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+            strategy="afterInteractive"
+          />
+          <Script id="gtag-init" strategy="afterInteractive">
+            {`
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', '${gaId}');
+            `}
+          </Script>
+        </>
+      )}
+      {umamiId && (
+        <Script
+          defer
+          src="https://cloud.umami.is/script.js"
+          data-website-id={umamiId}
+        />
+      )}
       <body>
         <ClientProviders>
           <StructuredData />

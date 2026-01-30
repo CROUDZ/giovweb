@@ -14,8 +14,7 @@ export default function NotFound() {
 
   return (
     <main 
-      className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden"
-      style={{ background: 'var(--bg-primary)' }}
+      className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden bg-bg-primary"
     >
       {/* Background Elements */}
       <span className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
@@ -72,8 +71,7 @@ export default function NotFound() {
 
         {/* Geometric Shapes */}
         <m.span
-          className="fixed top-16 right-16 w-16 h-16 rounded-full"
-          style={{ border: '2px solid var(--accent-muted)' }}
+          className="fixed top-16 right-16 w-16 h-16 rounded-full border-2 border-accent-muted"
           animate={{
             rotate: [0, 360],
             scale: [1, 1.2, 1],
@@ -85,8 +83,7 @@ export default function NotFound() {
           }}
         />
         <m.span
-          className="fixed bottom-16 left-16 w-12 h-12 rounded-lg"
-          style={{ background: 'var(--accent-muted)' }}
+          className="fixed bottom-16 left-16 w-12 h-12 rounded-lg bg-accent-muted"
           animate={{
             rotate: [0, -360],
             y: [0, -20, 0],
@@ -122,8 +119,7 @@ export default function NotFound() {
                 repeat: Infinity,
                 repeatDelay: 2,
               }}
-              className="text-8xl md:text-9xl font-bold block"
-              style={{ color: 'var(--accent-primary)' }}
+              className="text-8xl md:text-9xl font-bold block text-accent-primary"
             >
               404
             </m.span>
@@ -146,7 +142,7 @@ export default function NotFound() {
                   boxShadow: 'var(--shadow-accent)'
                 }}
               >
-                <Compass className="w-7 h-7" style={{ color: 'var(--bg-primary)' }} />
+                <Compass className="w-7 h-7 text-bg-primary" />
               </span>
             </m.span>
           </span>
@@ -160,14 +156,12 @@ export default function NotFound() {
           className="mb-8"
         >
           <h1 
-            className="text-3xl md:text-4xl font-bold mb-4"
-            style={{ color: 'var(--text-primary)' }}
+            className="text-3xl md:text-4xl font-bold mb-4 text-text-primary"
           >
             Page introuvable
           </h1>
           <p 
-            className="text-xl mb-6 max-w-lg mx-auto"
-            style={{ color: 'var(--text-secondary)' }}
+            className="text-xl mb-6 max-w-lg mx-auto text-text-secondary"
           >
             Oups ! Il semblerait que vous vous soyez perdu dans l'espace
             numérique. La page que vous cherchez n'existe pas ou a été déplacée.
@@ -182,18 +176,13 @@ export default function NotFound() {
           className="mb-8"
         >
           <span 
-            className="rounded-2xl p-6 block"
-            style={{ 
-              background: 'var(--accent-muted)',
-              border: '1px solid var(--border-accent)'
-            }}
+            className="rounded-2xl p-6 block bg-accent-muted border border-border-accent"
           >
             <span className="flex items-center justify-center mb-4">
-              <Search className="w-8 h-8" style={{ color: 'var(--accent-primary)' }} />
+              <Search className="w-8 h-8 text-accent-primary" />
             </span>
             <h3 
-              className="text-lg font-semibold mb-3"
-              style={{ color: 'var(--text-primary)' }}
+              className="text-lg font-semibold mb-3 text-text-primary"
             >
               Que cherchiez-vous ?
             </h3>
@@ -267,14 +256,12 @@ export default function NotFound() {
           }}
         >
           <h4 
-            className="text-lg font-semibold mb-3"
-            style={{ color: 'var(--text-primary)' }}
+            className="text-lg font-semibold mb-3 text-text-primary"
           >
             Le saviez-vous ?
           </h4>
           <p 
-            className="text-sm"
-            style={{ color: 'var(--text-secondary)' }}
+            className="text-sm text-text-secondary"
           >
             L'erreur 404 tire son nom du bureau 404 du CERN où était hébergé le
             premier serveur web au monde. Quand une page n'était pas trouvée, on

@@ -157,8 +157,7 @@ const TiltCard: React.FC<{ project: Project; index: number }> = ({ project }) =>
         >
           <div className="flex items-start justify-between mb-3">
             <h3 
-              className="text-xl font-bold transition-colors"
-              style={{ color: isHovered ? 'var(--accent-primary)' : 'var(--text-primary)' }}
+              className={`text-xl font-bold transition-colors ${isHovered ? 'text-accent-primary' : 'text-text-primary'}`}
             >
               {project.title}
             </h3>
@@ -170,15 +169,13 @@ const TiltCard: React.FC<{ project: Project; index: number }> = ({ project }) =>
               transition={{ duration: 0.2 }}
             >
               <ArrowUpRight 
-                className="w-5 h-5 shrink-0"
-                style={{ color: 'var(--text-muted)' }}
+                className="w-5 h-5 shrink-0 text-text-muted"
               />
             </m.div>
           </div>
           
           <p 
-            className="text-sm mb-4 line-clamp-2"
-            style={{ color: 'var(--text-secondary)' }}
+            className="text-sm mb-4 line-clamp-2 text-text-secondary"
           >
             {project.description}
           </p>
@@ -287,18 +284,15 @@ const Projects: React.FC = () => {
           </m.span>
           
           <h2 
-            className="text-4xl sm:text-5xl font-bold mb-6" 
-            style={{ color: 'var(--text-primary)' }}
+            className="text-4xl sm:text-5xl font-bold mb-6 text-text-primary" 
           >
             Mes{' '}
             <span 
-              className="relative inline-block"
-              style={{ color: 'var(--accent-primary)' }}
+              className="relative inline-block text-accent-primary"
             >
               réalisations
               <m.span
-                className="absolute -bottom-2 left-0 h-1 rounded-full"
-                style={{ background: 'var(--accent-primary)' }}
+                className="absolute -bottom-2 left-0 h-1 rounded-full bg-accent-primary"
                 initial={{ width: 0 }}
                 whileInView={{ width: '100%' }}
                 viewport={{ once: true }}
@@ -308,8 +302,7 @@ const Projects: React.FC = () => {
           </h2>
           
           <p 
-            className="text-lg max-w-2xl mx-auto"
-            style={{ color: 'var(--text-secondary)' }}
+            className="text-lg max-w-2xl mx-auto text-text-secondary"
           >
             Une sélection de projets qui illustrent mon expertise et ma passion pour le développement web.
           </p>
@@ -343,29 +336,22 @@ const Projects: React.FC = () => {
           />
           
           <div 
-            className="relative p-10 md:p-14 rounded-3xl text-center overflow-hidden"
-            style={{ 
-              background: 'var(--bg-tertiary)',
-              border: '1px solid var(--border-subtle)'
-            }}
+            className="relative p-10 md:p-14 rounded-3xl text-center overflow-hidden bg-bg-tertiary border border-border-subtle"
           >
             {/* Decorative elements */}
             <div 
-              className="absolute top-0 right-0 w-64 h-64 rounded-full blur-[100px] opacity-20"
-              style={{ background: 'var(--accent-primary)' }}
+              className="absolute top-0 right-0 w-64 h-64 rounded-full blur-[100px] opacity-20 bg-accent-primary"
             />
             
             <m.h3 
-              className="text-3xl md:text-4xl font-bold mb-4 relative z-10"
-              style={{ color: 'var(--text-primary)' }}
+              className="text-3xl md:text-4xl font-bold mb-4 relative z-10 text-text-primary"
             >
               Prêt à{' '}
-              <span style={{ color: 'var(--accent-primary)' }}>collaborer</span> ?
+              <span className="text-accent-primary">collaborer</span> ?
             </m.h3>
             
             <p 
-              className="text-lg mb-8 max-w-xl mx-auto relative z-10"
-              style={{ color: 'var(--text-secondary)' }}
+              className="text-lg mb-8 max-w-xl mx-auto relative z-10 text-text-secondary"
             >
               En tant que nouveau freelance, je propose des tarifs préférentiels. 
               Discutons de votre projet !

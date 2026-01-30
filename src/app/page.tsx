@@ -8,24 +8,20 @@ import { ScrollProgress } from '@/components/AnimatedElements';
 import { SectionIndicator } from '@/components/SectionFlow';
 import { scrollToSection } from '@/lib/utils';
 import BackgroundParticles from '@/components/BackgroundParticles';
-// Pour tester les composants, décommente les lignes souhaitées :
-//import ErrorPage from './error';
-//import Loading from './loading';
-//import NotFound from './not-found';
 import '@/styles/globals.css';
 
+// Composants avec SSR activé pour le SEO (contenu critique)
 const Header = dynamic(() => import('@/sections/Header'), {
   loading: () => <Loader />,
-  ssr: false,
 });
 const HeroSection = dynamic(() => import('@/sections/HeroSection'), {
   loading: () => <Loader />,
-  ssr: false,
 });
 const About = dynamic(() => import('@/sections/About'), {
   loading: () => <Loader />,
-  ssr: false,
 });
+
+// Composants avec lazy loading (moins critiques pour le SEO)
 const Skill = dynamic(() => import('@/sections/Skill'), {
   loading: () => <Loader />,
   ssr: false,
@@ -80,16 +76,8 @@ export default function PortfolioClient() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Pour tester les composants, décommente la ligne souhaitée :
-  // return <Loading />;
-  // return <NotFound />;
-  // return <ErrorPage error={new Error('Test erreur')} reset={() => window.location.reload()} />;
-
   return (
-    <div 
-      className="min-h-screen cursor-none relative"
-      style={{ background: 'var(--bg-primary)', color: 'var(--text-primary)' }}
-    >
+    <div className="min-h-screen cursor-none relative bg-bg-primary text-text-primary">
       
       {/* Particules d'arrière-plan */}
       <BackgroundParticles />

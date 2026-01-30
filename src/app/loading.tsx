@@ -22,8 +22,7 @@ export default function Loading() {
 
   return (
     <main 
-      className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden"
-      style={{ background: 'var(--bg-primary)' }}
+      className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden bg-bg-primary"
     >
       {/* Background Particles */}
       <span className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
@@ -53,8 +52,7 @@ export default function Loading() {
 
         {/* Geometric Shapes */}
         <m.span
-          className="fixed top-20 left-20 w-20 h-20 rounded-full pointer-events-none"
-          style={{ border: '2px solid var(--accent-muted)' }}
+          className="fixed top-20 left-20 w-20 h-20 rounded-full pointer-events-none border-2 border-accent-muted"
           animate={{
             rotate: [0, 360],
             scale: [1, 1.1, 1],
@@ -66,8 +64,7 @@ export default function Loading() {
           }}
         />
         <m.span
-          className="fixed bottom-20 right-20 w-16 h-16 rounded-xl pointer-events-none"
-          style={{ background: 'var(--accent-muted)' }}
+          className="fixed bottom-20 right-20 w-16 h-16 rounded-xl pointer-events-none bg-accent-muted"
           animate={{
             rotate: [0, -360],
             y: [0, -20, 0],
@@ -106,8 +103,7 @@ export default function Loading() {
             </span>
             {/* Pulsing ring */}
             <m.span
-              className="absolute inset-0 rounded-2xl"
-              style={{ border: '4px solid var(--accent-glow)' }}
+              className="absolute inset-0 rounded-2xl border-4 border-accent-glow"
               animate={{
                 scale: [1, 1.2, 1],
                 opacity: [0.5, 0.8, 0.5],
@@ -129,11 +125,11 @@ export default function Loading() {
           className="mb-8"
         >
           <h1 className="text-3xl md:text-4xl font-bold mb-2">
-            <span style={{ color: 'var(--accent-primary)' }}>
+            <span className="text-accent-primary">
               Giovanni
             </span>
           </h1>
-          <p style={{ color: 'var(--text-secondary)' }} className="font-medium">
+          <p className="font-medium text-text-secondary">
             Développeur Full-Stack
           </p>
         </m.div>
@@ -157,11 +153,7 @@ export default function Loading() {
                 repeatType: 'reverse',
                 repeatDelay: 3,
               }}
-              className="w-12 h-12 rounded-xl shadow-lg flex items-center justify-center"
-              style={{ 
-                background: 'var(--bg-secondary)',
-                border: '1px solid var(--border-subtle)'
-              }}
+              className="w-12 h-12 rounded-xl shadow-lg flex items-center justify-center bg-bg-secondary border border-border-subtle"
             >
               <m.span
                 animate={{
@@ -174,7 +166,7 @@ export default function Loading() {
                   delay: delay,
                 }}
               >
-                <Icon className="w-6 h-6" style={{ color: 'var(--accent-primary)' }} />
+                <Icon className="w-6 h-6 text-accent-primary" />
               </m.span>
             </m.span>
           ))}
@@ -189,8 +181,7 @@ export default function Loading() {
         >
           {/* Progress Bar */}
           <div 
-            className="w-64 h-2 rounded-full mx-auto mb-4 overflow-hidden"
-            style={{ background: 'var(--bg-tertiary)' }}
+            className="w-64 h-2 rounded-full mx-auto mb-4 overflow-hidden bg-bg-tertiary"
           >
             <m.div
               className="h-full rounded-full"
@@ -209,8 +200,7 @@ export default function Loading() {
             {[0, 1, 2].map((index) => (
               <m.span
                 key={index}
-                className="w-3 h-3 rounded-full"
-                style={{ background: 'var(--accent-primary)' }}
+                className="w-3 h-3 rounded-full bg-accent-primary"
                 animate={{
                   scale: [1, 1.5, 1],
                   opacity: [0.5, 1, 0.5],
@@ -233,8 +223,7 @@ export default function Loading() {
           className="space-y-2"
         >
           <m.p
-            className="font-medium"
-            style={{ color: 'var(--text-secondary)' }}
+            className="font-medium text-text-secondary"
             animate={{ opacity: [0.5, 1, 0.5] }}
             transition={{
               duration: 2,
@@ -245,8 +234,7 @@ export default function Loading() {
             Chargement en cours...
           </m.p>
           <m.p
-            className="text-sm"
-            style={{ color: 'var(--text-muted)' }}
+            className="text-sm text-text-muted"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 1.5 }}

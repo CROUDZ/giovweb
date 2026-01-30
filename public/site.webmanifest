@@ -1,14 +1,18 @@
 {
   "name": "Giovanni Dev | Développeur Web & IA",
   "short_name": "Giovanni Dev",
+  "description": "Développeur web freelance spécialisé Next.js et React, créateur de sites web modernes et applications IA.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#111827",
+  "background_color": "#0c0c0c",
+  "theme_color": "#10b981",
+  "orientation": "portrait-primary",
   "icons": [
     {
       "src": "/favicon.webp",
-      "type": "image/webp"
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any maskable"
     }
   ]
 }

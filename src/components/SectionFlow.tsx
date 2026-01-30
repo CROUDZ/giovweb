@@ -68,30 +68,22 @@ export const SectionIndicator: React.FC<SectionIndicatorProps> = ({
           aria-label={`Aller à ${section.label}`}
         >
           {/* Label qui apparaît au hover */}
-          <span 
-            className="text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap"
-            style={{ color: 'var(--text-muted)' }}
-          >
+          <span className="text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap text-text-muted">
             {section.label}
           </span>
           
           {/* Point indicateur */}
           <m.div
-            className="relative w-2 h-2 rounded-full transition-all duration-300"
-            style={{
-              background: activeSection === section.id 
-                ? 'var(--accent-primary)' 
-                : 'var(--border-medium)',
-              boxShadow: activeSection === section.id 
-                ? '0 0 10px var(--accent-primary)' 
-                : 'none'
-            }}
+            className={`relative w-2 h-2 rounded-full transition-all duration-300 ${
+              activeSection === section.id 
+                ? 'bg-accent-primary shadow-accent' 
+                : 'bg-border-medium'
+            }`}
             whileHover={{ scale: 1.5 }}
           >
             {activeSection === section.id && (
               <m.div
-                className="absolute inset-0 rounded-full"
-                style={{ background: 'var(--accent-primary)' }}
+                className="absolute inset-0 rounded-full bg-accent-primary"
                 animate={{ scale: [1, 2, 1], opacity: [0.5, 0, 0.5] }}
                 transition={{ duration: 2, repeat: Infinity }}
               />

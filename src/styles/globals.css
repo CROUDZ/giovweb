@@ -24,7 +24,10 @@
   --accent-secondary: #12d597;
   --accent-muted: rgba(16, 185, 129, 0.15);
   --accent-glow: rgba(16, 185, 129, 0.4);
-  
+
+  /*Coleur du logo*/
+  --color-logo-centre: #06f6a6;
+  --color-logo-side: #006647;
   /* Textes */
   --text-primary: #fafafa;
   --text-secondary: #a3a3a3;
@@ -47,6 +50,32 @@
   --color-foreground: var(--text-primary);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  
+  /* Backgrounds */
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-secondary: var(--bg-secondary);
+  --color-bg-tertiary: var(--bg-tertiary);
+  --color-bg-elevated: var(--bg-elevated);
+  
+  /* Accents */
+  --color-accent-primary: var(--accent-primary);
+  --color-accent-secondary: var(--accent-secondary);
+  --color-accent-muted: var(--accent-muted);
+  --color-accent-glow: var(--accent-glow);
+  
+  /* Text */
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  
+  /* Borders */
+  --color-border-subtle: var(--border-subtle);
+  --color-border-medium: var(--border-medium);
+  --color-border-accent: var(--border-accent);
+
+    /*Coleur du logo*/
+  --color-logo-centre: var(--color-logo-centre);
+  --color-logo-side: var(--color-logo-side);
 }
 
 /* ==========================================

@@ -43,8 +43,7 @@ const HeroSection: React.FC = React.memo(() => {
           >
             <span className="badge mb-8 backdrop-blur-sm">
               <m.span 
-                className="w-2 h-2 rounded-full"
-                style={{ background: 'var(--accent-primary)' }}
+                className="w-2 h-2 rounded-full bg-accent-primary"
                 animate={{ 
                   scale: [1, 1.5, 1],
                   opacity: [1, 0.5, 1]
@@ -66,7 +65,7 @@ const HeroSection: React.FC = React.memo(() => {
                 Je crée des
               </SplitText>
               <br />
-              <span style={{ color: 'var(--accent-primary)' }}>
+              <span className="text-accent-primary">
                 <SplitText delay={0.6}>
                   expériences web
                 </SplitText>
@@ -85,7 +84,7 @@ const HeroSection: React.FC = React.memo(() => {
             transition={{ duration: 0.6, delay: 1 }}
             className="max-w-2xl mb-12"
           >
-            <p className="text-xl leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+            <p className="text-xl leading-relaxed text-text-secondary">
               <TextReveal delay={1.1}>
                 Développeur Full-Stack basé en France. Je conçois et développe des applications web modernes, performantes et accessibles qui transforment vos idées en réalité digitale.
               </TextReveal>
@@ -122,8 +121,7 @@ const HeroSection: React.FC = React.memo(() => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 1.5 }}
-            className="grid grid-cols-3 gap-8 pt-8 max-w-lg"
-            style={{ borderTop: '1px solid var(--border-subtle)' }}
+            className="grid grid-cols-3 gap-8 pt-8 max-w-lg border-t border-border-subtle"
           >
             {[
               { value: '2+', label: "Années d'exp." },
@@ -138,15 +136,13 @@ const HeroSection: React.FC = React.memo(() => {
                 className="group"
               >
                 <m.div 
-                  className="text-4xl font-bold mb-1 transition-colors"
-                  style={{ color: 'var(--text-primary)' }}
+                  className="text-4xl font-bold mb-1 transition-colors text-text-primary"
                   whileHover={{ color: 'var(--accent-primary)' }}
                 >
                   {stat.value}
                 </m.div>
                 <div 
-                  className="text-sm"
-                  style={{ color: 'var(--text-muted)' }}
+                  className="text-sm text-text-muted"
                 >
                   {stat.label}
                 </div>
@@ -165,9 +161,8 @@ const HeroSection: React.FC = React.memo(() => {
         <FloatingElement duration={2} distance={8}>
           <button
             onClick={onScrollToAPropos}
-            className="p-3 cursor-pointer rounded-full transition-colors hover:bg-white/5"
+            className="p-3 cursor-pointer rounded-full transition-colors hover:bg-white/5 text-text-muted"
             aria-label="Défiler vers le bas"
-            style={{ color: 'var(--text-muted)' }}
             data-cursor="pointer"
           >
             <ArrowDown className="w-5 h-5" />

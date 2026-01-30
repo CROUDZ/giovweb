@@ -7,18 +7,17 @@ export function StructuredData() {
           '@context': 'https://schema.org',
           '@type': 'Person',
           name: 'Giovanni Dev',
-          url: 'https://giovanni-dev.fr',
-          image: 'https://giovanni-dev.fr/profile.jpg',
+          url: 'https://giovweb.com',
+          image: 'https://giovweb.com/favicon.webp',
           jobTitle: 'Développeur Web Freelance',
           worksFor: {
             '@type': 'Organization',
             name: 'Giovanni Dev',
-            url: 'https://giovanni-dev.fr',
+            url: 'https://giovweb.com',
           },
           sameAs: [
             'https://twitter.com/giovannidvia',
-            'https://github.com/giovanni-dev',
-            'https://www.linkedin.com/in/giovanni-dev/',
+            'https://github.com/CROUDZ',
           ],
           address: {
             '@type': 'PostalAddress',

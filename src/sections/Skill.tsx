@@ -60,8 +60,7 @@ const SkillCard: React.FC<{
     >
       {/* Glow effect */}
       <m.div
-        className="absolute -inset-1 rounded-2xl opacity-0 blur-xl"
-        style={{ background: 'var(--accent-primary)' }}
+        className="absolute -inset-1 rounded-2xl opacity-0 blur-xl bg-accent-primary"
         animate={{ opacity: isActive ? 0.2 : 0 }}
         transition={{ duration: 0.3 }}
       />
@@ -90,14 +89,12 @@ const SkillCard: React.FC<{
         {/* Title & Description */}
         <div style={{ transform: 'translateZ(20px)' }}>
           <h3 
-            className="text-xl font-bold mb-2 transition-colors duration-300"
-            style={{ color: isActive ? 'var(--accent-primary)' : 'var(--text-primary)' }}
+            className={`text-xl font-bold mb-2 transition-colors duration-300 ${isActive ? 'text-accent-primary' : 'text-text-primary'}`}
           >
             {skill.name}
           </h3>
           <p 
-            className="text-sm mb-4"
-            style={{ color: 'var(--text-muted)' }}
+            className="text-sm mb-4 text-text-muted"
           >
             {skill.description}
           </p>
@@ -211,13 +208,12 @@ const Skill: React.FC = () => {
             Expertise
           </m.span>
           
-          <h2 className="text-4xl sm:text-5xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>
+          <h2 className="text-4xl sm:text-5xl font-bold mb-6 text-text-primary">
             Mon{' '}
             <span className="relative inline-block">
-              <span style={{ color: 'var(--accent-primary)' }}>stack</span>
+              <span className="text-accent-primary">stack</span>
               <m.span
-                className="absolute -bottom-2 left-0 h-1 rounded-full"
-                style={{ background: 'var(--accent-primary)' }}
+                className="absolute -bottom-2 left-0 h-1 rounded-full bg-accent-primary"
                 initial={{ width: 0 }}
                 whileInView={{ width: '100%' }}
                 viewport={{ once: true }}
@@ -228,8 +224,7 @@ const Skill: React.FC = () => {
           </h2>
           
           <p 
-            className="text-lg max-w-2xl mx-auto"
-            style={{ color: 'var(--text-secondary)' }}
+            className="text-lg max-w-2xl mx-auto text-text-secondary"
           >
             Des technologies modernes pour créer des solutions performantes et évolutives.
           </p>
@@ -307,8 +302,7 @@ const Skill: React.FC = () => {
         >
           <m.button
             onClick={() => setPopupOpen(true)}
-            className="inline-flex items-center gap-2 text-sm cursor-pointer group"
-            style={{ color: 'var(--accent-primary)' }}
+            className="inline-flex items-center gap-2 text-sm cursor-pointer group text-accent-primary"
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
           >

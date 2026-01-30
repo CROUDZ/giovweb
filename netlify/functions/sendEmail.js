@@ -1,6 +1,18 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 const nodemailer = require('nodemailer');
 
+// Fonction d'échappement HTML pour prévenir les XSS
+function escapeHtml(text) {
+  const htmlEntities = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;',
+  };
+  return String(text).replace(/[&<>"']/g, (char) => htmlEntities[char]);
+}
+
 // Validation manuelle des champs
 function validateEmailData(data) {
   if (
@@ -95,10 +107,15 @@ exports.handler = async function (event) {
       throw new Error('Impossible de se connecter au serveur SMTP');
     }
 
+    // Échapper les données utilisateur
+    const safeName = escapeHtml(name);
+    const safeEmail = escapeHtml(email);
+    const safeMessage = escapeHtml(message);
+
     const mailOptions = {
       from: `"Portfolio Contact" <${process.env.SMTP_USER}>`,
       to: 'giov.di.via@gmail.com',
-      subject: `🔔 Nouveau message de ${name}`,
+      subject: `🔔 Nouveau message de ${safeName}`,
       text: `
 Nouveau message depuis votre portfolio :
 
@@ -116,21 +133,21 @@ Envoyé depuis votre portfolio
           <div style="background-color: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
             <div style="margin-bottom: 15px;">
               <strong style="color: #374151;">👤 Nom :</strong>
-              <span style="color: #6b7280; margin-left: 10px;">${name}</span>
+              <span style="color: #6b7280; margin-left: 10px;">${safeName}</span>
             </div>
             <div style="margin-bottom: 15px;">
               <strong style="color: #374151;">📧 Email :</strong>
-              <a href="mailto:${email}" style="color: #2563eb; margin-left: 10px; text-decoration: none;">${email}</a>
+              <a href="mailto:${safeEmail}" style="color: #2563eb; margin-left: 10px; text-decoration: none;">${safeEmail}</a>
             </div>
             <div style="margin-bottom: 20px;">
               <strong style="color: #374151;">💬 Message :</strong>
               <div style="background-color: #f3f4f6; padding: 15px; border-radius: 6px; margin-top: 10px; line-height: 1.6;">
-                ${message.replace(/\n/g, '<br>')}
+                ${safeMessage.replace(/\n/g, '<br>')}
               </div>
             </div>
             <div style="text-align: center; padding-top: 20px; border-top: 1px solid #e5e7eb;">
-              <a href="mailto:${email}" style="background-color: #2563eb; color: white; padding: 12px 24px; border-radius: 6px; text-decoration: none; display: inline-block;">
-                Répondre à ${name}
+              <a href="mailto:${safeEmail}" style="background-color: #2563eb; color: white; padding: 12px 24px; border-radius: 6px; text-decoration: none; display: inline-block;">
+                Répondre à ${safeName}
               </a>
             </div>
           </div>

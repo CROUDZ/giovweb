@@ -4,6 +4,7 @@ import React, { useState, useRef } from 'react';
 import { m, useInView } from 'framer-motion';
 import { Send, MapPin, AlertCircle, CheckCircle, ArrowUpRight } from 'lucide-react';
 import { StaggerContainer, staggerItem } from '@/components/AnimatedElements';
+import { cn } from '@/lib/utils';
 
 import GithubSvg from '@/assets/github.svg';
 import DiscordSvg from '@/assets/discord.svg';
@@ -22,11 +23,13 @@ const Contact: React.FC = () => {
     name: '',
     email: '',
     message: '',
+    website: '',
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [successMessage, setSuccessMessage] = useState('');
   const [focusedField, setFocusedField] = useState<string | null>(null);
+  const [lastSubmitTime, setLastSubmitTime] = useState(0);
 
   const validateForm = (): boolean => {
     const newErrors: FormErrors = {};
@@ -61,15 +64,33 @@ const Contact: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (formData.website) {
+      setSuccessMessage('Message envoyé avec succès !');
+      setFormData({ name: '', email: '', message: '', website: '' });
+      return;
+    }
+    
+    const now = Date.now();
+    if (now - lastSubmitTime < 30000) {
+      setErrors({ message: 'Veuillez patienter avant de renvoyer un message.' });
+      return;
+    }
+    
     if (!validateForm()) return;
 
     setIsSubmitting(true);
+    setLastSubmitTime(now);
 
     try {
       const res = await fetch('/.netlify/functions/sendEmail', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          message: formData.message,
+        }),
       });
 
       const data = await res.json();
@@ -78,7 +99,7 @@ const Contact: React.FC = () => {
         throw new Error(data.error || "Erreur lors de l'envoi");
       }
 
-      setFormData({ name: '', email: '', message: '' });
+      setFormData({ name: '', email: '', message: '', website: '' });
       setSuccessMessage('Message envoyé avec succès !');
     } catch {
       setErrors({ message: "Une erreur s'est produite. Réessayez plus tard." });
@@ -92,19 +113,15 @@ const Contact: React.FC = () => {
     { name: 'Discord', icon: DiscordSvg, url: 'https://discord.gg/gD5gDDmP4r' },
   ];
 
-  const inputClasses = (fieldName: string, hasError: boolean) => `
-    w-full px-5 py-4 rounded-xl 
-    bg-[var(--bg-tertiary)] 
-    border transition-all duration-300
-    text-[var(--text-primary)] placeholder-[var(--text-muted)]
-    focus:outline-none
-    ${hasError 
+  const getInputClasses = (fieldName: string, hasError: boolean) => cn(
+    'w-full px-5 py-4 rounded-xl bg-bg-tertiary border transition-all duration-300',
+    'text-text-primary placeholder-text-muted focus:outline-none',
+    hasError 
       ? 'border-red-500/50' 
       : focusedField === fieldName 
-        ? 'border-[var(--accent-primary)] shadow-[0_0_20px_rgba(16,185,129,0.15)]' 
-        : 'border-[var(--border-subtle)] hover:border-[var(--border-medium)]'
-    }
-  `;
+        ? 'border-accent-primary shadow-accent' 
+        : 'border-border-subtle hover:border-border-medium'
+  );
 
   return (
     <section 
@@ -121,13 +138,12 @@ const Contact: React.FC = () => {
         >
           <span className="badge mb-6">Contact</span>
           
-          <h2 className="text-4xl sm:text-5xl font-bold mb-6" style={{ color: 'var(--text-primary)' }}>
+          <h2 className="text-4xl sm:text-5xl font-bold mb-6 text-text-primary">
             Travaillons{' '}
             <span className="relative inline-block">
-              <span style={{ color: 'var(--accent-primary)' }}>ensemble</span>
+              <span className="text-accent-primary">ensemble</span>
               <m.span
-                className="absolute -bottom-2 left-0 h-1 rounded-full"
-                style={{ background: 'var(--accent-primary)' }}
+                className="absolute -bottom-2 left-0 h-1 rounded-full bg-accent-primary"
                 initial={{ width: 0 }}
                 animate={isInView ? { width: '100%' } : {}}
                 transition={{ duration: 0.8, delay: 0.3 }}
@@ -135,7 +151,7 @@ const Contact: React.FC = () => {
             </span>
           </h2>
           
-          <p className="text-lg max-w-2xl mx-auto" style={{ color: 'var(--text-secondary)' }}>
+          <p className="text-lg max-w-2xl mx-auto text-text-secondary">
             Vous avez un projet en tête ? Discutons de vos idées.
           </p>
         </m.div>
@@ -144,26 +160,24 @@ const Contact: React.FC = () => {
           <StaggerContainer className="lg:col-span-2 space-y-5" staggerDelay={0.1}>
             <m.div 
               variants={staggerItem}
-              className="group p-5 rounded-2xl transition-all duration-300 hover:translate-x-2"
-              style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)' }}
+              className="group p-5 rounded-2xl transition-all duration-300 hover:translate-x-2 bg-bg-secondary border border-border-subtle"
             >
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ background: 'var(--accent-muted)' }}>
-                  <MapPin className="w-5 h-5" style={{ color: 'var(--accent-primary)' }} />
+                <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-accent-muted">
+                  <MapPin className="w-5 h-5 text-accent-primary" />
                 </div>
                 <div>
-                  <h3 className="font-medium mb-1" style={{ color: 'var(--text-primary)' }}>Localisation</h3>
-                  <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>France, Toulouse</p>
+                  <h3 className="font-medium mb-1 text-text-primary">Localisation</h3>
+                  <p className="text-sm text-text-secondary">France, Toulouse</p>
                 </div>
               </div>
             </m.div>
 
             <m.div 
               variants={staggerItem}
-              className="p-5 rounded-2xl"
-              style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)' }}
+              className="p-5 rounded-2xl bg-bg-secondary border border-border-subtle"
             >
-              <h3 className="font-medium mb-4" style={{ color: 'var(--text-primary)' }}>Réseaux</h3>
+              <h3 className="font-medium mb-4 text-text-primary">Réseaux</h3>
               <div className="flex gap-3">
                 {socialLinks.map((social) => (
                   <m.a
@@ -171,12 +185,11 @@ const Contact: React.FC = () => {
                     href={social.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300"
-                    style={{ background: 'var(--bg-tertiary)', border: '1px solid var(--border-subtle)' }}
+                    className="w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 bg-bg-tertiary border border-border-subtle hover:border-accent-primary"
                     whileHover={{ scale: 1.05 }}
                     aria-label={social.name}
                   >
-                    <social.icon className="w-5 h-5" style={{ color: 'var(--text-muted)' }} />
+                    <social.icon className="w-5 h-5 text-text-muted" />
                   </m.a>
                 ))}
               </div>
@@ -191,23 +204,35 @@ const Contact: React.FC = () => {
           >
             <form 
               onSubmit={handleSubmit} 
-              className="p-8 rounded-2xl space-y-6"
-              style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)' }}
+              className="p-8 rounded-2xl space-y-6 bg-bg-secondary border border-border-subtle"
             >
+              {/* Honeypot anti-spam */}
+              <div className="absolute -left-[9999px]" aria-hidden="true">
+                <label htmlFor="website">Website</label>
+                <input
+                  type="text"
+                  id="website"
+                  name="website"
+                  value={formData.website}
+                  onChange={handleChange}
+                  tabIndex={-1}
+                  autoComplete="off"
+                />
+              </div>
+              
               {successMessage && (
                 <m.div
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="flex items-center gap-3 p-4 rounded-xl"
-                  style={{ background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.3)' }}
+                  className="flex items-center gap-3 p-4 rounded-xl bg-accent-muted border border-border-accent"
                 >
-                  <CheckCircle className="w-5 h-5" style={{ color: 'var(--accent-primary)' }} />
-                  <span style={{ color: 'var(--accent-primary)' }}>{successMessage}</span>
+                  <CheckCircle className="w-5 h-5 text-accent-primary" />
+                  <span className="text-accent-primary">{successMessage}</span>
                 </m.div>
               )}
 
               <div>
-                <label htmlFor="name" className="block text-sm font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>Nom</label>
+                <label htmlFor="name" className="block text-sm font-medium mb-2 text-text-secondary">Nom</label>
                 <input
                   type="text"
                   id="name"
@@ -216,7 +241,7 @@ const Contact: React.FC = () => {
                   onChange={handleChange}
                   onFocus={() => setFocusedField('name')}
                   onBlur={() => setFocusedField(null)}
-                  className={inputClasses('name', !!errors.name)}
+                  className={getInputClasses('name', !!errors.name)}
                   placeholder="Votre nom"
                 />
                 {errors.name && (
@@ -227,7 +252,7 @@ const Contact: React.FC = () => {
               </div>
 
               <div>
-                <label htmlFor="email" className="block text-sm font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>Email</label>
+                <label htmlFor="email" className="block text-sm font-medium mb-2 text-text-secondary">Email</label>
                 <input
                   type="email"
                   id="email"
@@ -236,7 +261,7 @@ const Contact: React.FC = () => {
                   onChange={handleChange}
                   onFocus={() => setFocusedField('email')}
                   onBlur={() => setFocusedField(null)}
-                  className={inputClasses('email', !!errors.email)}
+                  className={getInputClasses('email', !!errors.email)}
                   placeholder="votre@email.com"
                 />
                 {errors.email && (
@@ -247,7 +272,7 @@ const Contact: React.FC = () => {
               </div>
 
               <div>
-                <label htmlFor="message" className="block text-sm font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>Message</label>
+                <label htmlFor="message" className="block text-sm font-medium mb-2 text-text-secondary">Message</label>
                 <textarea
                   id="message"
                   name="message"
@@ -256,7 +281,7 @@ const Contact: React.FC = () => {
                   onFocus={() => setFocusedField('message')}
                   onBlur={() => setFocusedField(null)}
                   rows={5}
-                  className={`${inputClasses('message', !!errors.message)} resize-none`}
+                  className={cn(getInputClasses('message', !!errors.message), 'resize-none')}
                   placeholder="Décrivez votre projet..."
                 />
                 {errors.message && (
