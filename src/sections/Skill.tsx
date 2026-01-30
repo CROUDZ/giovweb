@@ -172,7 +172,7 @@ const Skill: React.FC = () => {
     {
       name: 'DevOps',
       description: 'Déploiement et versioning',
-      technologies: ['Vercel', 'Netlify', 'GitHub', 'Docker'],
+      technologies: ['Vercel', 'Netlify', 'GitHub'],
       icon: Rocket,
     },
   ];
