@@ -20,7 +20,7 @@ export default function RootLayout({
 }) {
   const gaId = process.env.NEXT_PUBLIC_GA_ID;
   const umamiId = process.env.NEXT_PUBLIC_UMAMI_ID;
-  
+
   return (
     <html lang="fr" className={inter.variable}>
       {gaId && (

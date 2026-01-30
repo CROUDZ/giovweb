@@ -17,12 +17,22 @@ const MouseIcon = ({ enabled }: { enabled: boolean }) => (
     strokeWidth="2"
     strokeLinecap="round"
     strokeLinejoin="round"
-    className={cn('transition-opacity duration-200', enabled ? 'opacity-100' : 'opacity-50')}
+    className={cn(
+      'transition-opacity duration-200',
+      enabled ? 'opacity-100' : 'opacity-50'
+    )}
   >
     <rect x="6" y="3" width="12" height="18" rx="6" />
     <line x1="12" y1="7" x2="12" y2="11" />
     {!enabled && (
-      <line x1="4" y1="4" x2="20" y2="20" strokeWidth="2.5" className="stroke-accent-primary" />
+      <line
+        x1="4"
+        y1="4"
+        x2="20"
+        y2="20"
+        strokeWidth="2.5"
+        className="stroke-accent-primary"
+      />
     )}
   </svg>
 );
@@ -44,15 +54,18 @@ const Header = () => {
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
-      
-      const sections = navItems.map(item => document.getElementById(item.id));
+
+      const sections = navItems.map((item) => document.getElementById(item.id));
       const scrollPosition = window.scrollY + 100;
-      
+
       sections.forEach((section, index) => {
         if (section) {
           const sectionTop = section.offsetTop;
           const sectionHeight = section.offsetHeight;
-          if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
+          if (
+            scrollPosition >= sectionTop &&
+            scrollPosition < sectionTop + sectionHeight
+          ) {
             setActiveSection(navItems[index].id);
           }
         }
@@ -125,15 +138,23 @@ const Header = () => {
         <div className="hidden md:flex items-center gap-3">
           <m.button
             onClick={toggleCustomCursor}
-            aria-label={isCustomCursorEnabled ? 'Désactiver le curseur personnalisé' : 'Activer le curseur personnalisé'}
+            aria-label={
+              isCustomCursorEnabled
+                ? 'Désactiver le curseur personnalisé'
+                : 'Activer le curseur personnalisé'
+            }
             className="p-2 rounded-lg cursor-pointer transition-colors duration-200 bg-bg-elevated border border-border-subtle text-text-secondary hover:text-accent-primary"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            title={isCustomCursorEnabled ? 'Désactiver le curseur personnalisé' : 'Activer le curseur personnalisé'}
+            title={
+              isCustomCursorEnabled
+                ? 'Désactiver le curseur personnalisé'
+                : 'Activer le curseur personnalisé'
+            }
           >
             <MouseIcon enabled={isCustomCursorEnabled} />
           </m.button>
-          
+
           <m.button
             onClick={() => handleNavClick('contact')}
             className="btn-primary text-sm cursor-pointer"

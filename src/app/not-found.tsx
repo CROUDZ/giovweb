@@ -13,9 +13,7 @@ export default function NotFound() {
   ];
 
   return (
-    <main 
-      className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden bg-bg-primary"
-    >
+    <main className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden bg-bg-primary">
       {/* Background Elements */}
       <span className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
         {/* Floating 404 numbers */}
@@ -135,11 +133,12 @@ export default function NotFound() {
                 y: { duration: 2, repeat: Infinity, ease: 'easeInOut' },
               }}
             >
-              <span 
+              <span
                 className="w-14 h-14 rounded-full flex items-center justify-center shadow-xl"
-                style={{ 
-                  background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))',
-                  boxShadow: 'var(--shadow-accent)'
+                style={{
+                  background:
+                    'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))',
+                  boxShadow: 'var(--shadow-accent)',
                 }}
               >
                 <Compass className="w-7 h-7 text-bg-primary" />
@@ -155,14 +154,10 @@ export default function NotFound() {
           transition={{ delay: 0.3, duration: 0.6 }}
           className="mb-8"
         >
-          <h1 
-            className="text-3xl md:text-4xl font-bold mb-4 text-text-primary"
-          >
+          <h1 className="text-3xl md:text-4xl font-bold mb-4 text-text-primary">
             Page introuvable
           </h1>
-          <p 
-            className="text-xl mb-6 max-w-lg mx-auto text-text-secondary"
-          >
+          <p className="text-xl mb-6 max-w-lg mx-auto text-text-secondary">
             Oups ! Il semblerait que vous vous soyez perdu dans l'espace
             numérique. La page que vous cherchez n'existe pas ou a été déplacée.
           </p>
@@ -175,15 +170,11 @@ export default function NotFound() {
           transition={{ delay: 0.5, duration: 0.6 }}
           className="mb-8"
         >
-          <span 
-            className="rounded-2xl p-6 block bg-accent-muted border border-border-accent"
-          >
+          <span className="rounded-2xl p-6 block bg-accent-muted border border-border-accent">
             <span className="flex items-center justify-center mb-4">
               <Search className="w-8 h-8 text-accent-primary" />
             </span>
-            <h3 
-              className="text-lg font-semibold mb-3 text-text-primary"
-            >
+            <h3 className="text-lg font-semibold mb-3 text-text-primary">
               Que cherchiez-vous ?
             </h3>
             <span className="flex flex-wrap justify-center gap-2">
@@ -192,10 +183,10 @@ export default function NotFound() {
                   <Link
                     href={item.href}
                     className="px-4 py-2 rounded-full text-sm font-medium transition-colors inline-block"
-                    style={{ 
+                    style={{
                       background: 'var(--bg-secondary)',
                       color: 'var(--accent-primary)',
-                      border: '1px solid var(--border-accent)'
+                      border: '1px solid var(--border-accent)',
                     }}
                   >
                     {item.label}
@@ -217,10 +208,11 @@ export default function NotFound() {
             <Link
               href="/"
               className="group inline-flex items-center px-8 py-4 font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
-              style={{ 
-                background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))',
+              style={{
+                background:
+                  'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))',
                 color: 'var(--bg-primary)',
-                boxShadow: 'var(--shadow-accent)'
+                boxShadow: 'var(--shadow-accent)',
               }}
             >
               <Home className="w-5 h-5 mr-2" />
@@ -232,10 +224,10 @@ export default function NotFound() {
             <button
               onClick={() => window.history.back()}
               className="inline-flex items-center px-8 py-4 font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
-              style={{ 
+              style={{
                 background: 'var(--bg-secondary)',
                 border: '2px solid var(--accent-primary)',
-                color: 'var(--accent-primary)'
+                color: 'var(--accent-primary)',
               }}
             >
               <ArrowLeft className="w-5 h-5 mr-2" />
@@ -250,19 +242,15 @@ export default function NotFound() {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.9, duration: 0.6 }}
           className="rounded-2xl p-6"
-          style={{ 
+          style={{
             background: 'var(--bg-secondary)',
-            border: '1px solid var(--border-subtle)'
+            border: '1px solid var(--border-subtle)',
           }}
         >
-          <h4 
-            className="text-lg font-semibold mb-3 text-text-primary"
-          >
+          <h4 className="text-lg font-semibold mb-3 text-text-primary">
             Le saviez-vous ?
           </h4>
-          <p 
-            className="text-sm text-text-secondary"
-          >
+          <p className="text-sm text-text-secondary">
             L'erreur 404 tire son nom du bureau 404 du CERN où était hébergé le
             premier serveur web au monde. Quand une page n'était pas trouvée, on
             disait qu'elle était "404 - Not Found" !

@@ -5,16 +5,18 @@ import { m, useScroll, useTransform } from 'framer-motion';
 import { scrollToSection } from '@/lib/utils';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import MagneticButton from '@/components/MagneticButton';
-import { SplitText, TextReveal, FloatingElement } from '@/components/AnimatedElements';
-
-
+import {
+  SplitText,
+  TextReveal,
+  FloatingElement,
+} from '@/components/AnimatedElements';
 
 const HeroSection: React.FC = React.memo(() => {
   const containerRef = useRef<HTMLElement>(null);
-  
+
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ['start start', 'end start']
+    offset: ['start start', 'end start'],
   });
 
   const y = useTransform(scrollYProgress, [0, 1], [0, 200]);
@@ -26,129 +28,122 @@ const HeroSection: React.FC = React.memo(() => {
   const onScrollToAPropos = useCallback(() => scrollToSection('a-propos'), []);
 
   return (
-    <section 
+    <section
       ref={containerRef}
-      id="accueil" 
+      id="accueil"
       className="min-h-screen flex flex-col justify-center relative overflow-hidden"
     >
-      <m.main 
+      <m.main
         className="container-narrow relative z-10 pt-32 pb-20 max-w-4xl"
         style={{ y, opacity, scale }}
       >
-          {/* Badge with glow effect */}
-          <m.div
-            initial={{ opacity: 0, y: 30, filter: 'blur(10px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            transition={{ duration: 0.8, delay: 0.2, ease: [0.33, 1, 0.68, 1] }}
-          >
-            <span className="badge mb-8 backdrop-blur-sm">
-              <m.span 
-                className="w-2 h-2 rounded-full bg-accent-primary"
-                animate={{ 
-                  scale: [1, 1.5, 1],
-                  opacity: [1, 0.5, 1]
-                }}
-                transition={{ duration: 2, repeat: Infinity }}
-              />
-              Disponible pour de nouveaux projets
+        {/* Badge with glow effect */}
+        <m.div
+          initial={{ opacity: 0, y: 30, filter: 'blur(10px)' }}
+          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          transition={{ duration: 0.8, delay: 0.2, ease: [0.33, 1, 0.68, 1] }}
+          className="flex md:justify-start justify-center"
+        >
+          <span className="badge mb-8 backdrop-blur-sm">
+            <m.span
+              className="w-2 h-2 rounded-full bg-accent-primary"
+              animate={{
+                scale: [1, 1.5, 1],
+                opacity: [1, 0.5, 1],
+              }}
+              transition={{ duration: 2, repeat: Infinity }}
+            />
+            Disponible pour de nouveaux projets
+          </span>
+        </m.div>
+
+        {/* Main title with split text animation */}
+        <m.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5, delay: 0.3 }}
+        >
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold leading-[1.1] tracking-tight mb-8 md:text-left text-center">
+            <SplitText delay={0.4}>Je crée des</SplitText>
+            <br />
+            <span className="text-accent-primary">
+              <SplitText delay={0.6}>expériences web</SplitText>
             </span>
-          </m.div>
+            <br />
+            <SplitText delay={0.8}>qui marquent</SplitText>
+          </h1>
+        </m.div>
 
-          {/* Main title with split text animation */}
-          <m.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-          >
-            <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold leading-[1.1] tracking-tight mb-8">
-              <SplitText delay={0.4}>
-                Je crée des
-              </SplitText>
-              <br />
-              <span className="text-accent-primary">
-                <SplitText delay={0.6}>
-                  expériences web
-                </SplitText>
-              </span>
-              <br />
-              <SplitText delay={0.8}>
-                qui marquent
-              </SplitText>
-            </h1>
-          </m.div>
+        {/* Description with text reveal */}
+        <m.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 1 }}
+          className="max-w-2xl mb-12"
+        >
+          <p className="md:text-xl text-md leading-relaxed text-text-secondary md:text-left text-center">
+            <TextReveal delay={1.1}>
+              Développeur Full-Stack basé en France. Je conçois et développe des
+              applications web modernes, performantes et accessibles qui
+              transforment vos idées en réalité digitale.
+            </TextReveal>
+          </p>
+        </m.div>
 
-          {/* Description with text reveal */}
-          <m.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 1 }}
-            className="max-w-2xl mb-12"
+        {/* CTAs with magnetic effect */}
+        <m.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 1.3 }}
+          className="flex flex-wrap gap-4 mb-20 px-5"
+        >
+          <MagneticButton
+            className="btn-primary cursor-pointer group"
+            onClick={onScrollToProjets}
           >
-            <p className="text-xl leading-relaxed text-text-secondary">
-              <TextReveal delay={1.1}>
-                Développeur Full-Stack basé en France. Je conçois et développe des applications web modernes, performantes et accessibles qui transforment vos idées en réalité digitale.
-              </TextReveal>
-            </p>
-          </m.div>
+            <span className="relative z-10 flex items-center gap-2 ">
+              Voir mes projets
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            </span>
+          </MagneticButton>
 
-          {/* CTAs with magnetic effect */}
-          <m.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 1.3 }}
-            className="flex flex-wrap gap-4 mb-20"
+          <MagneticButton
+            className="btn-secondary cursor-pointer"
+            onClick={onScrollToContact}
           >
-            <MagneticButton 
-              className="btn-primary cursor-pointer group"
-              onClick={onScrollToProjets}
+            Me contacter
+          </MagneticButton>
+        </m.div>
+
+        {/* Stats with staggered animation */}
+        <m.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.6, delay: 1.5 }}
+          className="grid grid-cols-3 gap-8 pt-8 max-w-lg border-t border-border-subtle px-5"
+        >
+          {[
+            { value: '2+', label: "Années d'exp." },
+            { value: '10+', label: 'Projets' },
+            { value: '100%', label: 'Satisfaction' },
+          ].map((stat, index) => (
+            <m.div
+              key={index}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 1.6 + index * 0.1 }}
+              className="group"
             >
-              <span className="relative z-10 flex items-center gap-2 ">
-                Voir mes projets
-                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </span>
-            </MagneticButton>
-
-            <MagneticButton 
-              className="btn-secondary cursor-pointer"
-              onClick={onScrollToContact}
-            >
-              Me contacter
-            </MagneticButton>
-          </m.div>
-
-          {/* Stats with staggered animation */}
-          <m.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 1.5 }}
-            className="grid grid-cols-3 gap-8 pt-8 max-w-lg border-t border-border-subtle"
-          >
-            {[
-              { value: '2+', label: "Années d'exp." },
-              { value: '10+', label: 'Projets' },
-              { value: '100%', label: 'Satisfaction' },
-            ].map((stat, index) => (
-              <m.div 
-                key={index}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 1.6 + index * 0.1 }}
-                className="group"
+              <m.div
+                className="text-4xl font-bold mb-1 transition-colors text-text-primary"
+                whileHover={{ color: 'var(--accent-primary)' }}
               >
-                <m.div 
-                  className="text-4xl font-bold mb-1 transition-colors text-text-primary"
-                  whileHover={{ color: 'var(--accent-primary)' }}
-                >
-                  {stat.value}
-                </m.div>
-                <div 
-                  className="text-sm text-text-muted"
-                >
-                  {stat.label}
-                </div>
+                {stat.value}
               </m.div>
-            ))}
-          </m.div>
+              <div className="text-sm text-text-muted">{stat.label}</div>
+            </m.div>
+          ))}
+        </m.div>
       </m.main>
 
       {/* Scroll indicator with floating animation */}
@@ -171,10 +166,10 @@ const HeroSection: React.FC = React.memo(() => {
       </m.div>
 
       {/* Bottom gradient fade */}
-      <div 
+      <div
         className="absolute bottom-0 left-0 right-0 h-32 pointer-events-none"
-        style={{ 
-          background: `linear-gradient(to top, var(--bg-primary), transparent)` 
+        style={{
+          background: `linear-gradient(to top, var(--bg-primary), transparent)`,
         }}
       />
     </section>

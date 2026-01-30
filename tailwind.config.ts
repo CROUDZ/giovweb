@@ -46,10 +46,10 @@ const config: Config = {
         'logo-side': 'var(--color-logo-side)',
       },
       boxShadow: {
-        'sm': 'var(--shadow-sm)',
-        'md': 'var(--shadow-md)',
-        'lg': 'var(--shadow-lg)',
-        'accent': 'var(--shadow-accent)',
+        sm: 'var(--shadow-sm)',
+        md: 'var(--shadow-md)',
+        lg: 'var(--shadow-lg)',
+        accent: 'var(--shadow-accent)',
       },
       transitionDuration: {
         DEFAULT: '200ms',

@@ -19,16 +19,16 @@ const SkillCard: React.FC<{
   onHover: (name: string | null) => void;
 }> = ({ skill, isActive, onHover }) => {
   const cardRef = useRef<HTMLDivElement>(null);
-  
+
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  
+
   const mouseXSpring = useSpring(x, { stiffness: 200, damping: 20 });
   const mouseYSpring = useSpring(y, { stiffness: 200, damping: 20 });
-  
+
   const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ['8deg', '-8deg']);
   const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ['-8deg', '8deg']);
-  
+
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
@@ -37,7 +37,7 @@ const SkillCard: React.FC<{
     x.set(xPct);
     y.set(yPct);
   };
-  
+
   const handleMouseLeave = () => {
     x.set(0);
     y.set(0);
@@ -64,74 +64,70 @@ const SkillCard: React.FC<{
         animate={{ opacity: isActive ? 0.2 : 0 }}
         transition={{ duration: 0.3 }}
       />
-      
-      <div 
+
+      <div
         className="relative p-6 rounded-2xl transition-all duration-300"
-        style={{ 
+        style={{
           background: 'var(--bg-secondary)',
           border: `1px solid ${isActive ? 'var(--border-accent)' : 'var(--border-subtle)'}`,
           transformStyle: 'preserve-3d',
         }}
       >
         {/* Icon */}
-        <m.div 
+        <m.div
           className="mb-4"
-          style={{ 
+          style={{
             transform: 'translateZ(30px)',
-            color: isActive ? 'var(--accent-primary)' : 'var(--text-primary)'
+            color: isActive ? 'var(--accent-primary)' : 'var(--text-primary)',
           }}
           animate={{ scale: isActive ? 1.05 : 1 }}
           transition={{ duration: 0.2 }}
         >
           <skill.icon className="w-10 h-10" />
         </m.div>
-        
+
         {/* Title & Description */}
         <div style={{ transform: 'translateZ(20px)' }}>
-          <h3 
+          <h3
             className={`text-xl font-bold mb-2 transition-colors duration-300 ${isActive ? 'text-accent-primary' : 'text-text-primary'}`}
           >
             {skill.name}
           </h3>
-          <p 
-            className="text-sm mb-4 text-text-muted"
-          >
-            {skill.description}
-          </p>
+          <p className="text-sm mb-4 text-text-muted">{skill.description}</p>
         </div>
-        
+
         {/* Technologies with staggered reveal on hover */}
-        <div 
+        <div
           className="flex flex-wrap gap-2"
           style={{ transform: 'translateZ(10px)' }}
         >
           {skill.technologies.map((tech, i) => (
-            <m.span 
+            <m.span
               key={tech}
               className="tech-tag"
               initial={{ opacity: 0.7 }}
-              animate={{ 
+              animate={{
                 opacity: isActive ? 1 : 0.7,
                 scale: isActive ? 1.05 : 1,
-                y: isActive ? -2 : 0
+                y: isActive ? -2 : 0,
               }}
-              transition={{ 
+              transition={{
                 duration: 0.2,
-                delay: isActive ? i * 0.03 : 0
+                delay: isActive ? i * 0.03 : 0,
               }}
             >
               {tech}
             </m.span>
           ))}
         </div>
-        
+
         {/* Animated corner accent */}
-          <m.div
+        <m.div
           className="absolute bottom-0 right-0 w-16 h-16 "
           animate={{ opacity: isActive ? 1 : 0 }}
           transition={{ duration: 0.2 }}
         >
-            <svg viewBox="0 0 100 100" className="w-full h-full">
+          <svg viewBox="0 0 100 100" className="w-full h-full">
             <m.path
               d="M100 0 L100 70 Q100 100 70 100 L0 100"
               fill="none"
@@ -143,7 +139,7 @@ const SkillCard: React.FC<{
               animate={{ pathLength: isActive ? 1 : 0 }}
               transition={{ duration: 0.4 }}
             />
-            </svg>
+          </svg>
         </m.div>
       </div>
     </m.div>
@@ -182,7 +178,7 @@ const Skill: React.FC = () => {
   ];
 
   // Marquee animation for tech stack
-  const allTechs = skills.flatMap(s => s.technologies);
+  const allTechs = skills.flatMap((s) => s.technologies);
   const duplicatedTechs = [...allTechs, ...allTechs];
 
   return (
@@ -199,7 +195,7 @@ const Skill: React.FC = () => {
           transition={{ duration: 0.6 }}
           className="text-center mb-16"
         >
-          <m.span 
+          <m.span
             className="badge mb-6"
             initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
@@ -207,7 +203,7 @@ const Skill: React.FC = () => {
           >
             Expertise
           </m.span>
-          
+
           <h2 className="text-4xl sm:text-5xl font-bold mb-6 text-text-primary">
             Mon{' '}
             <span className="relative inline-block">
@@ -219,19 +215,18 @@ const Skill: React.FC = () => {
                 viewport={{ once: true }}
                 transition={{ duration: 0.8, delay: 0.3 }}
               />
-            </span>
-            {' '}technique
+            </span>{' '}
+            technique
           </h2>
-          
-          <p 
-            className="text-lg max-w-2xl mx-auto text-text-secondary"
-          >
-            Des technologies modernes pour créer des solutions performantes et évolutives.
+
+          <p className="text-lg max-w-2xl mx-auto text-text-secondary">
+            Des technologies modernes pour créer des solutions performantes et
+            évolutives.
           </p>
         </m.div>
 
         {/* Skills Grid */}
-        <StaggerContainer 
+        <StaggerContainer
           className="grid md:grid-cols-2 gap-5"
           staggerDelay={0.1}
         >
@@ -256,15 +251,21 @@ const Skill: React.FC = () => {
         >
           <div className="relative">
             {/* Fade edges */}
-            <div 
+            <div
               className="absolute left-0 top-0 bottom-0 w-20 z-10 pointer-events-none"
-              style={{ background: 'linear-gradient(to right, var(--bg-primary), transparent)' }}
+              style={{
+                background:
+                  'linear-gradient(to right, var(--bg-primary), transparent)',
+              }}
             />
-            <div 
+            <div
               className="absolute right-0 top-0 bottom-0 w-20 z-10 pointer-events-none"
-              style={{ background: 'linear-gradient(to left, var(--bg-primary), transparent)' }}
+              style={{
+                background:
+                  'linear-gradient(to left, var(--bg-primary), transparent)',
+              }}
             />
-            
+
             {/* Marquee */}
             <m.div
               className="flex gap-4 py-4"
@@ -272,17 +273,17 @@ const Skill: React.FC = () => {
               transition={{
                 duration: 20,
                 repeat: Infinity,
-                ease: 'linear'
+                ease: 'linear',
               }}
             >
               {duplicatedTechs.map((tech, i) => (
                 <div
                   key={`${tech}-${i}`}
                   className="shrink-0 px-5 py-2.5 rounded-full text-sm font-medium whitespace-nowrap"
-                  style={{ 
+                  style={{
                     background: 'var(--bg-secondary)',
                     border: '1px solid var(--border-subtle)',
-                    color: 'var(--text-secondary)'
+                    color: 'var(--text-secondary)',
                   }}
                 >
                   {tech}

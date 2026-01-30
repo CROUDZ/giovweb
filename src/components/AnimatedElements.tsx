@@ -10,25 +10,27 @@ interface ParallaxSectionProps {
   direction?: 'up' | 'down';
 }
 
-export const ParallaxSection: React.FC<ParallaxSectionProps> = ({ 
-  children, 
+export const ParallaxSection: React.FC<ParallaxSectionProps> = ({
+  children,
   className = '',
   speed = 0.5,
-  direction = 'up'
+  direction = 'up',
 }) => {
   const ref = useRef<HTMLDivElement>(null);
-  
+
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ['start end', 'end start']
+    offset: ['start end', 'end start'],
   });
 
   const yValue = useTransform(
     scrollYProgress,
     [0, 1],
-    direction === 'up' ? [100 * speed, -100 * speed] : [-100 * speed, 100 * speed]
+    direction === 'up'
+      ? [100 * speed, -100 * speed]
+      : [-100 * speed, 100 * speed]
   );
-  
+
   const y = useSpring(yValue, { damping: 30, stiffness: 100 });
 
   return (
@@ -44,10 +46,10 @@ interface TextRevealProps {
   delay?: number;
 }
 
-export const TextReveal: React.FC<TextRevealProps> = ({ 
-  children, 
+export const TextReveal: React.FC<TextRevealProps> = ({
+  children,
   className = '',
-  delay = 0 
+  delay = 0,
 }) => {
   const words = children.split(' ');
 
@@ -63,7 +65,7 @@ export const TextReveal: React.FC<TextRevealProps> = ({
             transition={{
               duration: 0.5,
               delay: delay + i * 0.05,
-              ease: [0.33, 1, 0.68, 1]
+              ease: [0.33, 1, 0.68, 1],
             }}
           >
             {word}&nbsp;
@@ -82,12 +84,12 @@ interface SplitTextProps {
   stagger?: number;
 }
 
-export const SplitText: React.FC<SplitTextProps> = ({ 
-  children, 
+export const SplitText: React.FC<SplitTextProps> = ({
+  children,
   className = '',
   charClassName = '',
   delay = 0,
-  stagger = 0.02
+  stagger = 0.02,
 }) => {
   const chars = children.split('');
 
@@ -103,7 +105,7 @@ export const SplitText: React.FC<SplitTextProps> = ({
           transition={{
             duration: 0.5,
             delay: delay + i * stagger,
-            ease: [0.33, 1, 0.68, 1]
+            ease: [0.33, 1, 0.68, 1],
           }}
         >
           {char === ' ' ? '\u00A0' : char}
@@ -124,7 +126,7 @@ export const FloatingElement: React.FC<FloatingElementProps> = ({
   children,
   className = '',
   duration = 3,
-  distance = 10
+  distance = 10,
 }) => {
   return (
     <m.div
@@ -135,7 +137,7 @@ export const FloatingElement: React.FC<FloatingElementProps> = ({
       transition={{
         duration,
         repeat: Infinity,
-        ease: 'easeInOut'
+        ease: 'easeInOut',
       }}
     >
       {children}
@@ -150,14 +152,12 @@ interface GlowingBorderProps {
 
 export const GlowingBorder: React.FC<GlowingBorderProps> = ({
   children,
-  className = ''
+  className = '',
 }) => {
   return (
     <div className={`relative group ${className}`}>
       <div className="absolute -inset-0.5 bg-gradient-to-r from-emerald-500 to-cyan-500 rounded-2xl blur opacity-0 group-hover:opacity-30 transition-opacity duration-500" />
-      <div className="relative">
-        {children}
-      </div>
+      <div className="relative">{children}</div>
     </div>
   );
 };
@@ -171,7 +171,7 @@ interface StaggerContainerProps {
 export const StaggerContainer: React.FC<StaggerContainerProps> = ({
   children,
   className = '',
-  staggerDelay = 0.1
+  staggerDelay = 0.1,
 }) => {
   return (
     <m.div
@@ -183,9 +183,9 @@ export const StaggerContainer: React.FC<StaggerContainerProps> = ({
         hidden: {},
         visible: {
           transition: {
-            staggerChildren: staggerDelay
-          }
-        }
+            staggerChildren: staggerDelay,
+          },
+        },
       }}
     >
       {children}
@@ -200,17 +200,17 @@ export const staggerItem = {
     y: 0,
     transition: {
       duration: 0.6,
-      ease: 'easeOut' as const
-    }
-  }
+      ease: 'easeOut' as const,
+    },
+  },
 };
 
 interface ScrollProgressProps {
   color?: string;
 }
 
-export const ScrollProgress: React.FC<ScrollProgressProps> = ({ 
-  color = 'var(--accent-primary)' 
+export const ScrollProgress: React.FC<ScrollProgressProps> = ({
+  color = 'var(--accent-primary)',
 }) => {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });

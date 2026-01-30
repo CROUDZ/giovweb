@@ -35,21 +35,22 @@ const SkillsPopup: React.FC<SkillsPopupProps> = ({ open, onClose }) => {
         <div className="relative bg-gray-900/95 dark:bg-zinc-900/95 rounded-2xl shadow-2xl p-8 border border-gray-800">
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 text-gray-400 hover:text-blue-500 text-xl font-bold transition-colors cursor-pointer rounded-full w-9 h-9 flex items-center justify-center focus:outline-none"
+            className="absolute top-4 right-4 text-gray-400 hover:text-accent-primary text-xl font-bold transition-colors cursor-pointer rounded-full w-9 h-9 flex items-center justify-center focus:outline-none"
             aria-label="Fermer la popup"
           >
             <X className="w-5 h-5" />
           </button>
 
-          <h2 className="text-2xl font-semibold mb-6 text-[var(--accent-primary)] tracking-tight">
+          <h2 className="text-2xl font-semibold mb-6 text-accent-primary tracking-tight">
             Détails complets de mes compétences & mon parcours
           </h2>
 
           <div className="space-y-8 text-gray-300 text-sm sm:text-base">
             {/* Présentation générale */}
             <section>
-              <h3 className="flex items-center gap-2 text-lg font-semibold mb-2 text-[var(--accent-primary)] tracking-tight">
-                <User className="w-5 h-5 text-[var(--accent-primary)]" />À propos de moi
+              <h3 className="flex items-center gap-2 text-lg font-semibold mb-2 text-accent-primary tracking-tight">
+                <User className="w-5 h-5 text-accent-primary" />À
+                propos de moi
               </h3>
               <div className="border-b border-gray-700 mb-3" />
               <p className="leading-relaxed">
@@ -87,8 +88,8 @@ const SkillsPopup: React.FC<SkillsPopupProps> = ({ open, onClose }) => {
 
             {/* Front-End */}
             <section>
-              <h3 className="flex items-center gap-2 text-base font-semibold mb-2 text-[var(--accent-primary)] tracking-tight">
-                <Monitor className="w-5 h-5 text-[var(--accent-primary)] " />
+              <h3 className="flex items-center gap-2 text-base font-semibold mb-2 text-accent-primary tracking-tight">
+                <Monitor className="w-5 h-5 text-accent-primary " />
                 Front-End & UI/UX
               </h3>
               <div className="border-b border-gray-700 mb-3" />
@@ -111,8 +112,8 @@ const SkillsPopup: React.FC<SkillsPopupProps> = ({ open, onClose }) => {
 
             {/* Back-End */}
             <section>
-              <h3 className="flex items-center gap-2 text-base font-semibold mb-2 text-[var(--accent-primary)] tracking-tight">
-                <Server className="w-5 h-5 text-[var(--accent-primary)]" />
+              <h3 className="flex items-center gap-2 text-base font-semibold mb-2 text-accent-primary tracking-tight">
+                <Server className="w-5 h-5 text-accent-primary" />
                 Back-End & API
               </h3>
               <div className="border-b border-gray-700 mb-3" />
@@ -133,8 +134,8 @@ const SkillsPopup: React.FC<SkillsPopupProps> = ({ open, onClose }) => {
 
             {/* Base de données */}
             <section>
-              <h3 className="flex items-center gap-2 text-base font-semibold mb-2 text-[var(--accent-primary)] tracking-tight">
-                <Database className="w-5 h-5 text-[var(--accent-primary)]" />
+              <h3 className="flex items-center gap-2 text-base font-semibold mb-2 text-accent-primary tracking-tight">
+                <Database className="w-5 h-5 text-accent-primary" />
                 Bases de données & stockage
               </h3>
               <div className="border-b border-gray-700 mb-3" />
@@ -149,8 +150,8 @@ const SkillsPopup: React.FC<SkillsPopupProps> = ({ open, onClose }) => {
 
             {/* DevOps */}
             <section>
-              <h3 className="flex items-center gap-2 text-base font-semibold mb-2 text-[var(--accent-primary)] tracking-tight">
-                <Settings className="w-5 h-5 text-[var(--accent-primary)]" />
+              <h3 className="flex items-center gap-2 text-base font-semibold mb-2 text-accent-primary tracking-tight">
+                <Settings className="w-5 h-5 text-accent-primary" />
                 CI/CD & DevOps
               </h3>
               <div className="border-b border-gray-700 mb-3" />
@@ -166,8 +167,8 @@ const SkillsPopup: React.FC<SkillsPopupProps> = ({ open, onClose }) => {
 
             {/* Autres compétences */}
             <section>
-              <h3 className="flex items-center gap-2 text-base font-semibold mb-2 text-[var(--accent-primary)] tracking-tight">
-                <Wrench className="w-5 h-5 text-[var(--accent-primary)]" />
+              <h3 className="flex items-center gap-2 text-base font-semibold mb-2 text-accent-primary tracking-tight">
+                <Wrench className="w-5 h-5 text-accent-primary" />
                 Outils & méthodologies
               </h3>
               <div className="border-b border-gray-700 mb-3" />
@@ -185,8 +186,8 @@ const SkillsPopup: React.FC<SkillsPopupProps> = ({ open, onClose }) => {
 
             {/* Soft Skills et curiosité */}
             <section>
-              <h3 className="flex items-center gap-2 text-base font-semibold mb-2 text-[var(--accent-primary)] tracking-tight">
-                <HeartHandshake className="w-5 h-5 text-[var(--accent-primary)]" />
+              <h3 className="flex items-center gap-2 text-base font-semibold mb-2 text-accent-primary tracking-tight">
+                <HeartHandshake className="w-5 h-5 text-accent-primary" />
                 Soft Skills & Valeurs
               </h3>
               <div className="border-b border-gray-700 mb-3" />
@@ -207,8 +208,8 @@ const SkillsPopup: React.FC<SkillsPopupProps> = ({ open, onClose }) => {
 
             {/* Projets marquants */}
             <section>
-              <h3 className="flex items-center gap-2 text-base font-semibold mb-2 text-[var(--accent-primary)] tracking-tight">
-                <Rocket className="w-5 h-5 text-[var(--accent-primary)]" />
+              <h3 className="flex items-center gap-2 text-base font-semibold mb-2 text-accent-primary tracking-tight">
+                <Rocket className="w-5 h-5 text-accent-primary" />
                 Projets marquants
               </h3>
               <div className="border-b border-gray-700 mb-3" />

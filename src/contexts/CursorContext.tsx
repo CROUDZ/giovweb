@@ -50,11 +50,13 @@ export function CursorProvider({ children }: { children: React.ReactNode }) {
   }, [isCustomCursorEnabled, isTouchDevice]);
 
   const toggleCustomCursor = () => {
-    setIsCustomCursorEnabled(prev => !prev);
+    setIsCustomCursorEnabled((prev) => !prev);
   };
 
   return (
-    <CursorContext.Provider value={{ isCustomCursorEnabled, toggleCustomCursor, isTouchDevice }}>
+    <CursorContext.Provider
+      value={{ isCustomCursorEnabled, toggleCustomCursor, isTouchDevice }}
+    >
       {children}
     </CursorContext.Provider>
   );

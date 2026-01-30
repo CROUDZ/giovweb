@@ -30,10 +30,13 @@ const Project = dynamic(() => import('@/sections/Project'), {
   loading: () => <Loader />,
   ssr: false,
 });
-const TestimonialsSection = dynamic(() => import('@/sections/TestimonialsSection'), {
-  loading: () => <Loader />,
-  ssr: false,
-});
+const TestimonialsSection = dynamic(
+  () => import('@/sections/TestimonialsSection'),
+  {
+    loading: () => <Loader />,
+    ssr: false,
+  }
+);
 const Contact = dynamic(() => import('@/sections/Contact'), {
   loading: () => <Loader />,
   ssr: false,
@@ -58,12 +61,15 @@ export default function PortfolioClient() {
   useEffect(() => {
     const handleScroll = () => {
       const scrollPosition = window.scrollY + window.innerHeight / 3;
-      
+
       for (const section of sections) {
         const element = document.getElementById(section.id);
         if (element) {
           const { offsetTop, offsetHeight } = element;
-          if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
+          if (
+            scrollPosition >= offsetTop &&
+            scrollPosition < offsetTop + offsetHeight
+          ) {
             setActiveSection(section.id);
             break;
           }
@@ -78,26 +84,25 @@ export default function PortfolioClient() {
 
   return (
     <div className="min-h-screen cursor-none relative bg-bg-primary text-text-primary">
-      
       {/* Particules d'arrière-plan */}
       <BackgroundParticles />
-      
+
       {/* Curseur personnalisé */}
       <CustomCursor />
-      
+
       {/* Barre de progression */}
       <ScrollProgress />
 
       {/* Indicateur de section (points à droite) */}
-      <SectionIndicator 
+      <SectionIndicator
         sections={sections}
         activeSection={activeSection}
         onNavigate={scrollToSection}
       />
-      
+
       {/* Texture grain */}
       <div className="grain" />
-      
+
       {/* Contenu */}
       <div className="relative z-10">
         <Header />

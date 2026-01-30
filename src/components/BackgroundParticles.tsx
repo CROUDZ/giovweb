@@ -21,7 +21,7 @@ const BackgroundParticles: React.FC = React.memo(() => {
   return (
     <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
       {/* Animated background pattern (dots grid) */}
-      <div 
+      <div
         className="absolute inset-0 opacity-[0.03]"
         style={{
           backgroundImage: `radial-gradient(var(--accent-primary) 1px, transparent 1px)`,

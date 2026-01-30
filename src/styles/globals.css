@@ -18,7 +18,7 @@
   --bg-secondary: #141414;
   --bg-tertiary: #1a1a1a;
   --bg-elevated: #222222;
-  
+
   /* Accents - Vert émeraude sophistiqué */
   --accent-primary: #10b981;
   --accent-secondary: #12d597;
@@ -32,12 +32,12 @@
   --text-primary: #fafafa;
   --text-secondary: #a3a3a3;
   --text-muted: #737373;
-  
+
   /* Bordures */
   --border-subtle: rgba(255, 255, 255, 0.06);
   --border-medium: rgba(255, 255, 255, 0.1);
   --border-accent: rgba(16, 185, 129, 0.3);
-  
+
   /* Effets */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
@@ -50,30 +50,30 @@
   --color-foreground: var(--text-primary);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  
+
   /* Backgrounds */
   --color-bg-primary: var(--bg-primary);
   --color-bg-secondary: var(--bg-secondary);
   --color-bg-tertiary: var(--bg-tertiary);
   --color-bg-elevated: var(--bg-elevated);
-  
+
   /* Accents */
   --color-accent-primary: var(--accent-primary);
   --color-accent-secondary: var(--accent-secondary);
   --color-accent-muted: var(--accent-muted);
   --color-accent-glow: var(--accent-glow);
-  
+
   /* Text */
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
-  
+
   /* Borders */
   --color-border-subtle: var(--border-subtle);
   --color-border-medium: var(--border-medium);
   --color-border-accent: var(--border-accent);
 
-    /*Coleur du logo*/
+  /*Coleur du logo*/
   --color-logo-centre: var(--color-logo-centre);
   --color-logo-side: var(--color-logo-side);
 }
@@ -111,16 +111,16 @@ body {
   body:not(.custom-cursor-enabled) *::after {
     cursor: auto;
   }
-  
+
   body:not(.custom-cursor-enabled) a,
   body:not(.custom-cursor-enabled) button,
-  body:not(.custom-cursor-enabled) [role="button"],
-  body:not(.custom-cursor-enabled) input[type="submit"],
-  body:not(.custom-cursor-enabled) input[type="button"],
-  body:not(.custom-cursor-enabled) [data-cursor="pointer"] {
+  body:not(.custom-cursor-enabled) [role='button'],
+  body:not(.custom-cursor-enabled) input[type='submit'],
+  body:not(.custom-cursor-enabled) input[type='button'],
+  body:not(.custom-cursor-enabled) [data-cursor='pointer'] {
     cursor: pointer;
   }
-  
+
   body:not(.custom-cursor-enabled) input,
   body:not(.custom-cursor-enabled) textarea {
     cursor: text;
@@ -146,9 +146,13 @@ body {
 /* Ligne séparatrice subtile */
 .divider {
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--border-medium), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--border-medium),
+    transparent
+  );
 }
-
 
 /* Glow effect pour éléments accent */
 .glow-accent {
@@ -315,8 +319,12 @@ body {
    ========================================== */
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes slideUp {
@@ -331,25 +339,40 @@ body {
 }
 
 @keyframes pulse-subtle {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
 }
 
 @keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
 
 @keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
 }
 
 @keyframes glow-pulse {
-  0%, 100% { 
+  0%,
+  100% {
     box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
   }
-  50% { 
+  50% {
     box-shadow: 0 0 40px rgba(16, 185, 129, 0.4);
   }
 }
@@ -457,7 +480,9 @@ body {
   padding: 1px;
   background: linear-gradient(135deg, var(--accent-primary), #06b6d4);
   border-radius: inherit;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
   mask-composite: exclude;
   -webkit-mask-composite: xor;
   pointer-events: none;
@@ -500,9 +525,21 @@ a:focus-visible {
   .container-narrow {
     padding: 0 1rem;
   }
-  
+
   .section-title {
     font-size: clamp(1.75rem, 8vw, 2.5rem);
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    padding: 0.75rem 1.25rem;
+    font-size: 0.875rem;
+    width: 100%;
+  }
+
+  .btn-primary:hover,
+  .btn-secondary:hover {
+    transform: none;
   }
 }
 

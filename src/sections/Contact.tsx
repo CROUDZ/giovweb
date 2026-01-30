@@ -2,7 +2,13 @@
 
 import React, { useState, useRef } from 'react';
 import { m, useInView } from 'framer-motion';
-import { Send, MapPin, AlertCircle, CheckCircle, ArrowUpRight } from 'lucide-react';
+import {
+  Send,
+  MapPin,
+  AlertCircle,
+  CheckCircle,
+  ArrowUpRight,
+} from 'lucide-react';
 import { StaggerContainer, staggerItem } from '@/components/AnimatedElements';
 import { cn } from '@/lib/utils';
 
@@ -18,7 +24,7 @@ interface FormErrors {
 const Contact: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
-  
+
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -64,19 +70,21 @@ const Contact: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (formData.website) {
       setSuccessMessage('Message envoyé avec succès !');
       setFormData({ name: '', email: '', message: '', website: '' });
       return;
     }
-    
+
     const now = Date.now();
     if (now - lastSubmitTime < 30000) {
-      setErrors({ message: 'Veuillez patienter avant de renvoyer un message.' });
+      setErrors({
+        message: 'Veuillez patienter avant de renvoyer un message.',
+      });
       return;
     }
-    
+
     if (!validateForm()) return;
 
     setIsSubmitting(true);
@@ -113,20 +121,21 @@ const Contact: React.FC = () => {
     { name: 'Discord', icon: DiscordSvg, url: 'https://discord.gg/gD5gDDmP4r' },
   ];
 
-  const getInputClasses = (fieldName: string, hasError: boolean) => cn(
-    'w-full px-5 py-4 rounded-xl bg-bg-tertiary border transition-all duration-300',
-    'text-text-primary placeholder-text-muted focus:outline-none',
-    hasError 
-      ? 'border-red-500/50' 
-      : focusedField === fieldName 
-        ? 'border-accent-primary shadow-accent' 
-        : 'border-border-subtle hover:border-border-medium'
-  );
+  const getInputClasses = (fieldName: string, hasError: boolean) =>
+    cn(
+      'w-full px-5 py-4 rounded-xl bg-bg-tertiary border transition-all duration-300',
+      'text-text-primary placeholder-text-muted focus:outline-none',
+      hasError
+        ? 'border-red-500/50'
+        : focusedField === fieldName
+          ? 'border-accent-primary shadow-accent'
+          : 'border-border-subtle hover:border-border-medium'
+    );
 
   return (
-    <section 
+    <section
       ref={sectionRef}
-      id="contact" 
+      id="contact"
       className="py-24 lg:py-32 relative overflow-hidden"
     >
       <div className="container-narrow">
@@ -137,7 +146,7 @@ const Contact: React.FC = () => {
           className="text-center mb-16"
         >
           <span className="badge mb-6">Contact</span>
-          
+
           <h2 className="text-4xl sm:text-5xl font-bold mb-6 text-text-primary">
             Travaillons{' '}
             <span className="relative inline-block">
@@ -150,15 +159,18 @@ const Contact: React.FC = () => {
               />
             </span>
           </h2>
-          
+
           <p className="text-lg max-w-2xl mx-auto text-text-secondary">
             Vous avez un projet en tête ? Discutons de vos idées.
           </p>
         </m.div>
 
         <div className="grid lg:grid-cols-5 gap-12 lg:gap-16">
-          <StaggerContainer className="lg:col-span-2 space-y-5" staggerDelay={0.1}>
-            <m.div 
+          <StaggerContainer
+            className="lg:col-span-2 space-y-5"
+            staggerDelay={0.1}
+          >
+            <m.div
               variants={staggerItem}
               className="group p-5 rounded-2xl transition-all duration-300 hover:translate-x-2 bg-bg-secondary border border-border-subtle"
             >
@@ -167,13 +179,17 @@ const Contact: React.FC = () => {
                   <MapPin className="w-5 h-5 text-accent-primary" />
                 </div>
                 <div>
-                  <h3 className="font-medium mb-1 text-text-primary">Localisation</h3>
-                  <p className="text-sm text-text-secondary">France, Toulouse</p>
+                  <h3 className="font-medium mb-1 text-text-primary">
+                    Localisation
+                  </h3>
+                  <p className="text-sm text-text-secondary">
+                    France, Toulouse
+                  </p>
                 </div>
               </div>
             </m.div>
 
-            <m.div 
+            <m.div
               variants={staggerItem}
               className="p-5 rounded-2xl bg-bg-secondary border border-border-subtle"
             >
@@ -202,8 +218,8 @@ const Contact: React.FC = () => {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="lg:col-span-3"
           >
-            <form 
-              onSubmit={handleSubmit} 
+            <form
+              onSubmit={handleSubmit}
               className="p-8 rounded-2xl space-y-6 bg-bg-secondary border border-border-subtle"
             >
               {/* Honeypot anti-spam */}
@@ -219,7 +235,7 @@ const Contact: React.FC = () => {
                   autoComplete="off"
                 />
               </div>
-              
+
               {successMessage && (
                 <m.div
                   initial={{ opacity: 0, y: -10 }}
@@ -232,7 +248,12 @@ const Contact: React.FC = () => {
               )}
 
               <div>
-                <label htmlFor="name" className="block text-sm font-medium mb-2 text-text-secondary">Nom</label>
+                <label
+                  htmlFor="name"
+                  className="block text-sm font-medium mb-2 text-text-secondary"
+                >
+                  Nom
+                </label>
                 <input
                   type="text"
                   id="name"
@@ -245,14 +266,24 @@ const Contact: React.FC = () => {
                   placeholder="Votre nom"
                 />
                 {errors.name && (
-                  <m.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-2 text-sm text-red-400 flex items-center gap-1">
-                    <AlertCircle className="w-4 h-4" />{errors.name}
+                  <m.p
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="mt-2 text-sm text-red-400 flex items-center gap-1"
+                  >
+                    <AlertCircle className="w-4 h-4" />
+                    {errors.name}
                   </m.p>
                 )}
               </div>
 
               <div>
-                <label htmlFor="email" className="block text-sm font-medium mb-2 text-text-secondary">Email</label>
+                <label
+                  htmlFor="email"
+                  className="block text-sm font-medium mb-2 text-text-secondary"
+                >
+                  Email
+                </label>
                 <input
                   type="email"
                   id="email"
@@ -265,14 +296,24 @@ const Contact: React.FC = () => {
                   placeholder="votre@email.com"
                 />
                 {errors.email && (
-                  <m.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-2 text-sm text-red-400 flex items-center gap-1">
-                    <AlertCircle className="w-4 h-4" />{errors.email}
+                  <m.p
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="mt-2 text-sm text-red-400 flex items-center gap-1"
+                  >
+                    <AlertCircle className="w-4 h-4" />
+                    {errors.email}
                   </m.p>
                 )}
               </div>
 
               <div>
-                <label htmlFor="message" className="block text-sm font-medium mb-2 text-text-secondary">Message</label>
+                <label
+                  htmlFor="message"
+                  className="block text-sm font-medium mb-2 text-text-secondary"
+                >
+                  Message
+                </label>
                 <textarea
                   id="message"
                   name="message"
@@ -281,12 +322,20 @@ const Contact: React.FC = () => {
                   onFocus={() => setFocusedField('message')}
                   onBlur={() => setFocusedField(null)}
                   rows={5}
-                  className={cn(getInputClasses('message', !!errors.message), 'resize-none')}
+                  className={cn(
+                    getInputClasses('message', !!errors.message),
+                    'resize-none'
+                  )}
                   placeholder="Décrivez votre projet..."
                 />
                 {errors.message && (
-                  <m.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-2 text-sm text-red-400 flex items-center gap-1">
-                    <AlertCircle className="w-4 h-4" />{errors.message}
+                  <m.p
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="mt-2 text-sm text-red-400 flex items-center gap-1"
+                  >
+                    <AlertCircle className="w-4 h-4" />
+                    {errors.message}
                   </m.p>
                 )}
               </div>

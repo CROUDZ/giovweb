@@ -25,13 +25,14 @@ const TestimonialsSection: React.FC = () => {
     {
       id: '1',
       name: 'Este_Ytb',
-      content: "J'ai eu un site d'une super qualité pour la modique somme de 0€ !! Le site est parfait et correspond à mes attentes, le design est beau et travaillé, avec en prime des animations qui rendent le tout plus esthétique ! En plus de tout cela, mon site est responsive. Je donne la note de 5 étoiles pour le rapport qualité-prix et je recommande vivement ce service !",
+      content:
+        "J'ai eu un site d'une super qualité pour la modique somme de 0€ !! Le site est parfait et correspond à mes attentes, le design est beau et travaillé, avec en prime des animations qui rendent le tout plus esthétique ! En plus de tout cela, mon site est responsive. Je donne la note de 5 étoiles pour le rapport qualité-prix et je recommande vivement ce service !",
       rating: 5,
       imageUrl: EsteImage,
       profileUrl: 'https://www.youtube.com/@Este_17000',
       role: 'Créateur de contenu',
-      date: 'Août 2025'
-    }
+      date: 'Août 2025',
+    },
   ];
 
   const renderStars = (rating: number) => {
@@ -41,17 +42,14 @@ const TestimonialsSection: React.FC = () => {
         className="w-4 h-4"
         style={{
           color: index < rating ? '#fbbf24' : 'var(--text-muted)',
-          fill: index < rating ? '#fbbf24' : 'transparent'
+          fill: index < rating ? '#fbbf24' : 'transparent',
         }}
       />
     ));
   };
 
   return (
-    <section
-      id="avis-clients"
-      className="py-24 lg:py-32 relative"
-    >
+    <section id="avis-clients" className="py-24 lg:py-32 relative">
       <div className="container-narrow">
         <m.div
           initial={{ opacity: 0, y: 30 }}
@@ -61,14 +59,15 @@ const TestimonialsSection: React.FC = () => {
           className="text-center mb-16"
         >
           <span className="badge mb-6">Témoignages</span>
-          
+
           <h2 className="section-title mb-6 text-text-primary">
             Ce que disent mes{' '}
             <span className="text-accent-primary">clients</span>
           </h2>
-          
+
           <p className="section-subtitle mx-auto">
-            Découvrez les retours de clients satisfaits qui m'ont fait confiance pour leurs projets.
+            Découvrez les retours de clients satisfaits qui m'ont fait confiance
+            pour leurs projets.
           </p>
         </m.div>
 
@@ -82,17 +81,13 @@ const TestimonialsSection: React.FC = () => {
               transition={{ duration: 0.5, delay: index * 0.1 }}
               className="card p-8 relative"
             >
-              <Quote 
-                className="absolute top-6 right-6 w-10 h-10 opacity-10 text-accent-primary"
-              />
+              <Quote className="absolute top-6 right-6 w-10 h-10 opacity-10 text-accent-primary" />
 
               <div className="flex items-center gap-1 mb-6">
                 {renderStars(testimonial.rating)}
               </div>
 
-              <blockquote 
-                className="text-lg leading-relaxed mb-6 text-text-secondary"
-              >
+              <blockquote className="text-lg leading-relaxed mb-6 text-text-secondary">
                 "{testimonial.content}"
               </blockquote>
 
@@ -106,14 +101,10 @@ const TestimonialsSection: React.FC = () => {
                     className="w-12 h-12 rounded-full object-cover"
                   />
                   <div>
-                    <h4 
-                      className="font-semibold text-text-primary"
-                    >
+                    <h4 className="font-semibold text-text-primary">
                       {testimonial.name}
                     </h4>
-                    <p 
-                      className="text-sm text-text-muted"
-                    >
+                    <p className="text-sm text-text-muted">
                       {testimonial.role} • {testimonial.date}
                     </p>
                   </div>
@@ -142,9 +133,7 @@ const TestimonialsSection: React.FC = () => {
           transition={{ duration: 0.6, delay: 0.3 }}
           className="text-center mt-16"
         >
-          <p 
-            className="mb-6 text-text-secondary"
-          >
+          <p className="mb-6 text-text-secondary">
             Rejoignez mes clients satisfaits et donnez vie à votre projet !
           </p>
           <m.button

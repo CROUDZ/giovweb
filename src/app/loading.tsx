@@ -21,9 +21,7 @@ export default function Loading() {
   ];
 
   return (
-    <main 
-      className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden bg-bg-primary"
-    >
+    <main className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden bg-bg-primary">
       {/* Background Particles */}
       <span className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
         {[...Array(8)].map((_, i) => (
@@ -91,12 +89,13 @@ export default function Loading() {
           className="mb-8"
         >
           <span className="relative inline-block">
-            <span 
+            <span
               className="w-24 h-24 mx-auto rounded-2xl flex items-center justify-center font-bold text-3xl shadow-2xl"
-              style={{ 
-                background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))',
+              style={{
+                background:
+                  'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))',
                 color: 'var(--bg-primary)',
-                boxShadow: 'var(--shadow-accent)'
+                boxShadow: 'var(--shadow-accent)',
               }}
             >
               GW
@@ -125,9 +124,7 @@ export default function Loading() {
           className="mb-8"
         >
           <h1 className="text-3xl md:text-4xl font-bold mb-2">
-            <span className="text-accent-primary">
-              Giovanni
-            </span>
+            <span className="text-accent-primary">Giovanni</span>
           </h1>
           <p className="font-medium text-text-secondary">
             Développeur Full-Stack
@@ -180,12 +177,13 @@ export default function Loading() {
           className="mb-8"
         >
           {/* Progress Bar */}
-          <div 
-            className="w-64 h-2 rounded-full mx-auto mb-4 overflow-hidden bg-bg-tertiary"
-          >
+          <div className="w-64 h-2 rounded-full mx-auto mb-4 overflow-hidden bg-bg-tertiary">
             <m.div
               className="h-full rounded-full"
-              style={{ background: 'linear-gradient(90deg, var(--accent-primary), var(--accent-secondary))' }}
+              style={{
+                background:
+                  'linear-gradient(90deg, var(--accent-primary), var(--accent-secondary))',
+              }}
               initial={{ width: 0 }}
               animate={{ width: '100%' }}
               transition={{

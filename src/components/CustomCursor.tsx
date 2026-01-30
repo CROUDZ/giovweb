@@ -10,19 +10,22 @@ const CustomCursor: React.FC = () => {
   const [isClicking, setIsClicking] = useState(false);
   const [cursorText, setCursorText] = useState('');
   const [isVisible, setIsVisible] = useState(false);
-  
+
   const cursorX = useMotionValue(-100);
   const cursorY = useMotionValue(-100);
-  
+
   const springConfig = { damping: 25, stiffness: 400 };
   const cursorXSpring = useSpring(cursorX, springConfig);
   const cursorYSpring = useSpring(cursorY, springConfig);
 
-  const handleMouseMove = useCallback((e: MouseEvent) => {
-    cursorX.set(e.clientX);
-    cursorY.set(e.clientY);
-    setIsVisible(true);
-  }, [cursorX, cursorY]);
+  const handleMouseMove = useCallback(
+    (e: MouseEvent) => {
+      cursorX.set(e.clientX);
+      cursorY.set(e.clientY);
+      setIsVisible(true);
+    },
+    [cursorX, cursorY]
+  );
 
   const handleMouseDown = useCallback(() => setIsClicking(true), []);
   const handleMouseUp = useCallback(() => setIsClicking(false), []);
@@ -30,13 +33,15 @@ const CustomCursor: React.FC = () => {
 
   const handleMouseOver = useCallback((e: MouseEvent) => {
     const target = e.target as HTMLElement;
-    
+
     if (target.closest('a, button, [data-cursor="pointer"]')) {
       setIsHovering(true);
-      const text = target.closest('[data-cursor-text]')?.getAttribute('data-cursor-text');
+      const text = target
+        .closest('[data-cursor-text]')
+        ?.getAttribute('data-cursor-text');
       if (text) setCursorText(text);
     }
-    
+
     if (target.closest('[data-cursor="view"]')) {
       setIsHovering(true);
       setCursorText('Voir');
@@ -45,7 +50,9 @@ const CustomCursor: React.FC = () => {
 
   const handleMouseOut = useCallback((e: MouseEvent) => {
     const target = e.target as HTMLElement;
-    if (target.closest('a, button, [data-cursor="pointer"], [data-cursor="view"]')) {
+    if (
+      target.closest('a, button, [data-cursor="pointer"], [data-cursor="view"]')
+    ) {
       setIsHovering(false);
       setCursorText('');
     }
@@ -69,7 +76,15 @@ const CustomCursor: React.FC = () => {
       window.removeEventListener('mouseout', handleMouseOut);
       document.removeEventListener('mouseleave', handleMouseLeave);
     };
-  }, [isTouchDevice, handleMouseMove, handleMouseDown, handleMouseUp, handleMouseOver, handleMouseOut, handleMouseLeave]);
+  }, [
+    isTouchDevice,
+    handleMouseMove,
+    handleMouseDown,
+    handleMouseUp,
+    handleMouseOver,
+    handleMouseOut,
+    handleMouseLeave,
+  ]);
 
   // Don't render on touch devices or if custom cursor is disabled
   if (isTouchDevice || !isCustomCursorEnabled) return null;

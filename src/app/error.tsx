@@ -16,9 +16,7 @@ export default function Error({
   }, [error]);
 
   return (
-    <main 
-      className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden bg-bg-primary"
-    >
+    <main className="min-h-screen flex items-center justify-center px-4 relative overflow-hidden bg-bg-primary">
       {/* Background Elements */}
       <span className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
         {/* Floating particles */}
@@ -98,9 +96,9 @@ export default function Error({
                 repeatDelay: 3,
               }}
               className="w-32 h-32 mx-auto rounded-3xl flex items-center justify-center shadow-2xl"
-              style={{ 
+              style={{
                 background: 'linear-gradient(135deg, #ef4444, #f97316)',
-                boxShadow: '0 0 40px rgba(239, 68, 68, 0.3)'
+                boxShadow: '0 0 40px rgba(239, 68, 68, 0.3)',
               }}
             >
               <AlertTriangle className="w-16 h-16 text-white" />
@@ -129,16 +127,12 @@ export default function Error({
           transition={{ delay: 0.3, duration: 0.6 }}
           className="mb-8"
         >
-          <h1 
-            className="text-4xl md:text-5xl font-bold mb-4 text-text-primary"
-          >
+          <h1 className="text-4xl md:text-5xl font-bold mb-4 text-text-primary">
             Oups ! Quelque chose s'est mal passé
           </h1>
-          <p 
-            className="text-xl mb-6 max-w-lg mx-auto text-text-secondary"
-          >
-            Une erreur inattendue s'est produite. Ne vous inquiétez pas, 
-            je travaille déjà à résoudre le problème.
+          <p className="text-xl mb-6 max-w-lg mx-auto text-text-secondary">
+            Une erreur inattendue s'est produite. Ne vous inquiétez pas, je
+            travaille déjà à résoudre le problème.
           </p>
 
           {/* Error Details (Development mode) */}
@@ -148,9 +142,9 @@ export default function Error({
               animate={{ opacity: 1, height: 'auto' }}
               transition={{ delay: 0.5 }}
               className="rounded-xl p-4 mb-6 text-left"
-              style={{ 
+              style={{
                 background: 'rgba(239, 68, 68, 0.1)',
-                border: '1px solid rgba(239, 68, 68, 0.3)'
+                border: '1px solid rgba(239, 68, 68, 0.3)',
               }}
             >
               <h3 className="font-semibold mb-2" style={{ color: '#fca5a5' }}>
@@ -175,10 +169,11 @@ export default function Error({
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             className="group inline-flex items-center px-8 py-4 font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
-            style={{ 
-              background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))',
+            style={{
+              background:
+                'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))',
               color: 'var(--bg-primary)',
-              boxShadow: 'var(--shadow-accent)'
+              boxShadow: 'var(--shadow-accent)',
             }}
           >
             <RefreshCw className="w-5 h-5 mr-2 group-hover:rotate-180 transition-transform duration-500" />
@@ -189,10 +184,10 @@ export default function Error({
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             className="inline-flex items-center px-8 py-4 font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
-            style={{ 
+            style={{
               background: 'var(--bg-secondary)',
               border: '2px solid var(--accent-primary)',
-              color: 'var(--accent-primary)'
+              color: 'var(--accent-primary)',
             }}
           >
             <Home className="w-5 h-5 mr-2" />
