@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   m,
   useScroll,
@@ -8,7 +8,7 @@ import {
   useMotionValue,
   useSpring,
 } from 'framer-motion';
-import { ArrowUpRight, ExternalLink } from 'lucide-react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 import { scrollToSection } from '@/lib/utils';
 import Image, { StaticImageData } from 'next/image';
 import MagneticButton from '@/components/MagneticButton';
@@ -27,12 +27,16 @@ interface Project {
 import Osmium from '@/assets/project/osmium.webp';
 import Runkko from '@/assets/project/runkko.webp';
 import Este from '@/assets/project/este.webp';
-import Frippouille from '@/assets/project/frippouille.webp';
+import Arkooff from '@/assets/project/arkooff.webp';
+import Neuralmint from '@/assets/project/neuralmint.webp';
 
 // 3D Tilt Card Component
-const TiltCard: React.FC<{ project: Project; index: number }> = ({
-  project,
-}) => {
+const TiltCard: React.FC<{
+  project: Project;
+  index: number;
+  className?: string;
+  isFeatured?: boolean;
+}> = ({ project, className, isFeatured = false }) => {
   const cardRef = useRef<HTMLAnchorElement>(null);
   const [isHovered, setIsHovered] = useState(false);
 
@@ -82,7 +86,7 @@ const TiltCard: React.FC<{ project: Project; index: number }> = ({
         rotateY,
         transformStyle: 'preserve-3d',
       }}
-      className="block relative group"
+      className={`block relative group ${className ?? ''}`}
       data-cursor="view"
     >
       {/* Glow effect on hover */}
@@ -107,14 +111,14 @@ const TiltCard: React.FC<{ project: Project; index: number }> = ({
           <m.div
             className="absolute inset-0"
             style={{ transformStyle: 'preserve-3d' }}
-            animate={{ scale: isHovered ? 1.05 : 1 }}
+            animate={{ scale: isHovered && !isFeatured ? 1.05 : 1 }}
             transition={{ duration: 0.4 }}
           >
             <Image
               src={project.image}
               alt={project.title}
               fill
-              className="object-cover"
+              className={isFeatured ? 'object-contain' : 'object-cover'}
             />
           </m.div>
 
@@ -156,6 +160,20 @@ const TiltCard: React.FC<{ project: Project; index: number }> = ({
           >
             {project.category}
           </div>
+
+          {/* Featured label */}
+          {isFeatured && (
+            <div
+              className="absolute top-4 right-4 px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wide backdrop-blur-md"
+              style={{
+                background: 'rgba(16, 185, 129, 0.15)',
+                color: 'var(--accent-primary)',
+                border: '1px solid rgba(16, 185, 129, 0.45)',
+              }}
+            >
+              A la une
+            </div>
+          )}
         </div>
 
         {/* Content */}
@@ -203,6 +221,10 @@ const TiltCard: React.FC<{ project: Project; index: number }> = ({
 
 const Projects: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
+  const [isMobile, setIsMobile] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(max-width: 767px)').matches;
+  });
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start end', 'end start'],
@@ -211,6 +233,16 @@ const Projects: React.FC = () => {
   const backgroundY = useTransform(scrollYProgress, [0, 1], ['0%', '20%']);
 
   const projects: Project[] = [
+    {
+      id : 'Neuralmint',
+      title: 'Neuralmint',
+      description:
+        'Site de cryptomonnaie avec intégration API pour données en temps réel.',
+      image: Neuralmint,
+      url: 'https://neuralmint.tech/',
+      technologies: ['Next.js', 'TailwindCSS', 'Intégration IA', 'REST API', 'ProstgreSQL'],
+      category: 'Application Web',
+    },
     {
       id: 'Runkko',
       title: 'Runkko',
@@ -222,12 +254,12 @@ const Projects: React.FC = () => {
       category: 'Site Vitrine',
     },
     {
-      id: 'Frippouille',
-      title: 'Frippouille',
+      id: 'Arkooff',
+      title: 'Arkooff',
       description:
         'Portfolio élégant pour YouTubeur avec animations fluides et design responsive.',
-      image: Frippouille,
-      url: 'https://frippouille.netlify.app/',
+      image: Arkooff,
+      url: 'https://arkooff.netlify.app/',
       technologies: ['Next.js', 'TailwindCSS', 'Framer Motion'],
       category: 'Site Vitrine',
     },
@@ -252,6 +284,55 @@ const Projects: React.FC = () => {
       category: 'Site Vitrine',
     },
   ];
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const projectsPerPage = isMobile ? 1 : 4;
+  const featuredProjectId = projects[0]?.id;
+  const featuredProject = !isMobile ? projects[0] : undefined;
+  const paginatedProjects = !isMobile ? projects.slice(1) : projects;
+
+  const projectPages = paginatedProjects.reduce<Project[][]>(
+    (pages, project, index) => {
+      if (index % projectsPerPage === 0) {
+        pages.push([]);
+      }
+      pages[pages.length - 1].push(project);
+      return pages;
+    },
+    []
+  );
+  const totalPages = Math.max(1, projectPages.length + (isMobile ? 0 : 1));
+  const currentProjects = isMobile
+    ? projectPages[currentPage - 1] ?? []
+    : currentPage === 1
+      ? []
+      : projectPages[currentPage - 2] ?? [];
+  const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
+
+  const goToPage = (page: number) => {
+    const safePage = Math.min(Math.max(page, 1), totalPages);
+    setCurrentPage(safePage);
+  };
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 767px)');
+    const handleChange = (event: MediaQueryListEvent) => {
+      setIsMobile(event.matches);
+    };
+
+    setIsMobile(mediaQuery.matches);
+    mediaQuery.addEventListener('change', handleChange);
+
+    return () => {
+      mediaQuery.removeEventListener('change', handleChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
 
   return (
     <section
@@ -308,15 +389,114 @@ const Projects: React.FC = () => {
           </p>
         </m.div>
 
-        {/* Projects Grid with Stagger */}
-        <StaggerContainer
-          className="grid md:grid-cols-2 gap-6 lg:gap-8"
-          staggerDelay={0.15}
-        >
-          {projects.map((project, index) => (
-            <TiltCard key={project.id} project={project} index={index} />
-          ))}
-        </StaggerContainer>
+        <div className="relative">
+          {totalPages > 1 && (
+            <>
+              <button
+                type="button"
+                className="hidden md:inline-flex absolute -left-18 top-1/2 -translate-y-1/2 h-12 w-12 items-center justify-center rounded-full bg-bg-secondary text-text-secondary transition-colors hover:border-text-secondary hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                onClick={() => goToPage(currentPage - 1)}
+                disabled={currentPage === 1}
+                aria-label="Page precedente"
+              >
+                <ChevronLeft className="h-6 w-6" />
+              </button>
+
+              <button
+                type="button"
+                className="hidden md:inline-flex absolute -right-18 top-1/2 -translate-y-1/2 h-12 w-12 items-center justify-center rounded-full bg-bg-secondary text-text-secondary transition-colors hover:border-text-secondary hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                onClick={() => goToPage(currentPage + 1)}
+                disabled={currentPage === totalPages}
+                aria-label="Page suivante"
+              >
+                <ChevronRight className="h-6 w-6" />
+              </button>
+            </>
+          )}
+
+          {/* Featured Project */}
+          {featuredProject && currentPage === 1 && (
+            <m.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5 }}
+              className="mb-12`"
+            >
+              <TiltCard
+                project={featuredProject}
+                index={0}
+                isFeatured
+              />
+            </m.div>
+          )}
+
+          {/* Projects Grid with Stagger */}
+          <StaggerContainer
+            key={currentPage}
+            className="grid md:grid-cols-2 gap-6 lg:gap-8"
+            staggerDelay={0.15}
+          >
+            {currentProjects.map((project, index) => (
+              <TiltCard
+                key={project.id}
+                project={project}
+                index={index}
+                isFeatured={project.id === featuredProjectId}
+              />
+            ))}
+          </StaggerContainer>
+        </div>
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="mt-10 flex justify-center">
+            <div className="flex items-center gap-4">
+              <button
+                type="button"
+                className="inline-flex md:hidden h-10 w-10 items-center justify-center rounded-full bg-bg-secondary text-text-secondary transition-colors hover:border-text-secondary hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                onClick={() => goToPage(currentPage - 1)}
+                disabled={currentPage === 1}
+                aria-label="Page precedente"
+              >
+                <ChevronLeft className="h-5 w-5" />
+              </button>
+
+              <div className="flex items-center gap-2" role="tablist" aria-label="Pagination">
+                {pageNumbers.map((page) => {
+                  const isActive = page === currentPage;
+
+                  return (
+                    <button
+                      key={page}
+                      type="button"
+                      onClick={() => goToPage(page)}
+                      aria-current={isActive ? 'page' : undefined}
+                      aria-label={`Aller a la page ${page}`}
+                      className={`h-2.5 w-2.5 rounded-full transition-all ${
+                        isActive
+                          ? 'bg-accent-primary scale-125'
+                          : 'bg-text-muted/40 hover:bg-text-muted/70'
+                      }`}
+                    >
+                      <span className="sr-only">Page {page}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                className="inline-flex md:hidden h-10 w-10 items-center justify-center rounded-full bg-bg-secondary text-text-secondary transition-colors hover:border-text-secondary hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                onClick={() => goToPage(currentPage + 1)}
+                disabled={currentPage === totalPages}
+                aria-label="Page suivante"
+              >
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* CTA Banner */}
         <m.div
