@@ -81,14 +81,36 @@ const Contact: React.FC = () => {
     if (successMessage) setSuccessMessage('');
   };
 
-  const getTurnstileToken = (): Promise<string> => {
-    return new Promise((resolve, reject) => {
-      const turnstile = (window as TurnstileWindow).turnstile;
-      if (!turnstile) {
-        reject('Turnstile not loaded');
-        return;
-      }
+  const waitForTurnstile = async (): Promise<NonNullable<TurnstileWindow['turnstile']>> => {
+    const timeout = 2000;
+    const delay = 100;
+    let elapsed = 0;
 
+    return new Promise((resolve, reject) => {
+      const check = () => {
+        const turnstile = (window as TurnstileWindow).turnstile;
+        if (turnstile) {
+          resolve(turnstile);
+          return;
+        }
+
+        elapsed += delay;
+        if (elapsed >= timeout) {
+          reject('Turnstile not loaded');
+          return;
+        }
+
+        window.setTimeout(check, delay);
+      };
+
+      check();
+    });
+  };
+
+  const getTurnstileToken = async (): Promise<string> => {
+    const turnstile = await waitForTurnstile();
+
+    return new Promise((resolve, reject) => {
       turnstile.render('#turnstile-widget', {
         sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
         callback: (token: string) => {
@@ -143,8 +165,20 @@ const Contact: React.FC = () => {
 
       setFormData({ name: '', email: '', message: '', website: '' });
       setSuccessMessage('Message envoyé avec succès !');
-    } catch {
-      setErrors({ message: "Une erreur s'est produite. Réessayez plus tard." });
+    } catch (error) {
+      console.error('Contact submit error:', error);
+      const errorMessage =
+        error instanceof Error
+          ? error.message
+          : typeof error === 'string'
+          ? error
+          : 'Une erreur s\'est produite. Réessayez plus tard.';
+
+      setErrors({
+        message: errorMessage.includes('Turnstile')
+          ? "Une erreur de vérification Turnstile s'est produite. Réessayez plus tard."
+          : 'Une erreur s\'est produite. Réessayez plus tard.',
+      });
     } finally {
       setIsSubmitting(false);
     }

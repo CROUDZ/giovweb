@@ -23,13 +23,16 @@ export default function RootLayout({
 
   return (
     <html lang="fr" className={inter.variable}>
+      <Script
+        src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+        strategy="afterInteractive"
+      />
       {gaId && (
         <>
           <Script
             src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
             strategy="afterInteractive"
           />
-          <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></Script>
           <Script id="gtag-init" strategy="afterInteractive">
             {`
               window.dataLayer = window.dataLayer || [];
