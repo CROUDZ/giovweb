@@ -112,7 +112,7 @@ const Contact: React.FC = () => {
 
     return new Promise((resolve, reject) => {
       turnstile.render('#turnstile-widget', {
-        sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+        sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITEKEY,
         callback: (token: string) => {
           resolve(token);
         },
