@@ -29,6 +29,7 @@ export default function RootLayout({
             src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
             strategy="afterInteractive"
           />
+          <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></Script>
           <Script id="gtag-init" strategy="afterInteractive">
             {`
               window.dataLayer = window.dataLayer || [];

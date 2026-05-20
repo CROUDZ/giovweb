@@ -21,6 +21,19 @@ interface FormErrors {
   message?: string;
 }
 
+type TurnstileWindow = Window & {
+  turnstile?: {
+    render: (
+      element: string,
+      options: {
+        sitekey?: string;
+        callback: (token: string) => void;
+        'error-callback': () => void;
+      }
+    ) => void;
+  };
+};
+
 const Contact: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
@@ -68,6 +81,24 @@ const Contact: React.FC = () => {
     if (successMessage) setSuccessMessage('');
   };
 
+  const getTurnstileToken = (): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const turnstile = (window as TurnstileWindow).turnstile;
+      if (!turnstile) {
+        reject('Turnstile not loaded');
+        return;
+      }
+
+      turnstile.render('#turnstile-widget', {
+        sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+        callback: (token: string) => {
+          resolve(token);
+        },
+        'error-callback': () => reject('Turnstile error'),
+      });
+    });
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -91,6 +122,8 @@ const Contact: React.FC = () => {
     setLastSubmitTime(now);
 
     try {
+      const token = await getTurnstileToken();
+
       const res = await fetch('/.netlify/functions/sendEmail', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -98,6 +131,7 @@ const Contact: React.FC = () => {
           name: formData.name,
           email: formData.email,
           message: formData.message,
+          turnstileToken: token,
         }),
       });
 
@@ -218,6 +252,12 @@ const Contact: React.FC = () => {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="lg:col-span-3"
           >
+            <div className="flex justify-center">
+              <div
+                id="turnstile-widget"
+                className="cf-turnstile"
+              />
+            </div>
             <form
               onSubmit={handleSubmit}
               className="p-8 rounded-2xl space-y-6 bg-bg-secondary border border-border-subtle"

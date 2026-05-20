@@ -1,7 +1,32 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 const nodemailer = require('nodemailer');
 
-// Fonction d'échappement HTML pour prévenir les XSS
+// =======================
+// TURNSTILE VERIFY (NEW)
+// =======================
+async function verifyTurnstile(token, ip) {
+  if (!process.env.TURNSTILE_SECRET) return true; // optionnel désactivé
+
+  const res = await fetch(
+    'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: new URLSearchParams({
+        secret: process.env.TURNSTILE_SECRET,
+        response: token,
+        remoteip: ip || '',
+      }),
+    }
+  );
+
+  const data = await res.json();
+  return data.success === true;
+}
+
+// Fonction d'échappement HTML
 function escapeHtml(text) {
   const htmlEntities = {
     '&': '&amp;',
@@ -54,7 +79,6 @@ const transporter = nodemailer.createTransport({
   logger: true,
 });
 
-// Vérifie la connexion SMTP
 const verifyConnection = async () => {
   try {
     await transporter.verify();
@@ -64,7 +88,9 @@ const verifyConnection = async () => {
   }
 };
 
-// Adaptation Netlify Function
+// =======================
+// HANDLER
+// =======================
 exports.handler = async function (event) {
   if (event.httpMethod !== 'POST') {
     return {
@@ -83,6 +109,25 @@ exports.handler = async function (event) {
     };
   }
 
+  // =======================
+  // TURNSTILE CHECK (NEW)
+  // =======================
+  const token = body.turnstileToken;
+
+  const ip =
+    event.headers['x-forwarded-for']?.split(',')[0] ||
+    event.headers['client-ip'];
+
+  const isHuman = await verifyTurnstile(token, ip);
+
+  if (!isHuman) {
+    return {
+      statusCode: 403,
+      body: JSON.stringify({ error: 'Bot détecté (Turnstile)' }),
+    };
+  }
+
+  // Validation data
   const validationError = validateEmailData(body);
   if (validationError) {
     return {
@@ -107,7 +152,6 @@ exports.handler = async function (event) {
       throw new Error('Impossible de se connecter au serveur SMTP');
     }
 
-    // Échapper les données utilisateur
     const safeName = escapeHtml(name);
     const safeEmail = escapeHtml(email);
     const safeMessage = escapeHtml(message);
@@ -115,52 +159,22 @@ exports.handler = async function (event) {
     const mailOptions = {
       from: `"Portfolio Contact" <${process.env.SMTP_USER}>`,
       to: 'giov.di.via@gmail.com',
+      replyTo: safeEmail,
       subject: `🔔 Nouveau message de ${safeName}`,
       text: `
-Nouveau message depuis votre portfolio :
-
-👤 Nom : ${name}
-📧 Email : ${email}
-💬 Message :
+Nom : ${name}
+Email : ${email}
+Message :
 ${message}
-
----
-Envoyé depuis votre portfolio
       `,
       html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f9fafb; border-radius: 10px;">
-          <h2 style="color: #2563eb; margin-bottom: 20px;">🔔 Nouveau message depuis votre portfolio</h2>
-          <div style="background-color: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-            <div style="margin-bottom: 15px;">
-              <strong style="color: #374151;">👤 Nom :</strong>
-              <span style="color: #6b7280; margin-left: 10px;">${safeName}</span>
-            </div>
-            <div style="margin-bottom: 15px;">
-              <strong style="color: #374151;">📧 Email :</strong>
-              <a href="mailto:${safeEmail}" style="color: #2563eb; margin-left: 10px; text-decoration: none;">${safeEmail}</a>
-            </div>
-            <div style="margin-bottom: 20px;">
-              <strong style="color: #374151;">💬 Message :</strong>
-              <div style="background-color: #f3f4f6; padding: 15px; border-radius: 6px; margin-top: 10px; line-height: 1.6;">
-                ${safeMessage.replace(/\n/g, '<br>')}
-              </div>
-            </div>
-            <div style="text-align: center; padding-top: 20px; border-top: 1px solid #e5e7eb;">
-              <a href="mailto:${safeEmail}" style="background-color: #2563eb; color: white; padding: 12px 24px; border-radius: 6px; text-decoration: none; display: inline-block;">
-                Répondre à ${safeName}
-              </a>
-            </div>
-          </div>
-          <p style="text-align: center; color: #9ca3af; font-size: 12px; margin-top: 20px;">
-            Envoyé depuis votre portfolio • ${new Date().toLocaleString('fr-FR')}
-          </p>
+        <div style="font-family: Arial; max-width: 600px;">
+          <h2>Nouveau message</h2>
+          <p><b>Nom :</b> ${safeName}</p>
+          <p><b>Email :</b> ${safeEmail}</p>
+          <p><b>Message :</b><br>${safeMessage.replace(/\n/g, '<br>')}</p>
         </div>
       `,
-      headers: {
-        'X-Priority': '1',
-        'X-MSMail-Priority': 'High',
-        Importance: 'high',
-      },
     };
 
     const info = await transporter.sendMail(mailOptions);
@@ -169,50 +183,14 @@ Envoyé depuis votre portfolio
       statusCode: 200,
       body: JSON.stringify({
         success: true,
-        message: 'Email envoyé avec succès',
         messageId: info.messageId,
       }),
     };
   } catch (error) {
-    if (
-      typeof error === 'object' &&
-      error !== null &&
-      'code' in error &&
-      typeof error.code === 'string'
-    ) {
-      const code = error.code;
-      if (code === 'EAUTH') {
-        return {
-          statusCode: 401,
-          body: JSON.stringify({
-            error: "Erreur d'authentification SMTP. Vérifiez vos identifiants.",
-          }),
-        };
-      } else if (code === 'ECONNECTION') {
-        return {
-          statusCode: 503,
-          body: JSON.stringify({
-            error: 'Impossible de se connecter au serveur SMTP.',
-          }),
-        };
-      } else if (code === 'ETIMEDOUT') {
-        return {
-          statusCode: 504,
-          body: JSON.stringify({ error: 'Timeout de connexion SMTP.' }),
-        };
-      }
-    }
-    const message =
-      typeof error === 'object' &&
-      error !== null &&
-      'message' in error &&
-      typeof error.message === 'string'
-        ? error.message
-        : 'Erreur inconnue';
     return {
       statusCode: 500,
       body: JSON.stringify({
-        error: `Échec de l'envoi de l'email: ${message}`,
+        error: error.message || 'Erreur inconnue',
       }),
     };
   }
