@@ -286,12 +286,6 @@ const Contact: React.FC = () => {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="lg:col-span-3"
           >
-            <div className="flex justify-center">
-              <div
-                id="turnstile-widget"
-                className="cf-turnstile"
-              />
-            </div>
             <form
               onSubmit={handleSubmit}
               className="p-8 rounded-2xl space-y-6 bg-bg-secondary border border-border-subtle"
@@ -434,6 +428,12 @@ const Contact: React.FC = () => {
                   </>
                 )}
               </m.button>
+              <div className="flex justify-center">
+                <div
+                  id="turnstile-widget"
+                  className="cf-turnstile"
+                />
+              </div>
             </form>
           </m.div>
         </div>
