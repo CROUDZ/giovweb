@@ -90,11 +90,7 @@ const Header = () => {
               </li>
             ))}
             <li className="pt-2">
-              <a
-                href="#contact"
-                onClick={close}
-                className="btn btn-ink w-full"
-              >
+              <a href="#contact" onClick={close} className="btn btn-ink w-full">
                 Devis gratuit
               </a>
             </li>

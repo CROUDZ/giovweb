@@ -26,6 +26,7 @@ export type ChatLogEntry = {
 };
 
 export const CHAT_LOG_FILE = path.resolve(
+  /*turbopackIgnore: true*/
   process.cwd(),
   process.env.CHAT_LOG_FILE || 'logs/chat.jsonl'
 );

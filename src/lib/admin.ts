@@ -2,35 +2,56 @@ import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { cookies } from 'next/headers';
 
 // Accès à /admin : la clé ADMIN_KEY (.env) est demandée une fois, puis un
-// cookie httpOnly garde la session. Le cookie contient un HMAC de la clé,
-// jamais la clé elle-même : changer ADMIN_KEY déconnecte toutes les sessions.
+// cookie httpOnly garde la session. Le cookie contient sa date de création et
+// un HMAC calculé avec la clé, jamais la clé elle-même. Le serveur refuse un
+// cookie trop ancien, et changer ADMIN_KEY déconnecte toutes les sessions.
 
 export const ADMIN_COOKIE = 'admin_session';
 export const SESSION_MAX_AGE = 30 * 24 * 60 * 60;
 
-function safeEqual(a: string, b: string) {
+export function safeEqual(a: string, b: string) {
   const hashA = createHash('sha256').update(a).digest();
   const hashB = createHash('sha256').update(b).digest();
   return timingSafeEqual(hashA, hashB);
 }
 
-export function isAdminEnabled() {
-  return Boolean(process.env.ADMIN_KEY);
+export function isAdminEnabled(env = process.env) {
+  return Boolean(env.ADMIN_KEY);
 }
 
-export function isValidKey(key: string) {
-  const adminKey = process.env.ADMIN_KEY;
+export function isValidKey(key: string, env = process.env) {
+  const adminKey = env.ADMIN_KEY;
   return Boolean(adminKey) && safeEqual(key, adminKey!);
 }
 
-export function sessionToken() {
-  return createHmac('sha256', process.env.ADMIN_KEY!)
-    .update('admin-session')
+function sign(issuedAt: number, adminKey: string) {
+  return createHmac('sha256', adminKey)
+    .update(`admin-session:${issuedAt}`)
     .digest('hex');
+}
+
+export function createSessionToken(now = Date.now(), env = process.env) {
+  const issuedAt = Math.floor(now / 1000);
+  return `${issuedAt}.${sign(issuedAt, env.ADMIN_KEY!)}`;
+}
+
+export function isValidSessionToken(
+  token: string,
+  now = Date.now(),
+  env = process.env
+) {
+  const adminKey = env.ADMIN_KEY;
+  if (!adminKey) return false;
+  const [issued, mac] = token.split('.');
+  const issuedAt = Number(issued);
+  if (!Number.isInteger(issuedAt) || !mac) return false;
+  const age = Math.floor(now / 1000) - issuedAt;
+  if (age < 0 || age > SESSION_MAX_AGE) return false;
+  return safeEqual(mac, sign(issuedAt, adminKey));
 }
 
 export async function isAdmin() {
   if (!isAdminEnabled()) return false;
   const session = (await cookies()).get(ADMIN_COOKIE)?.value;
-  return Boolean(session) && safeEqual(session!, sessionToken());
+  return Boolean(session) && isValidSessionToken(session!);
 }

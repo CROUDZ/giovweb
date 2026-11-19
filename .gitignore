@@ -47,3 +47,4 @@ dist
 
 # journal des conversations de l’assistant
 /logs
+!.env.example

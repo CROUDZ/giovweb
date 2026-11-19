@@ -1,66 +1,60 @@
 import type { NextConfig } from 'next';
-import withBundleAnalyzer from '@next/bundle-analyzer';
+
+const isDev = process.env.NODE_ENV !== 'production';
+
+// Politique de sécurité du contenu.
+// - 'unsafe-inline' reste nécessaire pour les scripts : Next.js injecte ses
+//   données de page en ligne. Le remplacer par un nonce obligerait à rendre
+//   chaque page à la demande (plus de pages statiques), pour un gain faible
+//   sur un site sans contenu fourni par les visiteurs.
+// - 'unsafe-eval' n'est autorisé qu'en développement (rechargement à chaud).
+// - Cloudflare Turnstile (anti-robot du formulaire) charge un script et une iframe.
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://challenges.cloudflare.com`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  "media-src 'self'",
+  "connect-src 'self'",
+  'frame-src https://challenges.cloudflare.com',
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+  ...(isDev ? [] : ['upgrade-insecure-requests']),
+].join('; ');
+
+const securityHeaders = [
+  { key: 'Content-Security-Policy', value: csp },
+  // HTTPS imposé pendant 2 ans (ignoré par les navigateurs en HTTP local)
+  {
+    key: 'Strict-Transport-Security',
+    value: 'max-age=63072000; includeSubDomains',
+  },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  {
+    key: 'Permissions-Policy',
+    value:
+      'camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()',
+  },
+  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+];
 
 const nextConfig: NextConfig = {
+  // Pas d'en-tête « X-Powered-By: Next.js »
+  poweredByHeader: false,
+
   compiler: {
     // Garde les erreurs, avertissements et le journal du chat dans les logs du serveur
-    removeConsole:
-      process.env.NODE_ENV === 'production'
-        ? { exclude: ['error', 'warn', 'info'] }
-        : false,
+    removeConsole: isDev ? false : { exclude: ['error', 'warn', 'info'] },
   },
 
   async headers() {
-    return [
-      {
-        source: '/:path*',
-        headers: [
-          { key: 'X-Frame-Options', value: 'DENY' },
-          { key: 'X-Content-Type-Options', value: 'nosniff' },
-          { key: 'X-XSS-Protection', value: '1; mode=block' },
-          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          {
-            key: 'Content-Security-Policy',
-            value:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com;",
-          },
-        ],
-      },
-    ];
-  },
-
-  transpilePackages: [],
-
-  webpack(config) {
-    config.module.rules.push({
-      test: /\.svg$/,
-      issuer: /\.[jt]sx?$/,
-      use: ['@svgr/webpack'],
-    });
-    return config;
-  },
-  images: {
-    unoptimized: true, // Disable Next.js image optimization
-  },
-
-  turbopack: {
-    rules: {
-      '*.svg': {
-        loaders: [
-          {
-            loader: '@svgr/webpack',
-            options: {
-              icon: true,
-            },
-          },
-        ],
-        as: '*.js',
-      },
-    },
-    resolveExtensions: ['.js', '.jsx', '.ts', '.tsx', '.json'],
+    return [{ source: '/:path*', headers: securityHeaders }];
   },
 };
 
-export default withBundleAnalyzer({
-  enabled: process.env.ANALYZE === 'true',
-})(nextConfig);
+export default nextConfig;

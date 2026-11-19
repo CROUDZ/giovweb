@@ -2,5 +2,8 @@ node_modules
 .next
 out
 public
-venv
 dist
+coverage
+logs
+scripts/showreel
+package-lock.json

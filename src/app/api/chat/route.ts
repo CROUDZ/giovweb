@@ -1,13 +1,15 @@
 import { SYSTEM_PROMPT } from '@/lib/chat/prompt';
 import { logChat } from '@/lib/chat/log';
 import { PROVIDERS, type Provider } from '@/lib/chat/providers';
+import { validateMessages, type ChatMessage } from '@/lib/chat/validate';
+import {
+  BodyTooLargeError,
+  clientIp,
+  createRateLimiter,
+  readJsonBody,
+} from '@/lib/request';
 
-type ChatMessage = { role: 'user' | 'assistant'; content: string };
-
-const MAX_MESSAGES = 20;
-const MAX_CHARS = 1000;
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
-const RATE_LIMIT_MAX = 30;
+const MAX_BODY_BYTES = 64 * 1024;
 
 // Temps maximal avant le premier mot, toute la chaîne comprise. On ne change
 // de fournisseur que tant que rien n'a été envoyé au visiteur.
@@ -23,41 +25,8 @@ const RATE_LIMIT_COOLDOWN_MS = 60 * 1000;
 const LONG_COOLDOWN_MS = 60 * 60 * 1000;
 const cooldowns = new Map<string, number>();
 
-// Limite par IP, par instance (best effort : chaque instance a sa mémoire)
-const hits = new Map<string, number[]>();
-
-function isRateLimited(ip: string) {
-  const now = Date.now();
-  const recent = (hits.get(ip) || []).filter(
-    (time) => now - time < RATE_LIMIT_WINDOW_MS
-  );
-  recent.push(now);
-  hits.set(ip, recent);
-  return recent.length > RATE_LIMIT_MAX;
-}
-
-function validateMessages(messages: unknown): messages is ChatMessage[] {
-  if (
-    !Array.isArray(messages) ||
-    messages.length === 0 ||
-    messages.length > MAX_MESSAGES
-  ) {
-    return false;
-  }
-  // Alternance user / assistant, en commençant et en finissant par user.
-  // Les réponses de l'assistant peuvent dépasser la limite des visiteurs.
-  if (messages.length % 2 === 0) return false;
-  return messages.every((message, index) => {
-    const isUser = index % 2 === 0;
-    return (
-      message &&
-      message.role === (isUser ? 'user' : 'assistant') &&
-      typeof message.content === 'string' &&
-      message.content.trim().length > 0 &&
-      message.content.length <= (isUser ? MAX_CHARS : MAX_CHARS * 4)
-    );
-  });
-}
+// Limite par IP (exacte sur un VPS, par instance sur Vercel)
+const isRateLimited = createRateLimiter({ max: 30, windowMs: 10 * 60 * 1000 });
 
 class ProviderError extends Error {
   constructor(
@@ -214,20 +183,21 @@ async function startReply(messages: ChatMessage[]) {
 }
 
 export async function POST(request: Request) {
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return Response.json({ error: 'Body JSON invalide' }, { status: 400 });
+  if (isRateLimited(clientIp(request.headers))) {
+    return Response.json({ error: 'Trop de messages' }, { status: 429 });
   }
 
-  const ip =
-    request.headers.get('x-forwarded-for')?.split(',')[0].trim() ||
-    request.headers.get('x-real-ip') ||
-    'inconnue';
-
-  if (isRateLimited(ip)) {
-    return Response.json({ error: 'Trop de messages' }, { status: 429 });
+  let body: { messages?: unknown; conversationId?: unknown } | undefined;
+  try {
+    body = (await readJsonBody(request, MAX_BODY_BYTES)) as typeof body;
+  } catch (error) {
+    if (error instanceof BodyTooLargeError) {
+      return Response.json(
+        { error: 'Conversation trop longue' },
+        { status: 413 }
+      );
+    }
+    throw error;
   }
 
   const messages = body?.messages;
@@ -237,7 +207,7 @@ export async function POST(request: Request) {
 
   const startedAt = Date.now();
   const conversationId =
-    typeof body.conversationId === 'string' &&
+    typeof body?.conversationId === 'string' &&
     /^[\w-]{1,64}$/.test(body.conversationId)
       ? body.conversationId
       : 'inconnue';

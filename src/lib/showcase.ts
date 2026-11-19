@@ -102,7 +102,8 @@ export const tiers: ShowcaseTier[] = [
     level: 'Type SaaS',
     name: '',
     url: '',
-    short: 'Une application en ligne type SaaS : comptes, données, administration.',
+    short:
+      'Une application en ligne type SaaS : comptes, données, administration.',
     summary:
       'Une application web type SaaS, comme un logiciel en ligne : comptes, base de données, administration, données en temps réel.',
     includes: [
@@ -124,8 +125,6 @@ export const SELECT_TIER_EVENT = 'showcase:select-tier';
 
 // Présélectionne un niveau dans le formulaire et y emmène le visiteur
 export const chooseTier = (tier: ShowcaseTier) => {
-  window.dispatchEvent(
-    new CustomEvent(SELECT_TIER_EVENT, { detail: tier.id })
-  );
+  window.dispatchEvent(new CustomEvent(SELECT_TIER_EVENT, { detail: tier.id }));
   document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
 };

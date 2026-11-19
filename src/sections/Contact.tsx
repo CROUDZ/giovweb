@@ -1,41 +1,76 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { PREFILL_CONTACT_EVENT } from '@/sections/Assistant';
 import { tiers, tierLabel, SELECT_TIER_EVENT } from '@/lib/showcase';
+import {
+  MESSAGE_MIN,
+  NAME_MAX,
+  NAME_MIN,
+  isValidEmail,
+  type ContactErrors,
+} from '@/lib/contact';
+import { DiscordIcon, GithubIcon } from '@/components/icons';
+import { availability } from '@/lib/profile';
 
-import GithubSvg from '@/assets/github.svg';
-import DiscordSvg from '@/assets/discord.svg';
-
-interface FormErrors {
-  name?: string;
-  email?: string;
-  message?: string;
-}
-
-type TurnstileWindow = Window & {
-  turnstile?: {
-    render: (
-      element: string,
-      options: {
-        sitekey?: string;
-        callback: (token: string) => void;
-        'error-callback': () => void;
-      }
-    ) => void;
-  };
+type Turnstile = {
+  render: (
+    element: string | HTMLElement,
+    options: {
+      sitekey?: string;
+      callback: (token: string) => void;
+      'error-callback': () => void;
+    }
+  ) => string;
+  remove: (widgetId: string) => void;
 };
 
+type TurnstileWindow = Window & { turnstile?: Turnstile };
+
+const TURNSTILE_SRC =
+  'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+
+// Le script anti-robot n'est chargé qu'à l'approche du formulaire : les
+// visiteurs qui ne l'utilisent pas ne le téléchargent jamais.
+function loadTurnstile() {
+  if (document.querySelector(`script[src="${TURNSTILE_SRC}"]`)) return;
+  const script = document.createElement('script');
+  script.src = TURNSTILE_SRC;
+  script.async = true;
+  document.head.appendChild(script);
+}
+
+function waitForTurnstile(timeoutMs = 10000): Promise<Turnstile> {
+  loadTurnstile();
+  return new Promise((resolve, reject) => {
+    const started = Date.now();
+    const check = () => {
+      const turnstile = (window as TurnstileWindow).turnstile;
+      if (turnstile) return resolve(turnstile);
+      if (Date.now() - started > timeoutMs) {
+        return reject(new Error('Turnstile non chargé'));
+      }
+      window.setTimeout(check, 100);
+    };
+    check();
+  });
+}
+
 const socialLinks = [
-  { name: 'GitHub', icon: GithubSvg, url: 'https://github.com/CROUDZ' },
-  { name: 'Discord', icon: DiscordSvg, url: 'https://discord.gg/gD5gDDmP4r' },
+  { name: 'GitHub', icon: GithubIcon, url: 'https://github.com/CROUDZ' },
+  { name: 'Discord', icon: DiscordIcon, url: 'https://discord.gg/gD5gDDmP4r' },
 ];
 
+// Ce que le visiteur tape ; le niveau choisi est ajouté au message envoyé
 const MAX_MESSAGE = 850;
 
 const levelOptions = [
-  ...tiers.map((tier) => ({ id: tier.id, label: tier.level, price: tier.price })),
+  ...tiers.map((tier) => ({
+    id: tier.id,
+    label: tier.level,
+    price: tier.price,
+  })),
   { id: 'autre', label: 'Autre chose', price: null },
 ];
 
@@ -53,10 +88,11 @@ const Contact: React.FC = () => {
     website: '',
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errors, setErrors] = useState<FormErrors>({});
+  const [errors, setErrors] = useState<ContactErrors>({});
   const [successMessage, setSuccessMessage] = useState('');
-  const [lastSubmitTime, setLastSubmitTime] = useState(0);
   const [level, setLevel] = useState('');
+  const formRef = useRef<HTMLFormElement>(null);
+  const widgetRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onPrefill = (e: Event) => {
@@ -78,22 +114,36 @@ const Contact: React.FC = () => {
     };
   }, []);
 
+  // Précharge Turnstile quand le formulaire approche de l'écran
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        loadTurnstile();
+        observer.disconnect();
+      },
+      { rootMargin: '600px' }
+    );
+    observer.observe(form);
+    return () => observer.disconnect();
+  }, []);
+
   const validateForm = (): boolean => {
-    const newErrors: FormErrors = {};
+    const newErrors: ContactErrors = {};
+    const name = formData.name.trim();
 
-    if (formData.name.trim().length < 2) {
-      newErrors.name = 'Indiquez un nom d’au moins 2 caractères.';
+    if (name.length < NAME_MIN || name.length > NAME_MAX) {
+      newErrors.name = `Indiquez un nom de ${NAME_MIN} à ${NAME_MAX} caractères.`;
     }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.email)) {
-      newErrors.email = 'Indiquez une adresse email valide, par exemple nom@domaine.fr.';
+    if (!isValidEmail(formData.email.trim())) {
+      newErrors.email =
+        'Indiquez une adresse e-mail valide, par exemple nom@domaine.fr.';
     }
-
     // Avec un niveau choisi, le message devient facultatif
-    if (!level && formData.message.trim().length < 10) {
-      newErrors.message =
-        'Choisissez un niveau ci-dessus, ou décrivez votre projet en au moins 10 caractères.';
+    if (!level && formData.message.trim().length < MESSAGE_MIN) {
+      newErrors.message = `Choisissez un niveau ci-dessus, ou décrivez votre projet en au moins ${MESSAGE_MIN} caractères.`;
     }
 
     setErrors(newErrors);
@@ -105,78 +155,35 @@ const Contact: React.FC = () => {
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    if (errors[name as keyof FormErrors]) {
+    if (errors[name as keyof ContactErrors]) {
       setErrors((prev) => ({ ...prev, [name]: undefined }));
     }
     if (successMessage) setSuccessMessage('');
   };
 
-  const waitForTurnstile = async (): Promise<
-    NonNullable<TurnstileWindow['turnstile']>
-  > => {
-    const timeout = 2000;
-    const delay = 100;
-    let elapsed = 0;
-
-    return new Promise((resolve, reject) => {
-      const check = () => {
-        const turnstile = (window as TurnstileWindow).turnstile;
-        if (turnstile) {
-          resolve(turnstile);
-          return;
-        }
-
-        elapsed += delay;
-        if (elapsed >= timeout) {
-          reject('Turnstile not loaded');
-          return;
-        }
-
-        window.setTimeout(check, delay);
-      };
-
-      check();
-    });
-  };
-
   const getTurnstileToken = async (): Promise<string> => {
     const turnstile = await waitForTurnstile();
+    const container = widgetRef.current;
+    if (!container) throw new Error('Turnstile sans conteneur');
+    container.replaceChildren();
 
     return new Promise((resolve, reject) => {
-      turnstile.render('#turnstile-widget', {
+      turnstile.render(container, {
         sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITEKEY,
-        callback: (token: string) => {
-          resolve(token);
-        },
-        'error-callback': () => reject('Turnstile error'),
+        callback: resolve,
+        'error-callback': () => reject(new Error('Turnstile en erreur')),
       });
     });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (formData.website) {
-      setSuccessMessage('Message envoyé. Je vous réponds par email.');
-      setFormData({ name: '', email: '', message: '', website: '' });
-      return;
-    }
-
-    const now = Date.now();
-    if (now - lastSubmitTime < 30000) {
-      setErrors({
-        message: 'Message déjà envoyé. Attendez 30 secondes avant d’en envoyer un autre.',
-      });
-      return;
-    }
-
-    if (!validateForm()) return;
+    if (isSubmitting || !validateForm()) return;
 
     setIsSubmitting(true);
-    setLastSubmitTime(now);
-
     try {
-      const token = await getTurnstileToken();
+      const turnstileToken = await getTurnstileToken();
+      const message = formData.message.trim();
 
       const res = await fetch('/api/contact', {
         method: 'POST',
@@ -185,36 +192,35 @@ const Contact: React.FC = () => {
           name: formData.name,
           email: formData.email,
           message: level
-            ? `Niveau souhaité : ${levelText(level)}\n\n${formData.message.trim() || '(pas de détail)'}`
-            : formData.message,
-          turnstileToken: token,
+            ? `Niveau souhaité : ${levelText(level)}\n\n${message || '(pas de détail)'}`
+            : message,
+          website: formData.website,
+          turnstileToken,
         }),
       });
 
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || "Erreur lors de l'envoi");
+      if (res.status === 400) {
+        const data = await res.json().catch(() => ({}));
+        if (data.fields) {
+          setErrors(data.fields);
+          return;
+        }
       }
+      if (!res.ok) throw new Error(res.status === 429 ? 'trop' : 'envoi');
 
       setFormData({ name: '', email: '', message: '', website: '' });
       setLevel('');
       setSuccessMessage(
-        'Message envoyé. Je vous réponds dans la journée, par email.'
+        'Message envoyé. Je vous réponds dans la journée, par e-mail.'
       );
     } catch (error) {
-      console.error('Contact submit error:', error);
-      const errorMessage =
-        error instanceof Error
-          ? error.message
-          : typeof error === 'string'
-            ? error
-            : '';
-
+      const reason = error instanceof Error ? error.message : '';
       setErrors({
-        message: errorMessage.includes('Turnstile')
+        message: reason.startsWith('Turnstile')
           ? 'La vérification anti-robot a échoué. Rechargez la page puis renvoyez le message.'
-          : 'Le message n’a pas pu être envoyé. Réessayez dans quelques minutes ou écrivez-moi sur Discord.',
+          : reason === 'trop'
+            ? 'Vous avez déjà envoyé plusieurs messages. Réessayez dans une heure, ou écrivez-moi sur Discord.'
+            : 'Le message n’a pas pu être envoyé. Réessayez dans quelques minutes, ou écrivez-moi sur Discord.',
       });
     } finally {
       setIsSubmitting(false);
@@ -223,14 +229,14 @@ const Contact: React.FC = () => {
 
   const inputClasses = (hasError: boolean) =>
     cn(
-      'w-full rounded-xl bg-ink-soft px-4 py-3 text-paper placeholder:text-paper/45',
+      'w-full rounded-xl bg-ink-soft px-4 py-3 text-paper placeholder:text-paper/60',
       'border transition-colors focus:outline-none focus:border-brique',
-      hasError ? 'border-[#ff9a8a]' : 'border-white/15 hover:border-white/30'
+      hasError ? 'border-[#ff9a8a]' : 'border-white/25 hover:border-white/45'
     );
 
   const fieldError = (id: string, message?: string) =>
     message ? (
-      <p id={`${id}-error`} className="mt-2 text-base text-[#ffb4a8]">
+      <p id={`${id}-error`} className="mt-2 text-base text-[#ffc2b8]">
         {message}
       </p>
     ) : null;
@@ -249,19 +255,21 @@ const Contact: React.FC = () => {
           >
             Parlons de votre projet
           </h2>
-          <p className="mt-8 max-w-[40ch] leading-relaxed text-paper/85">
-            Un niveau et votre email suffisent. Réponse dans la journée.
+          <p className="mt-8 max-w-[40ch] leading-relaxed text-paper/90">
+            Un niveau et votre e-mail suffisent. Réponse dans la journée.
           </p>
         </div>
 
         <form
+          ref={formRef}
           onSubmit={handleSubmit}
+          onFocus={loadTurnstile}
           noValidate
           className="space-y-6 lg:col-start-2 lg:row-span-2 lg:row-start-1"
         >
-          {/* Honeypot anti-spam */}
+          {/* Honeypot anti-spam : invisible pour les humains, vérifié par le serveur */}
           <div className="absolute -left-[9999px]" aria-hidden="true">
-            <label htmlFor="website">Website</label>
+            <label htmlFor="website">Site web</label>
             <input
               type="text"
               id="website"
@@ -292,10 +300,10 @@ const Contact: React.FC = () => {
                     }}
                     className="peer sr-only"
                   />
-                  <span className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-base transition-colors hover:border-white/50 peer-checked:border-brique peer-checked:bg-brique peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brique">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-white/30 px-4 py-2 text-base transition-colors hover:border-white/60 peer-checked:border-brique peer-checked:bg-brique peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brique">
                     {option.label}
                     {option.price !== null && (
-                      <span className="opacity-70">{option.price} €</span>
+                      <span className="opacity-80">{option.price} €</span>
                     )}
                   </span>
                 </label>
@@ -313,6 +321,7 @@ const Contact: React.FC = () => {
                 id="name"
                 name="name"
                 autoComplete="name"
+                maxLength={NAME_MAX}
                 value={formData.name}
                 onChange={handleChange}
                 aria-invalid={!!errors.name}
@@ -324,7 +333,7 @@ const Contact: React.FC = () => {
 
             <div>
               <label htmlFor="email" className="block mb-2 font-medium">
-                Email
+                E-mail
               </label>
               <input
                 type="email"
@@ -345,7 +354,7 @@ const Contact: React.FC = () => {
             <label htmlFor="message" className="block mb-2 font-medium">
               Votre projet{' '}
               {level && (
-                <span className="font-normal text-paper/60">(facultatif)</span>
+                <span className="font-normal text-paper/80">(facultatif)</span>
               )}
             </label>
             <textarea
@@ -370,17 +379,30 @@ const Contact: React.FC = () => {
                 disabled={isSubmitting}
                 className="btn btn-brique disabled:opacity-60"
               >
-                {isSubmitting ? 'Envoi en cours…' : 'Recevoir mon devis gratuit'}
+                {isSubmitting
+                  ? 'Envoi en cours…'
+                  : 'Recevoir mon devis gratuit'}
               </button>
-              <p className="mt-2 text-base text-paper/60">
-                Réponse dans la journée, par email.
+              <p className="mt-2 text-base text-paper/85">
+                Réponse dans la journée, par e-mail.
               </p>
             </div>
-            <div id="turnstile-widget" className="cf-turnstile" />
+            <div ref={widgetRef} />
           </div>
 
           <p role="status" className="text-brique font-medium min-h-[1.6em]">
             {successMessage}
+          </p>
+
+          <p className="text-sm text-paper/85">
+            Votre message m’est transmis par e-mail et n’est pas conservé sur le
+            site.{' '}
+            <a
+              href="/mentions-legales#confidentialite"
+              className="underline underline-offset-4 hover:text-brique"
+            >
+              Confidentialité
+            </a>
           </p>
         </form>
 
@@ -390,6 +412,7 @@ const Contact: React.FC = () => {
               'Devis gratuit et sans engagement',
               'Pas de budget minimum',
               'Projets urgents acceptés',
+              availability.short,
             ].map((item) => (
               <li key={item} className="flex items-center gap-3">
                 <svg
@@ -413,7 +436,7 @@ const Contact: React.FC = () => {
               « J’ai eu un site d’une super qualité […] je recommande vivement
               ce service ! »
             </blockquote>
-            <figcaption className="mt-2 text-base text-paper/70">
+            <figcaption className="mt-2 text-base text-paper/85">
               <span className="text-brique" aria-label="5 étoiles sur 5">
                 ★★★★★
               </span>{' '}
@@ -428,10 +451,11 @@ const Contact: React.FC = () => {
                   href={social.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-base hover:border-brique hover:text-brique transition-colors"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/30 px-4 py-2 text-base hover:border-brique hover:text-brique transition-colors"
                 >
                   <social.icon className="size-4" aria-hidden="true" />
                   {social.name}
+                  <span className="sr-only"> (nouvel onglet)</span>
                 </a>
               </li>
             ))}

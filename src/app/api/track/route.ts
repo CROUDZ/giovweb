@@ -1,20 +1,13 @@
-import { clientIp, recordEvent } from '@/lib/analytics';
+import { recordEvent } from '@/lib/analytics';
+import {
+  BodyTooLargeError,
+  clientIp,
+  createRateLimiter,
+  readJsonBody,
+} from '@/lib/request';
 
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
-const RATE_LIMIT_MAX = 60;
-
-// Limite par IP, par instance (best effort, comme pour le chat)
-const hits = new Map<string, number[]>();
-
-function isRateLimited(ip: string) {
-  const now = Date.now();
-  const recent = (hits.get(ip) || []).filter(
-    (time) => now - time < RATE_LIMIT_WINDOW_MS
-  );
-  recent.push(now);
-  hits.set(ip, recent);
-  return recent.length > RATE_LIMIT_MAX;
-}
+const MAX_BODY_BYTES = 4 * 1024;
+const isRateLimited = createRateLimiter({ max: 60, windowMs: 10 * 60 * 1000 });
 
 // Reçoit les pages vues envoyées par navigator.sendBeacon (corps en texte brut)
 export async function POST(request: Request) {
@@ -22,22 +15,28 @@ export async function POST(request: Request) {
     return new Response(null, { status: 429 });
   }
 
-  let data: Record<string, unknown>;
+  let data: unknown;
   try {
-    data = JSON.parse(await request.text());
-  } catch {
-    return new Response(null, { status: 400 });
+    data = await readJsonBody(request, MAX_BODY_BYTES);
+  } catch (error) {
+    if (error instanceof BodyTooLargeError) {
+      return new Response(null, { status: 413 });
+    }
+    throw error;
   }
 
+  if (!data || typeof data !== 'object') {
+    return new Response(null, { status: 400 });
+  }
+  const event = data as Record<string, unknown>;
   if (
-    !data ||
-    typeof data.path !== 'string' ||
-    !data.path.startsWith('/') ||
-    data.path.startsWith('/admin')
+    typeof event.path !== 'string' ||
+    !event.path.startsWith('/') ||
+    event.path.startsWith('/admin')
   ) {
     return new Response(null, { status: 400 });
   }
 
-  await recordEvent(request, 'pageview', data);
+  await recordEvent(request, 'pageview', event);
   return new Response(null, { status: 204 });
 }

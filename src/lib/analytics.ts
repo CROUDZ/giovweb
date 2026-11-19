@@ -1,6 +1,7 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { appendFile, mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { clientIp } from '@/lib/request';
 
 // Statistiques de visite maison (remplace Umami) : une ligne JSON par
 // événement dans ANALYTICS_LOG_FILE (par défaut logs/analytics.jsonl).
@@ -22,6 +23,7 @@ export type AnalyticsEvent = {
 };
 
 const LOG_FILE = path.resolve(
+  /*turbopackIgnore: true*/
   process.cwd(),
   process.env.ANALYTICS_LOG_FILE || 'logs/analytics.jsonl'
 );
@@ -29,28 +31,27 @@ const LOG_FILE = path.resolve(
 const BOT_PATTERN =
   /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|curl|wget|python|axios|node-fetch/i;
 
-export function clientIp(headers: Headers) {
-  return (
-    headers.get('x-forwarded-for')?.split(',')[0].trim() ||
-    headers.get('x-real-ip') ||
-    'inconnue'
-  );
-}
-
 export function isBot(userAgent: string) {
   return !userAgent || BOT_PATTERN.test(userAgent);
 }
 
+// Sel secret : sans lui, l'empreinte d'une IP connue se recalculerait.
+// À défaut de variable, un sel aléatoire propre à ce démarrage du serveur.
+const SALT =
+  process.env.ANALYTICS_SALT ||
+  process.env.ADMIN_KEY ||
+  randomBytes(32).toString('hex');
+
 function visitorId(ip: string, userAgent: string) {
   const day = new Date().toISOString().slice(0, 10);
-  const salt = process.env.ADMIN_KEY || 'giovweb';
+  const salt = SALT;
   return createHash('sha256')
     .update(`${salt}|${day}|${ip}|${userAgent}`)
     .digest('hex')
     .slice(0, 16);
 }
 
-function parseBrowser(ua: string) {
+export function parseBrowser(ua: string) {
   if (/edg\//i.test(ua)) return 'Edge';
   if (/opr\/|opera/i.test(ua)) return 'Opera';
   if (/samsungbrowser/i.test(ua)) return 'Samsung Internet';
@@ -60,7 +61,7 @@ function parseBrowser(ua: string) {
   return 'Autre';
 }
 
-function parseOs(ua: string) {
+export function parseOs(ua: string) {
   if (/android/i.test(ua)) return 'Android';
   if (/iphone|ipad|ipod/i.test(ua)) return 'iOS';
   if (/windows/i.test(ua)) return 'Windows';
@@ -70,7 +71,10 @@ function parseOs(ua: string) {
   return 'Autre';
 }
 
-function parseDevice(ua: string, width: unknown): AnalyticsEvent['device'] {
+export function parseDevice(
+  ua: string,
+  width: unknown
+): AnalyticsEvent['device'] {
   if (typeof width === 'number' && width > 0) {
     if (width < 768) return 'mobile';
     if (width < 1024) return 'tablette';
@@ -82,7 +86,7 @@ function parseDevice(ua: string, width: unknown): AnalyticsEvent['device'] {
 }
 
 // Garde seulement le domaine d'origine, et ignore les navigations internes
-function referrerHost(referrer: unknown, ownHost: string | null) {
+export function referrerHost(referrer: unknown, ownHost: string | null) {
   if (typeof referrer !== 'string' || !referrer) return null;
   try {
     const host = new URL(referrer).hostname.replace(/^www\./, '');

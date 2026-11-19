@@ -80,7 +80,6 @@ const Showcase = () => {
             <TierCard key={tier.id} tier={tier} />
           ))}
         </ul>
-
       </div>
     </section>
   );
@@ -163,9 +162,7 @@ const TierCard = ({ tier }: { tier: ShowcaseTier }) => (
     </div>
     {tier.name && <p className="mt-1 text-base text-paper/70">{tier.name}</p>}
 
-    <p className="mt-3 text-base leading-relaxed text-paper/85">
-      {tier.short}
-    </p>
+    <p className="mt-3 text-base leading-relaxed text-paper/85">{tier.short}</p>
 
     <dl className="mt-5 space-y-1 text-base">
       <div className="flex flex-wrap justify-between gap-x-3">
@@ -175,9 +172,7 @@ const TierCard = ({ tier }: { tier: ShowcaseTier }) => (
       {tier.agency && (
         <div className="flex flex-wrap justify-between gap-x-3">
           <dt className="text-paper/60">En agence, souvent</dt>
-          <dd className="whitespace-nowrap text-paper/60">
-            {tier.agency}
-          </dd>
+          <dd className="whitespace-nowrap text-paper/60">{tier.agency}</dd>
         </div>
       )}
     </dl>
@@ -220,9 +215,7 @@ const TierLink = ({ tier }: { tier: ShowcaseTier }) => {
     );
   }
   return (
-    <p className="text-base text-center text-paper/50">
-      Lien bientôt en ligne
-    </p>
+    <p className="text-base text-center text-paper/50">Lien bientôt en ligne</p>
   );
 };
 

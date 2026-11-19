@@ -1,140 +1,151 @@
 import nodemailer from 'nodemailer';
 import { recordEvent } from '@/lib/analytics';
+import { escapeHtml, validateContact } from '@/lib/contact';
+import {
+  BodyTooLargeError,
+  clientIp,
+  createRateLimiter,
+  readJsonBody,
+} from '@/lib/request';
 
-type ContactData = { name: string; email: string; message: string };
+const MAX_BODY_BYTES = 16 * 1024;
+// 5 messages par IP et par heure : largement assez pour un vrai visiteur
+const isRateLimited = createRateLimiter({ max: 5, windowMs: 60 * 60 * 1000 });
 
-async function verifyTurnstile(token: unknown, ip: string | null) {
-  if (!process.env.TURNSTILE_SECRET) return true; // optionnel désactivé
+const CONTACT_TO = process.env.CONTACT_TO || 'giov.di.via@gmail.com';
 
-  const res = await fetch(
-    'https://challenges.cloudflare.com/turnstile/v0/siteverify',
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        secret: process.env.TURNSTILE_SECRET,
-        response: typeof token === 'string' ? token : '',
-        remoteip: ip || '',
-      }),
+async function verifyTurnstile(token: unknown, ip: string) {
+  const secret = process.env.TURNSTILE_SECRET;
+  if (!secret) {
+    // En production, pas de clé = pas d'envoi : on ne laisse jamais passer
+    // les robots par oubli de configuration
+    if (process.env.NODE_ENV === 'production') {
+      console.error('Contact : TURNSTILE_SECRET manquant, envoi refusé');
+      return false;
     }
-  );
+    return true;
+  }
+  if (typeof token !== 'string' || !token || token.length > 2048) return false;
 
-  const data = await res.json();
-  return data.success === true;
+  try {
+    const res = await fetch(
+      'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          secret,
+          response: token,
+          ...(ip !== 'inconnue' && { remoteip: ip }),
+        }),
+        signal: AbortSignal.timeout(8000),
+      }
+    );
+    const data = await res.json();
+    return data.success === true;
+  } catch (error) {
+    console.error('Contact : vérification Turnstile impossible :', error);
+    return false;
+  }
 }
 
-function escapeHtml(text: string) {
-  const htmlEntities: Record<string, string> = {
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#039;',
-  };
-  return text.replace(/[&<>"']/g, (char) => htmlEntities[char]);
+function createTransport() {
+  const port = Number(process.env.SMTP_PORT) || 465;
+  return nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port,
+    // 465 : TLS dès la connexion ; 587 : STARTTLS imposé
+    secure: port === 465,
+    requireTLS: port !== 465,
+    auth: {
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASS,
+    },
+  });
 }
-
-function validateEmailData(data: Record<string, unknown>): string | null {
-  if (
-    typeof data.name !== 'string' ||
-    data.name.length < 2 ||
-    data.name.length > 100
-  ) {
-    return 'Nom invalide';
-  }
-  if (
-    typeof data.email !== 'string' ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)
-  ) {
-    return 'Email invalide';
-  }
-  if (
-    typeof data.message !== 'string' ||
-    data.message.length < 10 ||
-    data.message.length > 1000
-  ) {
-    return 'Message invalide';
-  }
-  return null;
-}
-
-const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST,
-  port: Number(process.env.SMTP_PORT),
-  secure: true,
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
-  },
-  tls: {
-    rejectUnauthorized: false,
-  },
-});
 
 export async function POST(request: Request) {
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return Response.json({ error: 'Body JSON invalide' }, { status: 400 });
-  }
-
-  const ip =
-    request.headers.get('x-forwarded-for')?.split(',')[0].trim() ||
-    request.headers.get('x-real-ip');
-
-  if (!(await verifyTurnstile(body?.turnstileToken, ip))) {
-    return Response.json({ error: 'Bot détecté (Turnstile)' }, { status: 403 });
-  }
-
-  const validationError = validateEmailData(body ?? {});
-  if (validationError) {
-    return Response.json({ error: validationError }, { status: 400 });
-  }
-
-  const { name, email, message } = body as ContactData;
-
-  try {
-    if (
-      !process.env.SMTP_HOST ||
-      !process.env.SMTP_USER ||
-      !process.env.SMTP_PASS
-    ) {
-      throw new Error("Variables d'environnement SMTP manquantes");
-    }
-
-    const safeName = escapeHtml(name);
-    const safeEmail = escapeHtml(email);
-    const safeMessage = escapeHtml(message);
-
-    const info = await transporter.sendMail({
-      from: `"Portfolio Contact" <${process.env.SMTP_USER}>`,
-      to: 'giov.di.via@gmail.com',
-      replyTo: email,
-      subject: `🔔 Nouveau message de ${name}`,
-      text: `
-Nom : ${name}
-Email : ${email}
-Message :
-${message}
-      `,
-      html: `
-        <div style="font-family: Arial; max-width: 600px;">
-          <h2>Nouveau message</h2>
-          <p><b>Nom :</b> ${safeName}</p>
-          <p><b>Email :</b> ${safeEmail}</p>
-          <p><b>Message :</b><br>${safeMessage.replace(/\n/g, '<br>')}</p>
-        </div>
-      `,
-    });
-
-    await recordEvent(request, 'contact', { path: '/' });
-    return Response.json({ success: true, messageId: info.messageId });
-  } catch (error) {
-    console.error('Contact error:', error);
+  const ip = clientIp(request.headers);
+  if (isRateLimited(ip)) {
     return Response.json(
-      { error: error instanceof Error ? error.message : 'Erreur inconnue' },
+      { error: 'Trop de messages envoyés. Réessayez plus tard.' },
+      { status: 429 }
+    );
+  }
+
+  let body: unknown;
+  try {
+    body = await readJsonBody(request, MAX_BODY_BYTES);
+  } catch (error) {
+    if (error instanceof BodyTooLargeError) {
+      return Response.json({ error: 'Message trop long' }, { status: 413 });
+    }
+    throw error;
+  }
+  if (!body || typeof body !== 'object') {
+    return Response.json({ error: 'Requête invalide' }, { status: 400 });
+  }
+
+  // Honeypot : un champ caché que seuls les robots remplissent. On répond
+  // comme si tout allait bien, sans rien envoyer.
+  const fields = body as Record<string, unknown>;
+  if (typeof fields.website === 'string' && fields.website !== '') {
+    return Response.json({ success: true });
+  }
+
+  const result = validateContact(body);
+  if (result.errors) {
+    return Response.json(
+      { error: 'Champs invalides', fields: result.errors },
+      { status: 400 }
+    );
+  }
+
+  if (!(await verifyTurnstile(fields.turnstileToken, ip))) {
+    return Response.json(
+      { error: 'Vérification anti-robot échouée' },
+      { status: 403 }
+    );
+  }
+
+  if (
+    !process.env.SMTP_HOST ||
+    !process.env.SMTP_USER ||
+    !process.env.SMTP_PASS
+  ) {
+    console.error('Contact : variables SMTP manquantes');
+    return Response.json(
+      { error: 'Envoi impossible pour le moment' },
       { status: 500 }
     );
   }
+
+  const { name, email, message } = result.data;
+  try {
+    await createTransport().sendMail({
+      from: `"Formulaire du site" <${process.env.SMTP_USER}>`,
+      to: CONTACT_TO,
+      replyTo: { name, address: email },
+      subject: `Nouveau message de ${name}`,
+      text: `Nom : ${name}\nE-mail : ${email}\n\n${message}\n`,
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px;">
+          <h2>Nouveau message</h2>
+          <p><b>Nom :</b> ${escapeHtml(name)}</p>
+          <p><b>E-mail :</b> ${escapeHtml(email)}</p>
+          <p>${escapeHtml(message).replace(/\n/g, '<br>')}</p>
+        </div>
+      `,
+    });
+  } catch (error) {
+    // Le détail reste dans les logs du serveur, jamais dans la réponse
+    console.error('Contact : envoi de l’e-mail impossible :', error);
+    return Response.json(
+      { error: 'Envoi impossible pour le moment' },
+      { status: 500 }
+    );
+  }
+
+  await recordEvent(request, 'contact', { path: '/' });
+  return Response.json({ success: true });
 }

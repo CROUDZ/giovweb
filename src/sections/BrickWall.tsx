@@ -6,7 +6,14 @@ const BRICK_W = 64;
 const BRICK_H = 22;
 const MORTAR = 5;
 
-export const BRICK_TONES = ['#e8937d', '#f2ae9b', '#e2876f', '#f5bba9', '#eb9b86', '#dd7f69'];
+export const BRICK_TONES = [
+  '#e8937d',
+  '#f2ae9b',
+  '#e2876f',
+  '#f5bba9',
+  '#eb9b86',
+  '#dd7f69',
+];
 
 const WIDTH = COLS * (BRICK_W + MORTAR);
 const HEIGHT = ROWS * (BRICK_H + MORTAR);
@@ -35,7 +42,11 @@ const BrickWall = ({ className }: { className?: string }) => (
               width={BRICK_W}
               height={BRICK_H}
               rx={1.5}
-              fill={BRICK_TONES[(row * 7 + col * 13 + row * col) % BRICK_TONES.length]}
+              fill={
+                BRICK_TONES[
+                  (row * 7 + col * 13 + row * col) % BRICK_TONES.length
+                ]
+              }
             />
           ))}
         </g>

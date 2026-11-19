@@ -4,20 +4,23 @@ import { cookies, headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { deleteConversations } from '@/lib/chat/log';
-import { clientIp } from '@/lib/analytics';
+import { clientIp } from '@/lib/request';
 import {
   ADMIN_COOKIE,
   SESSION_MAX_AGE,
+  createSessionToken,
   isAdmin,
   isValidKey,
-  sessionToken,
 } from '@/lib/admin';
 
 const MAX_FAILURES = 5;
+// Plafond tous visiteurs confondus, contre des essais répartis sur plusieurs IP
+const MAX_GLOBAL_FAILURES = 50;
 const FAILURE_WINDOW_MS = 15 * 60 * 1000;
 
 // Essais ratés par IP, par instance (freine les attaques par force brute)
 const failures = new Map<string, number[]>();
+let globalFailures: number[] = [];
 
 export async function login(formData: FormData) {
   const ip = clientIp(await headers());
@@ -25,16 +28,25 @@ export async function login(formData: FormData) {
   const recent = (failures.get(ip) || []).filter(
     (time) => now - time < FAILURE_WINDOW_MS
   );
-  if (recent.length >= MAX_FAILURES) redirect('/admin?erreur=trop');
+  globalFailures = globalFailures.filter(
+    (time) => now - time < FAILURE_WINDOW_MS
+  );
+  if (
+    recent.length >= MAX_FAILURES ||
+    globalFailures.length >= MAX_GLOBAL_FAILURES
+  ) {
+    redirect('/admin?erreur=trop');
+  }
 
   const key = formData.get('key');
-  if (typeof key !== 'string' || !isValidKey(key)) {
+  if (typeof key !== 'string' || key.length > 512 || !isValidKey(key)) {
     failures.set(ip, [...recent, now]);
+    globalFailures.push(now);
     redirect('/admin?erreur=cle');
   }
 
   failures.delete(ip);
-  (await cookies()).set(ADMIN_COOKIE, sessionToken(), {
+  (await cookies()).set(ADMIN_COOKIE, createSessionToken(), {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'strict',

@@ -22,11 +22,11 @@ const About = () => (
 
       <div className="mt-8 space-y-5 max-w-[60ch] leading-relaxed">
         <p>
-          J’ai commencé à coder à 14 ans pour une raison simple : je voulais
-          une application pour gérer une économie sur un serveur
-          communautaire, et aucune n’existait gratuitement. Alors je l’ai
-          écrite moi-même. Depuis, chaque projet m’a donné l’idée du suivant,
-          et dès qu’une tâche se répète, je l’automatise.
+          J’ai commencé à coder à 14 ans pour une raison simple : je voulais une
+          application pour gérer une économie sur un serveur communautaire, et
+          aucune n’existait gratuitement. Alors je l’ai écrite moi-même. Depuis,
+          chaque projet m’a donné l’idée du suivant, et dès qu’une tâche se
+          répète, je l’automatise.
         </p>
         <p>
           J’ai aujourd’hui 18 ans et je suis étudiant en MP2I au lycée
@@ -42,8 +42,8 @@ const About = () => (
           serveurs qui hébergent mes projets.
         </p>
         <p>
-          Je lance mon activité de freelance : les premiers projets
-          bénéficient de tarifs préférentiels.
+          Je lance mon activité de freelance : les premiers projets bénéficient
+          de tarifs préférentiels.
         </p>
         <p>
           <a
@@ -58,7 +58,10 @@ const About = () => (
 
     <div>
       <figure className="rounded-2xl bg-violette text-paper p-6 sm:p-8">
-        <p className="text-brique text-xl tracking-[0.2em]" aria-label="Note : 5 sur 5">
+        <p
+          className="text-brique text-xl tracking-[0.2em]"
+          aria-label="Note : 5 sur 5"
+        >
           ★★★★★
         </p>
         <blockquote className="mt-4 text-lg leading-relaxed">
