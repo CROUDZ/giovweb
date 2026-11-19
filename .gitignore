@@ -44,3 +44,6 @@ dist
 
 # Local Netlify folder
 .netlify
+
+# journal des conversations de l’assistant
+/logs

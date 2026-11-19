@@ -9,3 +9,4 @@ Sitemap: https://giovweb.com/sitemap.xml
 # Interdire l'accès aux fichiers sensibles
 Disallow: /.netlify/
 Disallow: /api/
+Disallow: /admin

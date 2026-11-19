@@ -4,8 +4,8 @@
   "description": "Développeur web freelance spécialisé Next.js et React, créateur de sites web modernes et applications IA.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0c0c0c",
-  "theme_color": "#10b981",
+  "background_color": "#f6f3f8",
+  "theme_color": "#5b2e91",
   "orientation": "portrait-primary",
   "icons": [
     {

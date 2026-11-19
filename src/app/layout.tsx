@@ -1,16 +1,18 @@
 import { StructuredData } from '@/components/StructuredData';
+import Analytics from '@/components/Analytics';
 import Script from 'next/script';
 import { metadata } from '@/lib/seo.config';
 import { viewport } from '@/app/viewport';
-import { ClientProviders } from '@/components/ClientProviders';
-import { Inter } from 'next/font/google';
+import { Bricolage_Grotesque } from 'next/font/google';
+import '@/styles/globals.css';
 
 export { metadata, viewport };
 
-const inter = Inter({
+const bricolage = Bricolage_Grotesque({
   subsets: ['latin'],
   display: 'swap',
-  variable: '--font-inter',
+  axes: ['opsz', 'wdth'],
+  variable: '--font-bricolage',
 });
 
 export default function RootLayout({
@@ -19,10 +21,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const gaId = process.env.NEXT_PUBLIC_GA_ID;
-  const umamiId = process.env.NEXT_PUBLIC_UMAMI_ID;
 
   return (
-    <html lang="fr" className={inter.variable}>
+    <html lang="fr" className={bricolage.variable}>
       <Script
         src="https://challenges.cloudflare.com/turnstile/v0/api.js"
         strategy="afterInteractive"
@@ -43,18 +44,10 @@ export default function RootLayout({
           </Script>
         </>
       )}
-      {umamiId && (
-        <Script
-          defer
-          src="https://cloud.umami.is/script.js"
-          data-website-id={umamiId}
-        />
-      )}
-      <body>
-        <ClientProviders>
-          <StructuredData />
-          {children}
-        </ClientProviders>
+      <body className="font-sans">
+        <StructuredData />
+        {children}
+        <Analytics />
       </body>
     </html>
   );

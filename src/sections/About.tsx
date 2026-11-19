@@ -1,190 +1,101 @@
-'use client';
+const tools = [
+  { label: 'Interface', items: 'React, Next.js, TypeScript, Tailwind CSS' },
+  { label: 'Serveur', items: 'Node.js, NestJS, Express, Prisma' },
+  { label: 'Données', items: 'PostgreSQL, MySQL, MongoDB, SQLite' },
+  { label: 'IA', items: 'OpenAI, Claude, Groq, Whisper, ElevenLabs' },
+  { label: 'Mise en ligne', items: 'Netlify, Vercel, serveurs Linux, GitHub' },
+];
 
-import React, { useRef } from 'react';
-import { m, useInView } from 'framer-motion';
-import {
-  TextReveal,
-  StaggerContainer,
-  staggerItem,
-} from '@/components/AnimatedElements';
-import { Flame, Handshake, Sparkles } from 'lucide-react';
+const About = () => (
+  <section
+    id="parcours"
+    className="mx-auto max-w-6xl px-4 sm:px-6 py-20 md:py-28 grid gap-14 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-20"
+    aria-labelledby="parcours-title"
+  >
+    <div>
+      <h2
+        id="parcours-title"
+        className="heading text-[clamp(2.25rem,5vw,3.75rem)]"
+      >
+        Parcours
+      </h2>
 
-const About: React.FC = React.memo(() => {
-  const sectionRef = useRef<HTMLElement>(null);
-  const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
-
-  const highlights = [
-    {
-      title: 'Approche',
-      description:
-        "Je privilégie la qualité à la quantité, avec une attention particulière aux détails et à l'expérience utilisateur.",
-      icon: Sparkles,
-      number: '01',
-    },
-    {
-      title: 'Expertise',
-      description:
-        "Maîtrise de l'écosystème JavaScript moderne : React, Next.js, Node.js, et bases de données SQL/NoSQL.",
-      icon: Flame,
-      number: '02',
-    },
-    {
-      title: 'Collaboration',
-      description:
-        'Communication transparente et suivi régulier pour garantir que le projet correspond à vos attentes.',
-      icon: Handshake,
-      number: '03',
-    },
-  ];
-
-  return (
-    <section
-      ref={sectionRef}
-      id="a-propos"
-      className="py-16 lg:py-32 relative overflow-hidden"
-    >
-      <div className="container-narrow relative z-10">
-        <div className="grid lg:grid-cols-2 gap-16 lg:gap-20 items-center md:justify-items-start justify-items-center">
-          {/* Left column - Title and intro */}
-          <div className="text-center lg:text-left">
-            <m.span
-              className="badge mb-8"
-              initial={{ opacity: 0, y: 20 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.5 }}
-            >
-              À propos
-            </m.span>
-
-            <m.div
-              initial={{ opacity: 0 }}
-              animate={isInView ? { opacity: 1 } : {}}
-              transition={{ duration: 0.5, delay: 0.1 }}
-            >
-              <h2 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] mb-8">
-                <span className="text-text-primary">Un développeur</span>
-                <br />
-                <span className="relative inline-block mt-2">
-                  <span className="text-accent-primary">passionné</span>
-                  <m.svg
-                    className="absolute -bottom-2 left-0 w-full"
-                    viewBox="0 0 200 12"
-                    fill="none"
-                    initial={{ pathLength: 0 }}
-                    animate={isInView ? { pathLength: 1 } : {}}
-                    transition={{ duration: 1, delay: 0.5 }}
-                  >
-                    <m.path
-                      d="M2 8C50 2 150 2 198 8"
-                      stroke="var(--accent-primary)"
-                      strokeWidth="3"
-                      strokeLinecap="round"
-                      style={{ pathLength: 0 }}
-                      animate={isInView ? { pathLength: 1 } : {}}
-                      transition={{ duration: 1, delay: 0.5 }}
-                    />
-                  </m.svg>
-                </span>
-              </h2>
-            </m.div>
-
-            <m.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              className="space-y-6"
-            >
-              <p className="text-lg leading-relaxed text-text-secondary">
-                <TextReveal delay={0.4}>
-                  Développeur full-stack avec plus de 2 ans d'expérience, je me
-                  spécialise dans la création d'applications web modernes et
-                  performantes.
-                </TextReveal>
-              </p>
-
-              <p className="text-lg leading-relaxed text-text-secondary">
-                <TextReveal delay={0.6}>
-                  Chaque projet est une opportunité d'apprendre et de repousser
-                  mes limites. Je m'engage à livrer un travail de qualité, dans
-                  les délais convenus.
-                </TextReveal>
-              </p>
-            </m.div>
-
-            {/* Stats row */}
-            <m.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.6, delay: 0.5 }}
-              className="flex gap-10 mt-10 pt-10 border-t border-border-subtle justify-center lg:justify-start"
-            >
-              {[
-                { value: '2+', label: 'Années' },
-                { value: '10+', label: 'Projets' },
-                { value: '∞', label: 'Curiosité' },
-              ].map((stat, i) => (
-                <m.div
-                  key={stat.label}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={isInView ? { opacity: 1, y: 0 } : {}}
-                  transition={{ duration: 0.4, delay: 0.6 + i * 0.1 }}
-                  className="text-center"
-                >
-                  <div className="text-3xl font-bold mb-1 text-text-primary">
-                    {stat.value}
-                  </div>
-                  <div className="text-sm text-text-muted">{stat.label}</div>
-                </m.div>
-              ))}
-            </m.div>
-          </div>
-
-          {/* Right column - Highlight cards */}
-          <StaggerContainer
-            className="space-y-5 w-full max-w-md mx-auto lg:mx-0"
-            staggerDelay={0.15}
+      <div className="mt-8 space-y-5 max-w-[60ch] leading-relaxed">
+        <p>
+          J’ai commencé à coder à 14 ans pour une raison simple : je voulais
+          une application pour gérer une économie sur un serveur
+          communautaire, et aucune n’existait gratuitement. Alors je l’ai
+          écrite moi-même. Depuis, chaque projet m’a donné l’idée du suivant,
+          et dès qu’une tâche se répète, je l’automatise.
+        </p>
+        <p>
+          J’ai aujourd’hui 18 ans et je suis étudiant en MP2I au lycée
+          Pierre-de-Fermat. J’ai créé ma micro-entreprise à 17 ans pour
+          travailler sur de vrais projets, et je veux en faire mon métier à
+          plein temps.
+        </p>
+        <p>
+          Je travaille avec l’IA et je ne m’en cache pas. Plutôt que de
+          l’éviter, j’apprends à m’en servir au mieux : elle me rend bien plus
+          rapide, et c’est ce qui me permet de proposer des prix bas. Je
+          travaille aussi au quotidien sous Linux et je configure moi-même les
+          serveurs qui hébergent mes projets.
+        </p>
+        <p>
+          Je lance mon activité de freelance : les premiers projets
+          bénéficient de tarifs préférentiels.
+        </p>
+        <p>
+          <a
+            href="#contact"
+            className="font-semibold text-violette underline underline-offset-4 hover:text-ink"
           >
-            {highlights.map((item, index) => (
-              <m.div
-                key={index}
-                variants={staggerItem}
-                className="group relative"
-              >
-                {/* Glow on hover */}
-                <div className="absolute inset-2 rounded-2xl opacity-0 group-hover:opacity-50 blur-xl transition-opacity duration-500 bg-accent-primary" />
-
-                <div className="relative p-6 rounded-2xl transition-all duration-300 group-hover:translate-x-2 bg-bg-tertiary border border-border-subtle">
-                  <div className="flex items-start gap-4">
-                    {/* Number */}
-                    <span className="text-xs font-mono opacity-30 text-text-muted">
-                      {item.number}
-                    </span>
-
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-3">
-                        <item.icon
-                          className="h-6 w-6 text-accent-primary"
-                          aria-hidden="true"
-                        />
-                        <h3 className="text-lg font-semibold transition-colors duration-300 group-hover:text-[var(--accent-primary)] text-text-primary">
-                          {item.title}
-                        </h3>
-                      </div>
-                      <p className="leading-relaxed text-text-secondary">
-                        {item.description}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </m.div>
-            ))}
-          </StaggerContainer>
-        </div>
+            Me parler de votre projet
+          </a>
+        </p>
       </div>
-    </section>
-  );
-});
+    </div>
 
-About.displayName = 'About';
+    <div>
+      <figure className="rounded-2xl bg-violette text-paper p-6 sm:p-8">
+        <p className="text-brique text-xl tracking-[0.2em]" aria-label="Note : 5 sur 5">
+          ★★★★★
+        </p>
+        <blockquote className="mt-4 text-lg leading-relaxed">
+          <p>
+            « Le site est parfait et correspond à mes attentes, le design est
+            beau et travaillé, avec en prime des animations qui rendent le tout
+            plus esthétique ! […] Je donne la note de 5 étoiles pour le rapport
+            qualité-prix et je recommande vivement ce service ! »
+          </p>
+        </blockquote>
+        <figcaption className="mt-5 text-base text-paper/75">
+          <a
+            href="https://www.youtube.com/@Este_17000"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-paper underline underline-offset-4 hover:text-brique"
+          >
+            Este_Ytb
+          </a>
+          , créateur de contenu, août 2025
+        </figcaption>
+      </figure>
+
+      <h3 className="heading text-2xl mt-14">Mes outils</h3>
+      <dl className="mt-6">
+        {tools.map((tool) => (
+          <div
+            key={tool.label}
+            className="grid grid-cols-[8rem_minmax(0,1fr)] gap-4 border-t border-line py-4 text-base"
+          >
+            <dt className="font-semibold text-violette">{tool.label}</dt>
+            <dd>{tool.items}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+);
 
 export default About;

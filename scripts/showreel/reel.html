@@ -1,0 +1,1090 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; background: #221733; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// ============================================================
+//  Showreel 15 s — giovweb.com
+//  Tout est fonction du temps t : renderFrame(t) est déterministe.
+// ============================================================
+
+const W = 1920, H = 1080, DUR = 15;
+const C = {
+  paper: '#f6f3f8', ink: '#221733', inkSoft: '#30244a', violette: '#5b2e91',
+  violetteLight: '#8a5fd0', brique: '#efa48f', muted: '#6e6480', line: '#dcd3e6',
+};
+const TONES = ['#e8937d', '#f2ae9b', '#e2876f', '#f5bba9', '#eb9b86', '#dd7f69'];
+const FONT = 'Bric';
+
+// ---------- utilitaires ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const P = (t, s, d) => clamp((t - s) / d);
+const E = {
+  linear: x => x,
+  inQuad: x => x * x,
+  outCubic: x => 1 - Math.pow(1 - x, 3),
+  inCubic: x => x * x * x,
+  inOutCubic: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  outQuint: x => 1 - Math.pow(1 - x, 5),
+  inOutQuint: x => x < .5 ? 16 * x ** 5 : 1 - Math.pow(-2 * x + 2, 5) / 2,
+  outExpo: x => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x),
+  inExpo: x => x <= 0 ? 0 : Math.pow(2, 10 * x - 10),
+  inOutExpo: x => x <= 0 ? 0 : x >= 1 ? 1 : x < .5 ? Math.pow(2, 20 * x - 10) / 2 : (2 - Math.pow(2, -20 * x + 10)) / 2,
+  outBack: x => { const s = 1.9; return 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2); },
+  inBack: x => { const s = 1.7; return (s + 1) * x * x * x - s * x * x; },
+};
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+
+function rng(seed) {
+  return function () {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const mixA = (a, b, t) => {
+  const A = typeof a === 'string' ? hex(a) : a, B = typeof b === 'string' ? hex(b) : b;
+  return [lerp(A[0], B[0], t), lerp(A[1], B[1], t), lerp(A[2], B[2], t)];
+};
+const css = A => `rgb(${A[0] | 0},${A[1] | 0},${A[2] | 0})`;
+const mix = (a, b, t) => css(mixA(a, b, t));
+
+function rrect(ctx, x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2));
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+}
+
+function font(ctx, size, weight = 700, stretch = 'condensed') {
+  ctx.font = `${stretch} ${weight} ${size}px ${FONT}`;
+}
+
+// Positions des caractères (respecte le crénage)
+function charLayout(ctx, text) {
+  const out = [];
+  for (let i = 0; i < text.length; i++) {
+    const x0 = ctx.measureText(text.slice(0, i)).width;
+    const x1 = ctx.measureText(text.slice(0, i + 1)).width;
+    out.push({ ch: text[i], x: x0, w: x1 - x0 });
+  }
+  return { chars: out, width: ctx.measureText(text).width };
+}
+
+// ============================================================
+//  SCÈNE A — le mur de briques
+// ============================================================
+const R = rng(7);
+const BW = 112, BH = 40, GAP = 8, PW = BW + GAP, PH = BH + GAP;
+const ROWS = 9, COLS = 12;
+const wallW = COLS * PW - GAP, wallH = ROWS * PH - GAP;
+const WX = (W - wallW) / 2, WY = (H - wallH) / 2;
+const HALF = (BW - GAP) / 2;
+
+const bricks = [];
+for (let r = 0; r < ROWS; r++) {
+  const y = WY + r * PH;
+  const row = [];
+  if (r % 2 === 0) {
+    for (let c = 0; c < COLS; c++) row.push({ x: WX + c * PW, w: BW });
+  } else {
+    row.push({ x: WX, w: HALF });
+    for (let c = 0; c < COLS - 1; c++) row.push({ x: WX + HALF + GAP + c * PW, w: BW });
+    row.push({ x: WX + HALF + GAP + (COLS - 1) * PW, w: HALF });
+  }
+  row.forEach((b, c) => {
+    bricks.push({
+      x: b.x, y, w: b.w, h: BH, row: r, col: c,
+      color: TONES[(r * 7 + c * 13 + r * c) % TONES.length],
+      drop: 0.12 + (ROWS - 1 - r) * 0.115 + R() * 0.16,
+      fall: 0.34 + R() * 0.06,
+      yStart: y - 700 - R() * 260,
+      rot0: (R() - .5) * 0.5,
+      morphDelay: 0,
+      arc: (R() - .5) * 140,
+      spin: (R() - .5) * 0.6,
+      dust: [0, 1, 2, 3].map(() => ({ vx: (R() - .5) * 260, vy: -60 - R() * 140, s: 2 + R() * 4, side: R() < .5 ? 0 : 1 })),
+    });
+  });
+}
+
+// ============================================================
+//  SCÈNE B/C — le site dans un navigateur
+// ============================================================
+const BR = { x: 200, y: 92, w: 1520, h: 896, r: 18 };
+const BAR = 52;
+const CX = BR.x, CY = BR.y + BAR, CW = BR.w, CH = BR.h - BAR;
+const NAV = 72, HERO = 584;
+const HY = CY + NAV;                    // haut du hero
+const SY = HY + HERO;                   // haut de la section services
+const PADX = 72;
+
+const targets = [];
+const T = (x, y, w, h, color, opt = {}) => targets.push({ x, y, w, h, color, r: opt.r ?? 4, alpha: opt.alpha ?? 1, kind: opt.kind ?? 'bar', ...opt });
+
+// Nav
+T(CX + PADX, CY + 24, 132, 24, C.ink, { kind: 'logo', r: 6 });
+const navLabels = ['Services', 'Méthode', 'Parcours', 'Assistant'];
+const navW = [88, 88, 88, 92];
+let nx = CX + CW - PADX - 168 - 4 * 118;
+navLabels.forEach((l, i) => { T(nx, CY + 31, navW[i], 10, C.muted, { kind: 'nav', i, r: 5 }); nx += 118; });
+T(CX + CW - PADX - 168, CY + 14, 168, 44, C.ink, { kind: 'cta', r: 22 });
+
+// Hero
+const TX = CX + PADX;
+T(TX, HY + 40, 16, 16, C.violette, { kind: 'dot', r: 8 });
+T(TX + 30, HY + 43, 330, 10, C.ink, { kind: 'badge', r: 5, alpha: 0.75 });
+const TITLE = ['Je conçois', 'et développe', 'des sites web.'];
+const TSIZE = 98, TLH = 90;
+const TITLE_Y = HY + 84;
+const titleSegs = [[150, 110, 116], [70, 150, 110, 110], [130, 150, 170]];
+titleSegs.forEach((segs, li) => {
+  let x = TX;
+  segs.forEach((w, si) => { T(x, TITLE_Y + li * TLH + 10, w, 72, C.ink, { kind: 'title', line: li, seg: si, r: 6 }); x += w + 22; });
+});
+const PARA_Y = TITLE_Y + 3 * TLH + 30;
+[[260, 210], [190, 300], [240, 120]].forEach((segs, li) => {
+  let x = TX;
+  segs.forEach(w => { T(x, PARA_Y + li * 24, w, 11, C.ink, { kind: 'para', r: 5, alpha: 0.42 }); x += w + 12; });
+});
+const BTN_Y = PARA_Y + 3 * 24 + 26;
+T(TX, BTN_Y, 236, 54, C.ink, { kind: 'btn1', r: 27 });
+T(TX + 252, BTN_Y, 236, 54, C.ink, { kind: 'btn2', r: 28 });
+
+// Services (bas de page)
+T(TX, SY + 34, 380, 30, C.ink, { kind: 'shead', r: 6 });
+const colW = (CW - 2 * PADX - 2 * 48) / 3;
+for (let k = 0; k < 3; k++) {
+  const x = TX + k * (colW + 48);
+  T(x, SY + 88, colW * 0.55, 20, C.violette, { kind: 'sv', r: 5 });
+  T(x, SY + 120, colW * 0.95, 8, C.ink, { kind: 'sv', r: 4, alpha: 0.3 });
+  T(x, SY + 136, colW * 0.88, 8, C.ink, { kind: 'sv', r: 4, alpha: 0.3 });
+  T(x, SY + 152, colW * 0.6, 8, C.ink, { kind: 'sv', r: 4, alpha: 0.3 });
+  T(x, SY + 174, colW * 0.3, 8, C.muted, { kind: 'sv', r: 4, alpha: 0.55 });
+  T(x + colW * 0.34, SY + 174, colW * 0.24, 9, C.muted, { kind: 'sv', r: 4, alpha: 0.55 });
+}
+
+// Petit mur à droite du hero (comme sur le vrai site)
+const MW_X0 = CX + CW * 0.38, MW_W = CX + CW - MW_X0;
+const MROWS = 9, MCOLS = 7;
+const MPW = MW_W / MCOLS, MPH = HERO / MROWS, MG = 7;
+for (let r = 0; r < MROWS; r++) {
+  const y = HY + r * MPH + MG / 2;
+  const items = [];
+  if (r % 2 === 0) {
+    for (let c = 0; c < MCOLS; c++) items.push([MW_X0 + c * MPW + MG / 2, MPW - MG]);
+  } else {
+    const hw = MPW / 2;
+    items.push([MW_X0 + MG / 2, hw - MG]);
+    for (let c = 0; c < MCOLS - 1; c++) items.push([MW_X0 + hw + c * MPW + MG / 2, MPW - MG]);
+    items.push([MW_X0 + hw + (MCOLS - 1) * MPW + MG / 2, hw - MG]);
+  }
+  items.forEach(([x, w], c) => {
+    const fade = smooth(MW_X0 + 40, MW_X0 + MW_W * 0.55, x + w / 2);
+    T(x, y, w, MPH - MG, TONES[(r * 5 + c * 11 + r * c) % TONES.length], { kind: 'mini', r: 3, alpha: 0.12 + 0.88 * fade });
+  });
+}
+
+// Association brique -> cible : on trie les deux ensembles spatialement
+// pour que le trajet reste lisible (pas de croisements chaotiques).
+(function assign() {
+  const order = (arr, fx, fy) => arr.map((o, i) => ({ i, k: fy(o) * 3 + fx(o) })).sort((a, b) => a.k - b.k).map(o => o.i);
+  const bi = order(bricks, b => b.x / W, b => b.y / H);
+  const ti = order(targets, t => t.x / W, t => t.y / H);
+  if (bi.length !== ti.length) console.warn('count mismatch', bi.length, ti.length);
+  const n = Math.min(bi.length, ti.length);
+  for (let k = 0; k < n; k++) {
+    const b = bricks[bi[k]];
+    b.t = targets[ti[k]];
+  }
+  bricks.forEach(b => {
+    const cx = b.x + b.w / 2;
+    b.morphDelay = 0.42 * (cx - WX) / wallW + R() * 0.12;
+  });
+})();
+
+// Points clés
+const btn1 = targets.find(t => t.kind === 'btn1');
+const BTN_C = { x: btn1.x + btn1.w / 2, y: btn1.y + btn1.h / 2 };
+
+// ============================================================
+//  Temps clés
+// ============================================================
+const TM = {
+  morph: 2.3, morphDur: 1.0,
+  frame: 2.35, fill: 2.9,
+  title: 3.55,
+  push: 3.7, pushEnd: 6.15,
+  cursorIn: 4.85, cursorAt: 5.75, click: 6.1,
+  dive: 6.18, diveDur: 0.78,
+  words: 6.95,
+  collapse: 9.72, collapseDur: 0.78,
+  bloom: 10.05,
+  travel: 10.95, travelDur: 0.95,
+  name: 11.05,
+  tag: 12.0,
+  outro: 13.75,
+};
+
+// Caméra (monde des scènes A à C)
+function camera(t) {
+  let z = lerp(1.07, 1.0, E.outCubic(P(t, 0, 2.3)));
+  let rot = lerp(-0.025, 0, E.outCubic(P(t, 0, 2.2)));
+  let fx = 960, fy = 540;
+  z *= lerp(1, 0.975, E.inOutCubic(P(t, 2.2, 1.4)));
+  const push = E.inOutCubic(P(t, TM.push, TM.pushEnd - TM.push));
+  const focus = { x: lerp(960, 780, push), y: lerp(540, 630, push) };
+  z *= lerp(1, 1.3, push);
+  const dive = E.inExpo(P(t, TM.dive - 0.05, TM.diveDur + 0.1));
+  z *= lerp(1, 2.6, dive);
+  fx = lerp(focus.x, BTN_C.x, dive);
+  fy = lerp(focus.y, BTN_C.y, dive);
+  return { z, rot, fx, fy };
+}
+function applyCam(ctx, cam) {
+  ctx.translate(W / 2, H / 2);
+  ctx.scale(cam.z, cam.z);
+  ctx.rotate(cam.rot);
+  ctx.translate(-cam.fx, -cam.fy);
+}
+function worldToScreen(cam, x, y) {
+  const dx = x - cam.fx, dy = y - cam.fy;
+  const c = Math.cos(cam.rot), s = Math.sin(cam.rot);
+  return { x: W / 2 + (dx * c - dy * s) * cam.z, y: H / 2 + (dx * s + dy * c) * cam.z };
+}
+
+// ============================================================
+//  Dessin : briques + morph vers le site
+// ============================================================
+function drawBricks(ctx, t) {
+  // poussière d'impact
+  for (const b of bricks) {
+    const land = b.drop + b.fall;
+    const k = t - land;
+    if (k < 0 || k > 0.7) continue;
+    const a = (1 - k / 0.7);
+    for (const d of b.dust) {
+      const ox = d.side ? b.x + b.w : b.x;
+      const x = ox + d.vx * k * (1 - k * 0.6);
+      const y = b.y + b.h + d.vy * k + 260 * k * k;
+      ctx.fillStyle = `rgba(247,198,184,${0.55 * a})`;
+      ctx.beginPath();
+      ctx.arc(x, y, d.s * (1 - k * 0.5), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  const glintU = lerp(-600, 2600, E.inOutCubic(P(t, 1.65, 0.9)));
+
+  for (const b of bricks) {
+    if (t < b.drop) continue;
+    const f = P(t, b.drop, b.fall);
+    const tg = b.t;
+    const m = tg ? E.inOutExpo(P(t, TM.morph + b.morphDelay, TM.morphDur)) : 0;
+
+    // chute (gravité) + squash & stretch à l'impact
+    let y = lerp(b.yStart, b.y, E.inQuad(f));
+    let sx = 1, sy = 1;
+    if (f < 1) { sy = lerp(1, 1.18, f); sx = lerp(1, 0.9, f); }
+    else {
+      const k = t - (b.drop + b.fall);
+      const osc = Math.exp(-8 * k) * Math.cos(22 * k);
+      sy = 1 - 0.22 * osc; sx = 1 + 0.12 * osc;
+    }
+    const rot = b.rot0 * (1 - E.outCubic(f));
+    const fallA = clamp(f * 4);
+
+    // morph
+    let x = b.x, w = b.w, h = b.h, r = 3, color = hex(b.color), alpha = fallA, rr = rot;
+    let yy = y;
+    if (tg && m > 0) {
+      x = lerp(b.x, tg.x, m);
+      yy = lerp(b.y, tg.y, m);
+      w = lerp(b.w, tg.w, m);
+      h = lerp(b.h, tg.h, m);
+      r = lerp(3, tg.r, m);
+      const arcK = Math.sin(Math.PI * m);
+      x += arcK * b.arc * 0.6;
+      yy += arcK * b.arc;
+      rr = arcK * b.spin;
+      color = mixA(b.color, tg.color, smooth(0.15, 0.85, m));
+      alpha = lerp(1, tg.alpha, m);
+      sx = lerp(sx, 1, m); sy = lerp(sy, 1, m);
+    }
+
+    // éclat lumineux sur le mur
+    const gl = Math.exp(-Math.pow((b.x + b.y * 0.6 - glintU) / 150, 2)) * (1 - m);
+    if (gl > 0.01) color = mixA(color, '#fff4ef', gl * 0.55);
+
+    // phase de remplacement par le vrai contenu
+    let hide = 0;
+    if (tg) hide = hideFactor(tg, t);
+    if (hide >= 1) continue;
+
+    ctx.save();
+    ctx.globalAlpha = alpha * (1 - (tg && (tg.kind === 'nav' || tg.kind === 'badge' || tg.kind === 'logo') ? hide : 0));
+    const cx = x + w / 2, by = yy + h;
+    ctx.translate(cx, by);
+    ctx.rotate(rr);
+    ctx.scale(sx, sy);
+    ctx.fillStyle = css(color);
+    if (tg && tg.kind === 'title' && hide > 0) {
+      // barre qui se rétracte vers la droite
+      const cut = w * hide;
+      rrect(ctx, -w / 2 + cut, -h, w - cut, h, r);
+    } else if (tg && tg.kind === 'btn2' && m > 0) {
+      // le bouton secondaire devient un contour
+      rrect(ctx, -w / 2, -h, w, h, r);
+      const o = smooth(0.6, 1, m);
+      ctx.fillStyle = css(color);
+      ctx.globalAlpha *= 1 - o;
+      ctx.fill();
+      ctx.globalAlpha = alpha * o;
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = C.ink;
+      rrect(ctx, -w / 2 + 1.25, -h + 1.25, w - 2.5, h - 2.5, r);
+      ctx.stroke();
+      ctx.restore();
+      continue;
+    } else if (tg && tg.kind === 'btn1') {
+      const hov = E.outCubic(P(t, TM.cursorAt, 0.25));
+      const press = Math.sin(Math.PI * P(t, TM.click - 0.06, 0.24));
+      const s = 1 + 0.045 * hov - 0.06 * press;
+      ctx.translate(0, -h / 2);
+      ctx.scale(s, s);
+      ctx.translate(0, h / 2);
+      ctx.fillStyle = mix(color, C.violette, hov);
+      rrect(ctx, -w / 2, -h, w, h, r);
+    } else {
+      rrect(ctx, -w / 2, -h, w, h, r);
+    }
+    ctx.fill();
+    ctx.restore();
+  }
+}
+// Couleur hex courante (mix renvoie du rgb()) : on recalcule proprement
+function hideFactor(tg, t) {
+  switch (tg.kind) {
+    case 'title': return E.outExpo(P(t, TM.title + tg.line * 0.11 + tg.seg * 0.05, 0.55));
+    case 'nav': return P(t, TM.title + 0.25 + tg.i * 0.05, 0.3);
+    case 'logo': return P(t, TM.title + 0.15, 0.3);
+    case 'badge': return P(t, TM.title + 0.35, 0.3);
+    default: return 0;
+  }
+}
+
+function drawBrowser(ctx, t) {
+  const d = P(t, TM.frame, 0.85);
+  if (d <= 0) return;
+  const fill = E.inOutExpo(P(t, TM.fill, 0.75));
+
+  ctx.save();
+  // ombre portée
+  ctx.globalAlpha = fill * 0.55;
+  ctx.shadowColor = 'rgba(0,0,0,0.6)';
+  ctx.shadowBlur = 90;
+  ctx.shadowOffsetY = 40;
+  ctx.fillStyle = C.paper;
+  rrect(ctx, BR.x, BR.y, BR.w, BR.h, BR.r);
+  ctx.fill();
+  ctx.restore();
+
+  // fonds du site révélés de haut en bas
+  if (fill > 0) {
+    ctx.save();
+    rrect(ctx, BR.x, BR.y, BR.w, BR.h, BR.r);
+    ctx.clip();
+    const revealY = lerp(BR.y, BR.y + BR.h, fill);
+    ctx.beginPath();
+    ctx.rect(BR.x, BR.y, BR.w, revealY - BR.y);
+    ctx.clip();
+    ctx.fillStyle = '#ece6f1';
+    ctx.fillRect(BR.x, BR.y, BR.w, BAR);
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(CX, CY, CW, NAV);
+    ctx.fillRect(CX, SY, CW, CH - NAV - HERO);
+    ctx.fillStyle = C.brique;
+    ctx.fillRect(CX, HY, CW, HERO);
+    ctx.fillStyle = C.line;
+    ctx.fillRect(CX, CY + NAV - 1, CW, 1);
+    ctx.fillRect(BR.x, CY - 1, BR.w, 1);
+    // pastilles de fenêtre + barre d'adresse
+    ['#ef6f6c', '#f2bf4f', '#6fcf7c'].forEach((c, i) => {
+      const s = E.outBack(P(t, TM.fill + 0.35 + i * 0.07, 0.4));
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.arc(BR.x + 30 + i * 24, BR.y + BAR / 2, 6.5 * s, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    const ab = E.outExpo(P(t, TM.fill + 0.45, 0.6));
+    ctx.fillStyle = '#ffffff';
+    rrect(ctx, W / 2 - 260 * ab, BR.y + 12, 520 * ab, 28, 14);
+    ctx.fill();
+    if (ab > 0.6) {
+      ctx.globalAlpha = smooth(0.6, 1, ab);
+      font(ctx, 17, 500, 'normal');
+      ctx.fillStyle = C.muted;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('giovweb.com', W / 2, BR.y + 26.5);
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
+  // contour dessiné au trait
+  ctx.save();
+  const per = 2 * (BR.w + BR.h);
+  ctx.setLineDash([per * E.inOutCubic(d), per]);
+  ctx.lineDashOffset = 0;
+  ctx.strokeStyle = mix(C.brique, C.line, fill);
+  ctx.globalAlpha = 1 - fill * 0.6;
+  ctx.lineWidth = 2;
+  rrect(ctx, BR.x, BR.y, BR.w, BR.h, BR.r);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawSiteText(ctx, t) {
+  // Titre : lettres qui montent depuis un masque
+  font(ctx, TSIZE, 700);
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'left';
+  TITLE.forEach((line, li) => {
+    const base = TITLE_Y + li * TLH + 78;
+    const lay = charLayout(ctx, line);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(TX - 20, base - TSIZE * 0.95, 900, TSIZE * 1.22);
+    ctx.clip();
+    lay.chars.forEach((c, i) => {
+      const k = E.outExpo(P(t, TM.title + 0.08 + li * 0.11 + i * 0.022, 0.75));
+      if (k <= 0) return;
+      ctx.save();
+      ctx.translate(TX + c.x, base + (1 - k) * TSIZE * 1.05);
+      ctx.rotate((1 - k) * 0.25);
+      ctx.fillStyle = C.ink;
+      ctx.fillText(c.ch, 0, 0);
+      ctx.restore();
+    });
+    ctx.restore();
+  });
+
+  // Nav
+  const navA = P(t, TM.title + 0.25, 0.35);
+  if (navA > 0) {
+    const lg = E.outCubic(P(t, TM.title + 0.15, 0.4));
+    ctx.globalAlpha = lg;
+    font(ctx, 30, 700, 'semi-condensed');
+    ctx.fillStyle = C.ink;
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Giovanni', TX, CY + 37 + (1 - lg) * 12);
+    font(ctx, 19, 500, 'normal');
+    targets.filter(o => o.kind === 'nav').forEach(o => {
+      const a = E.outCubic(P(t, TM.title + 0.25 + o.i * 0.05, 0.4));
+      ctx.globalAlpha = a;
+      ctx.fillStyle = C.muted;
+      ctx.fillText(navLabels[o.i], o.x, CY + 37 + (1 - a) * 10);
+    });
+    const cta = targets.find(o => o.kind === 'cta');
+    ctx.globalAlpha = E.outCubic(P(t, TM.title + 0.45, 0.4));
+    ctx.fillStyle = C.paper;
+    ctx.textAlign = 'center';
+    font(ctx, 18, 600, 'normal');
+    ctx.fillText('Me contacter', cta.x + cta.w / 2, cta.y + cta.h / 2 + 1);
+    ctx.textAlign = 'left';
+    ctx.globalAlpha = 1;
+  }
+
+  // Badge "disponible" avec pulsation
+  const ba = E.outCubic(P(t, TM.title + 0.35, 0.4));
+  if (ba > 0) {
+    const dot = targets.find(o => o.kind === 'dot');
+    const pc = ((t - TM.title) % 1.1) / 1.1;
+    ctx.strokeStyle = C.violette;
+    ctx.globalAlpha = ba * (1 - pc) * 0.8;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(dot.x + 8, dot.y + 8, 8 + pc * 16, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.globalAlpha = ba;
+    font(ctx, 21, 500, 'normal');
+    ctx.fillStyle = C.ink;
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Disponible pour de nouveaux projets', dot.x + 30, dot.y + 9 + (1 - ba) * 10);
+    ctx.globalAlpha = 1;
+  }
+
+  // Libellés des boutons
+  const bl = E.outCubic(P(t, TM.title + 0.5, 0.45));
+  if (bl > 0) {
+    const b2 = targets.find(o => o.kind === 'btn2');
+    const hov = E.outCubic(P(t, TM.cursorAt, 0.25));
+    const press = Math.sin(Math.PI * P(t, TM.click - 0.06, 0.24));
+    const s = 1 + 0.045 * hov - 0.06 * press;
+    font(ctx, 20, 600, 'normal');
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.globalAlpha = bl;
+    ctx.save();
+    ctx.translate(BTN_C.x, BTN_C.y);
+    ctx.scale(s, s);
+    ctx.fillStyle = C.paper;
+    ctx.fillText('Décrire mon projet', 0, 1 + (1 - bl) * 8);
+    ctx.restore();
+    ctx.fillStyle = C.ink;
+    ctx.fillText('Poser une question', b2.x + b2.w / 2, b2.y + b2.h / 2 + 1 + (1 - bl) * 8);
+    ctx.textAlign = 'left';
+    ctx.globalAlpha = 1;
+  }
+}
+
+function drawCursor(ctx, t, cam) {
+  const a = P(t, TM.cursorIn, 0.2);
+  if (a <= 0 || t > TM.dive + 0.5) return;
+  const k = E.inOutCubic(P(t, TM.cursorIn, TM.cursorAt - TM.cursorIn));
+  const p0 = { x: 1480, y: 1000 }, p1 = { x: 1180, y: 520 }, p2 = { x: BTN_C.x + 40, y: BTN_C.y + 12 };
+  const x = (1 - k) * (1 - k) * p0.x + 2 * (1 - k) * k * p1.x + k * k * p2.x;
+  const y = (1 - k) * (1 - k) * p0.y + 2 * (1 - k) * k * p1.y + k * k * p2.y;
+  const press = Math.sin(Math.PI * P(t, TM.click - 0.06, 0.24));
+  const s = (1 - 0.18 * press) * 1.15;
+
+  // onde de clic
+  const rp = P(t, TM.click, 0.5);
+  if (rp > 0 && rp < 1) {
+    ctx.save();
+    ctx.strokeStyle = C.paper;
+    ctx.globalAlpha = (1 - rp) * 0.9;
+    ctx.lineWidth = 3 * (1 - rp) + 0.5;
+    ctx.beginPath();
+    ctx.arc(x - 2, y - 2, 10 + E.outCubic(rp) * 60, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.globalAlpha = a;
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(0, 30);
+  ctx.lineTo(7.5, 23);
+  ctx.lineTo(13, 35);
+  ctx.lineTo(18, 33);
+  ctx.lineTo(12.5, 21.5);
+  ctx.lineTo(22, 21.5);
+  ctx.closePath();
+  ctx.shadowColor = 'rgba(34,23,51,0.35)';
+  ctx.shadowBlur = 10;
+  ctx.shadowOffsetY = 4;
+  ctx.fillStyle = C.ink;
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = C.paper;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+  ctx.restore();
+}
+
+// ============================================================
+//  SCÈNE E — mots cinétiques sur fond violette
+// ============================================================
+const WORDS = ['Vitrines.', 'Boutiques.', 'Applications.', 'IA.'];
+const WSTEP = 0.69;
+const WSIZE = 268;
+const W_X = 200, W_Y = 690;
+const RING = { x: 1580, y: 290, r: 128 };
+
+function wordTimes(i) {
+  const base = TM.words + 0.12 + i * WSTEP;
+  const tin = base + (i > 0 ? 0.08 : 0);
+  const tout = i === WORDS.length - 1 ? TM.collapse - 0.1 : base + WSTEP - 0.14;
+  return { tin, tout };
+}
+
+function drawWords(ctx, t) {
+  // trame de briques en filigrane qui défile
+  ctx.save();
+  ctx.globalAlpha = 0.09 * smooth(TM.words - 0.2, TM.words + 0.4, t);
+  ctx.strokeStyle = C.paper;
+  ctx.lineWidth = 1.5;
+  const off = (t - TM.words) * 60;
+  for (let r = -1; r < 14; r++) {
+    const y = r * 90 - ((t - TM.words) * 18) % 90;
+    const sh = (r % 2 ? 130 : 0) - (off % 260);
+    for (let x = sh - 260; x < W + 260; x += 260) {
+      rrect(ctx, x, y, 248, 78, 6);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+
+  // surtitre
+  const ey = E.outExpo(P(t, TM.words + 0.05, 0.8));
+  ctx.save();
+  ctx.beginPath(); ctx.rect(W_X - 10, 360, 1200, 60); ctx.clip();
+  font(ctx, 30, 600, 'normal');
+  ctx.letterSpacing = '7px';
+  ctx.fillStyle = C.brique;
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText('SUR MESURE, DE A À Z', W_X, 404 + (1 - ey) * 50);
+  ctx.restore();
+  ctx.letterSpacing = '0px';
+  // trait sous le surtitre
+  const ln = E.inOutExpo(P(t, TM.words + 0.15, 0.9));
+  ctx.fillStyle = C.brique;
+  ctx.fillRect(W_X, 432, 120 * ln, 3);
+
+  // mots
+  font(ctx, WSIZE, 700);
+  ctx.textBaseline = 'alphabetic';
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, W_Y - WSIZE * 0.92, W, WSIZE * 1.18); ctx.clip();
+  WORDS.forEach((word, wi) => {
+    const { tin, tout } = wordTimes(wi);
+    if (t < tin - 0.01 || t > tout + 0.6) return;
+    const lay = charLayout(ctx, word);
+    lay.chars.forEach((c, i) => {
+      const kin = E.outExpo(P(t, tin + i * 0.028, 0.6));
+      const kout = E.inOutCubic(P(t, tout + i * 0.015, 0.3));
+      if (kin <= 0 || kout >= 1) return;
+      const dy = (1 - kin) * WSIZE * 1.0 - kout * WSIZE * 1.0;
+      ctx.save();
+      ctx.translate(W_X + c.x + c.w / 2, W_Y + dy);
+      ctx.rotate((1 - kin) * 0.18 - kout * 0.12);
+      ctx.fillStyle = C.paper;
+      ctx.fillText(c.ch, -c.w / 2, 0);
+      ctx.restore();
+    });
+  });
+  ctx.restore();
+
+  // compteur 01 / 04
+  let idx = 0;
+  WORDS.forEach((_, wi) => { if (t >= wordTimes(wi).tin) idx = wi; });
+  const ca = E.outExpo(P(t, TM.words + 0.2, 0.6));
+  font(ctx, 28, 600, 'normal');
+  ctx.fillStyle = C.paper;
+  ctx.globalAlpha = ca;
+  ctx.save();
+  ctx.beginPath(); ctx.rect(W_X - 4, 790, 200, 50); ctx.clip();
+  for (let wi = 0; wi < WORDS.length; wi++) {
+    const { tin } = wordTimes(wi);
+    const k = E.outExpo(P(t, tin, 0.5));
+    const kn = wi < WORDS.length - 1 ? E.outExpo(P(t, wordTimes(wi + 1).tin, 0.5)) : 0;
+    if (k <= 0 || kn >= 1) continue;
+    ctx.fillText('0' + (wi + 1), W_X, 826 + (1 - k) * 44 - kn * 44);
+  }
+  ctx.restore();
+  ctx.globalAlpha = ca * 0.55;
+  ctx.fillText('/ 04', W_X + 48, 826);
+  // barre de progression
+  ctx.globalAlpha = ca * 0.25;
+  ctx.fillRect(W_X + 130, 816, 300, 3);
+  ctx.globalAlpha = ca;
+  ctx.fillStyle = C.brique;
+  const prog = clamp((t - wordTimes(0).tin) / (WSTEP * 4));
+  ctx.fillRect(W_X + 130, 816, 300 * prog, 3);
+  ctx.globalAlpha = 1;
+
+  // anneau de texte qui tourne
+  const ra = E.outBack(P(t, TM.words + 0.2, 0.8));
+  if (ra > 0) {
+    ctx.save();
+    ctx.translate(RING.x, RING.y);
+    ctx.scale(ra, ra);
+    ctx.rotate(-(t - TM.words) * 0.9 - (1 - ra) * 1.5);
+    const txt = 'DESIGN · DÉVELOPPEMENT · MISE EN LIGNE · ';
+    font(ctx, 22, 600, 'normal');
+    ctx.fillStyle = C.paper;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const total = ctx.measureText(txt).width;
+    const spacing = (Math.PI * 2 * RING.r) / total;
+    let ang = 0;
+    for (const ch of txt) {
+      const cw = ctx.measureText(ch).width;
+      ang += (cw / 2) * spacing / RING.r;
+      ctx.save();
+      ctx.rotate(ang);
+      ctx.translate(0, -RING.r);
+      ctx.scale(spacing, 1);
+      ctx.fillText(ch, 0, 0);
+      ctx.restore();
+      ang += (cw / 2) * spacing / RING.r;
+    }
+    ctx.restore();
+    // cœur de l'anneau : une brique qui tourne
+    ctx.save();
+    ctx.translate(RING.x, RING.y);
+    ctx.rotate((t - TM.words) * 1.6);
+    ctx.scale(ra, ra);
+    ctx.fillStyle = C.brique;
+    rrect(ctx, -34, -12, 68, 24, 4);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+// ============================================================
+//  SCÈNE F/G — la violette et la signature
+// ============================================================
+const NAME = 'Gıovannı';
+const NSIZE = 250;
+const N_Y = 600;
+
+function nameLayout(ctx) {
+  font(ctx, NSIZE, 700);
+  const lay = charLayout(ctx, NAME);
+  const x0 = W / 2 - lay.width / 2;
+  // position des points des deux i
+  const iA = lay.chars[1], iB = lay.chars[7];
+  const m = ctx.measureText('ı');
+  const xh = m.actualBoundingBoxAscent;
+  const stem = (c) => x0 + c.x + (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
+  return {
+    lay, x0,
+    dotA: { x: stem(iA), y: N_Y - xh - 36 },
+    dotB: { x: stem(iB), y: N_Y - xh - 44 },
+  };
+}
+
+function petalPath(ctx, L, Wd) {
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(-Wd, -L * 0.25, -Wd * 0.95, -L * 0.98, 0, -L);
+  ctx.bezierCurveTo(Wd * 0.95, -L * 0.98, Wd, -L * 0.25, 0, 0);
+  ctx.closePath();
+}
+
+// Violette de Toulouse : 2 pétales hauts, 2 latéraux, 1 bas
+function drawViolet(ctx, x, y, size, rot, t, bloomT, glow = 1) {
+  const petals = [
+    { a: -0.42, L: 1.0, Wd: 0.58, c0: '#4a2378', c1: C.violette, d: 0.0 },
+    { a: 0.42, L: 1.0, Wd: 0.58, c0: '#4a2378', c1: C.violette, d: 0.05 },
+    { a: -1.62, L: 0.86, Wd: 0.5, c0: C.violette, c1: C.violetteLight, d: 0.12 },
+    { a: 1.62, L: 0.86, Wd: 0.5, c0: C.violette, c1: C.violetteLight, d: 0.17 },
+    { a: Math.PI, L: 0.92, Wd: 0.64, c0: C.violette, c1: '#a07ee0', d: 0.24 },
+  ];
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+
+  if (glow > 0) {
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, size * 2.4);
+    g.addColorStop(0, `rgba(138,95,208,${0.38 * glow})`);
+    g.addColorStop(0.45, `rgba(138,95,208,${0.12 * glow})`);
+    g.addColorStop(1, 'rgba(138,95,208,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, size * 2.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  for (const p of petals) {
+    const k = E.outBack(P(t, bloomT + p.d, 0.7));
+    if (k <= 0) continue;
+    ctx.save();
+    ctx.rotate(p.a + (1 - k) * 0.6);
+    ctx.scale(k, k);
+    const L = size * p.L, Wd = size * p.Wd;
+    const g = ctx.createLinearGradient(0, 0, 0, -L);
+    g.addColorStop(0, p.c1);
+    g.addColorStop(1, p.c0);
+    ctx.fillStyle = g;
+    petalPath(ctx, L, Wd);
+    ctx.fill();
+    // nervures
+    if (size > 40) {
+      ctx.strokeStyle = 'rgba(34,23,51,0.35)';
+      ctx.lineWidth = Math.max(1, size * 0.012);
+      ctx.lineCap = 'round';
+      for (const s of [-1, 0, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(s * Wd * 0.08, -L * 0.16);
+        ctx.quadraticCurveTo(s * Wd * 0.22, -L * 0.3, s * Wd * 0.28, -L * 0.42);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+  // cœur brique
+  const hk = E.outBack(P(t, bloomT + 0.3, 0.5));
+  if (hk > 0) {
+    ctx.fillStyle = C.brique;
+    ctx.beginPath();
+    ctx.arc(0, 0, size * 0.17 * hk, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = C.paper;
+    ctx.beginPath();
+    ctx.arc(0, -size * 0.03, size * 0.07 * hk, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawSignature(ctx, t) {
+  const nl = nameLayout(ctx);
+
+  // drift caméra très doux
+  const z = 1 + 0.035 * E.inOutCubic(P(t, TM.name, 3.0));
+  ctx.save();
+  ctx.translate(W / 2, H / 2);
+  ctx.scale(z, z);
+  ctx.translate(-W / 2, -H / 2);
+
+  // Nom
+  font(ctx, NSIZE, 700);
+  ctx.textBaseline = 'alphabetic';
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, N_Y - NSIZE * 0.98, W, NSIZE * 1.25); ctx.clip();
+  nl.lay.chars.forEach((c, i) => {
+    const kin = E.outExpo(P(t, TM.name + i * 0.045, 0.9));
+    const fromCenter = Math.abs(i - 3.5);
+    const kout = E.inExpo(P(t, TM.outro + 0.15 + (3.5 - fromCenter) * 0.03, 0.45));
+    if (kin <= 0 || kout >= 1) return;
+    ctx.save();
+    ctx.translate(nl.x0 + c.x + c.w / 2, N_Y + (1 - kin) * NSIZE * 1.05 + kout * NSIZE * 1.05);
+    ctx.rotate((1 - kin) * 0.2 + kout * 0.15);
+    ctx.fillStyle = C.paper;
+    ctx.fillText(c.ch, -c.w / 2, 0);
+    ctx.restore();
+  });
+  ctx.restore();
+
+  // Point du premier i : une brique qui tombe et s'écrase (rappel de l'ouverture)
+  const bd = TM.name + 0.75;
+  const f = P(t, bd, 0.32);
+  if (f > 0) {
+    const kout = E.inExpo(P(t, TM.outro + 0.1, 0.45));
+    const k = t - (bd + 0.32);
+    let sx = 1, sy = 1;
+    if (f < 1) { sy = 1.2; sx = 0.88; } else { const o = Math.exp(-8 * k) * Math.cos(22 * k); sy = 1 - 0.3 * o; sx = 1 + 0.18 * o; }
+    const bw = 58, bh = 30;
+    const y = lerp(nl.dotA.y - 520, nl.dotA.y, E.inQuad(f)) + kout * NSIZE * 1.2;
+    ctx.save();
+    ctx.translate(nl.dotA.x, y + bh / 2);
+    ctx.rotate((1 - f) * 0.4 + kout * 0.3);
+    ctx.scale(sx, sy);
+    ctx.globalAlpha = clamp(f * 5) * (1 - kout);
+    ctx.fillStyle = C.brique;
+    rrect(ctx, -bw / 2, -bh, bw, bh, 4);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Signature : trait + sous-titre
+  const lw = E.inOutExpo(P(t, TM.tag, 0.8)) * (1 - E.inOutExpo(P(t, TM.outro, 0.6)));
+  ctx.fillStyle = C.brique;
+  if (lw > 0.003) ctx.fillRect(W / 2 - 300 * lw, N_Y + 70, 600 * lw, 3);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, N_Y + 82, W, 70); ctx.clip();
+  font(ctx, 38, 500, 'normal');
+  ctx.letterSpacing = '5px';
+  ctx.textAlign = 'center';
+  const ty = E.outExpo(P(t, TM.tag + 0.2, 0.8));
+  const to = E.inExpo(P(t, TM.outro, 0.4));
+  ctx.fillStyle = C.paper;
+  ctx.globalAlpha = 0.92;
+  ctx.fillText('Développeur web · Toulouse', W / 2 + 2.5, N_Y + 132 + (1 - ty) * 60 + to * 60);
+  ctx.restore();
+  ctx.letterSpacing = '0px';
+  ctx.textAlign = 'left';
+
+  // URL discrète
+  const ua = E.outCubic(P(t, TM.tag + 0.55, 0.6)) * (1 - E.outCubic(P(t, TM.outro, 0.4)));
+  ctx.globalAlpha = ua * 0.6;
+  font(ctx, 26, 500, 'normal');
+  ctx.letterSpacing = '3px';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = C.paper;
+  ctx.fillText('giovweb.com', W / 2 + 1.5, 980);
+  ctx.letterSpacing = '0px';
+  ctx.textAlign = 'left';
+  ctx.globalAlpha = 1;
+
+  ctx.restore();
+  return { nl, z };
+}
+
+function drawFlower(ctx, t, nl, z) {
+  if (t < TM.bloom - 0.05) return;
+  // trajet : centre de l'anneau -> point du dernier i
+  const k = E.inOutCubic(P(t, TM.travel, TM.travelDur));
+  // coordonnées écran de la cible (compense le drift de la signature)
+  const tx = W / 2 + (nl.dotB.x - W / 2) * z;
+  const ty = H / 2 + (nl.dotB.y - H / 2) * z;
+  const arc = Math.sin(Math.PI * k) * -160;
+  const x = lerp(RING.x, tx, k);
+  const y = lerp(RING.y, ty, k) + arc;
+  const end = E.inBack(P(t, TM.outro + 0.45, 0.6));
+  const size = lerp(150, 34 * z, k) * (1 - end);
+  const rot = lerp(-1.6, 0, E.outExpo(P(t, TM.bloom, 1.0))) + k * Math.PI * 2 + end * 3 + Math.sin(t * 2.2) * 0.05 * (1 - k * 0.6);
+  // petit écrasement à l'arrivée
+  const land = t - (TM.travel + TM.travelDur);
+  const sq = land > 0 ? 1 - 0.18 * Math.exp(-8 * land) * Math.cos(20 * land) : 1;
+  if (size <= 0.5) return;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(1 / sq, sq);
+  drawViolet(ctx, 0, 0, size, rot, t, TM.bloom, lerp(1, 0.55, k));
+  ctx.restore();
+}
+
+// ============================================================
+//  Rendu d'une sous-image
+// ============================================================
+function drawScene(ctx, t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = C.ink;
+  ctx.fillRect(0, 0, W, H);
+
+  // Scènes A-C (monde)
+  if (t < TM.dive + TM.diveDur + 0.05) {
+    const cam = camera(t);
+    ctx.save();
+    applyCam(ctx, cam);
+    drawBrowser(ctx, t);
+    drawBricks(ctx, t);
+    drawSiteText(ctx, t);
+    drawCursor(ctx, t, cam);
+    ctx.restore();
+  }
+
+  // Plongée : disque violette qui jaillit du bouton
+  const cam = camera(Math.min(t, TM.dive + TM.diveDur));
+  const ds = worldToScreen(cam, BTN_C.x, BTN_C.y);
+  const dv = E.inOutExpo(P(t, TM.dive, TM.diveDur));
+  const cl = E.inOutExpo(P(t, TM.collapse, TM.collapseDur));
+  if (dv > 0 && cl < 1) {
+    let cx, cy, rad;
+    if (cl <= 0) { cx = lerp(ds.x, W / 2, dv); cy = lerp(ds.y, H / 2, dv); rad = 2300 * dv; }
+    else { cx = lerp(W / 2, RING.x, cl); cy = lerp(H / 2, RING.y, cl); rad = 2300 * (1 - cl); }
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, Math.max(0, rad), 0, Math.PI * 2);
+    ctx.fillStyle = C.violette;
+    ctx.fill();
+    ctx.clip();
+    if (t > TM.words - 0.3) drawWords(ctx, t);
+    ctx.restore();
+    // anneau de lumière au bord du disque
+    if (rad > 1 && rad < 2200) {
+      ctx.save();
+      ctx.strokeStyle = C.brique;
+      ctx.globalAlpha = 0.9 * (cl > 0 ? Math.sin(Math.PI * cl) : Math.sin(Math.PI * dv));
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad + 10, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // Scène finale
+  if (t > TM.collapse) {
+    const { nl, z } = drawSignature(ctx, t);
+    drawFlower(ctx, t, nl, z);
+  }
+}
+
+// ============================================================
+//  Post-traitement : grain + vignette
+// ============================================================
+const grains = [];
+function makeGrain() {
+  const g = rng(99);
+  for (let n = 0; n < 6; n++) {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 256;
+    const x = cv.getContext('2d');
+    const im = x.createImageData(256, 256);
+    for (let i = 0; i < im.data.length; i += 4) {
+      const v = (g() * 255) | 0;
+      im.data[i] = im.data[i + 1] = im.data[i + 2] = v;
+      im.data[i + 3] = 255;
+    }
+    x.putImageData(im, 0, 0);
+    grains.push(cv);
+  }
+}
+
+const main = document.getElementById('c').getContext('2d');
+const acc = document.createElement('canvas'); acc.width = W; acc.height = H;
+const accCtx = acc.getContext('2d');
+const sub = document.createElement('canvas'); sub.width = W; sub.height = H;
+const subCtx = sub.getContext('2d');
+
+// Flou de mouvement : moyenne de N sous-images sur un obturateur à 180°
+window.renderFrame = function (frame, fps = 60, samples = 6) {
+  const shutter = 0.5 / fps;
+  const t0 = frame / fps;
+  accCtx.globalAlpha = 1;
+  for (let s = 0; s < samples; s++) {
+    const t = (t0 + (samples > 1 ? (s / (samples - 1) - 0.5) * shutter : 0) + DUR) % DUR;
+    drawScene(subCtx, t);
+    accCtx.globalAlpha = 1 / (s + 1);
+    accCtx.drawImage(sub, 0, 0);
+  }
+  accCtx.globalAlpha = 1;
+  main.setTransform(1, 0, 0, 1, 0, 0);
+  main.globalAlpha = 1;
+  main.globalCompositeOperation = 'source-over';
+  main.drawImage(acc, 0, 0);
+
+  // vignette
+  const v = main.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 1.05);
+  v.addColorStop(0, 'rgba(20,12,32,0)');
+  v.addColorStop(1, 'rgba(20,12,32,0.42)');
+  main.fillStyle = v;
+  main.fillRect(0, 0, W, H);
+
+  // grain
+  main.globalCompositeOperation = 'overlay';
+  main.globalAlpha = 0.07;
+  const gc = grains[frame % grains.length];
+  const pat = main.createPattern(gc, 'repeat');
+  main.fillStyle = pat;
+  main.save();
+  main.translate((frame * 37) % 256, (frame * 91) % 256);
+  main.fillRect(-256, -256, W + 512, H + 512);
+  main.restore();
+  main.globalCompositeOperation = 'source-over';
+  main.globalAlpha = 1;
+};
+
+window.ready = (async () => {
+  const ff = new FontFace(FONT, 'url(bricolage.ttf)', { weight: '200 800', stretch: '75% 100%' });
+  await ff.load();
+  document.fonts.add(ff);
+  makeGrain();
+  console.log('bricks', bricks.length, 'targets', targets.length);
+  return { bricks: bricks.length, targets: targets.length };
+})();
+
+// Aperçu en direct si ouvert dans un navigateur : ?play
+if (location.search.includes('play')) {
+  window.ready.then(() => {
+    const start = performance.now();
+    const loop = () => {
+      const f = Math.floor(((performance.now() - start) / 1000 * 60)) % (DUR * 60);
+      window.renderFrame(f, 60, 1);
+      requestAnimationFrame(loop);
+    };
+    loop();
+  });
+}
+</script>
+</body>
+</html>

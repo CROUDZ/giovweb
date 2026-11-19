@@ -1,551 +1,323 @@
 @import 'tailwindcss';
 
-@font-face {
-  font-family: 'Inter';
-  src: url('/fonts/Inter-Medium.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
 /* ==========================================
-   DESIGN SYSTEM - PALETTE SOPHISTIQUÉE
+   PALETTE : la ville rose et ses violettes
    ========================================== */
 
-:root {
-  /* Couleurs principales - Noir profond élégant */
-  --bg-primary: #0c0c0c;
-  --bg-secondary: #141414;
-  --bg-tertiary: #1a1a1a;
-  --bg-elevated: #222222;
-
-  /* Accents - Vert émeraude sophistiqué */
-  --accent-primary: #10b981;
-  --accent-secondary: #12d597;
-  --accent-muted: rgba(16, 185, 129, 0.15);
-  --accent-glow: rgba(16, 185, 129, 0.4);
-
-  /*Coleur du logo*/
-  --color-logo-centre: #06f6a6;
-  --color-logo-side: #006647;
-  /* Textes */
-  --text-primary: #fafafa;
-  --text-secondary: #a3a3a3;
-  --text-muted: #737373;
-
-  /* Bordures */
-  --border-subtle: rgba(255, 255, 255, 0.06);
-  --border-medium: rgba(255, 255, 255, 0.1);
-  --border-accent: rgba(16, 185, 129, 0.3);
-
-  /* Effets */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.5);
-  --shadow-accent: 0 0 20px rgba(16, 185, 129, 0.15);
-}
-
 @theme inline {
-  --color-background: var(--bg-primary);
-  --color-foreground: var(--text-primary);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: #f6f3f8;
+  --color-ink: #221733;
+  --color-ink-soft: #30244a;
+  --color-violette: #5b2e91;
+  --color-brique: #efa48f;
+  --color-muted: #6e6480;
+  --color-line: #dcd3e6;
 
-  /* Backgrounds */
-  --color-bg-primary: var(--bg-primary);
-  --color-bg-secondary: var(--bg-secondary);
-  --color-bg-tertiary: var(--bg-tertiary);
-  --color-bg-elevated: var(--bg-elevated);
-
-  /* Accents */
-  --color-accent-primary: var(--accent-primary);
-  --color-accent-secondary: var(--accent-secondary);
-  --color-accent-muted: var(--accent-muted);
-  --color-accent-glow: var(--accent-glow);
-
-  /* Text */
-  --color-text-primary: var(--text-primary);
-  --color-text-secondary: var(--text-secondary);
-  --color-text-muted: var(--text-muted);
-
-  /* Borders */
-  --color-border-subtle: var(--border-subtle);
-  --color-border-medium: var(--border-medium);
-  --color-border-accent: var(--border-accent);
-
-  /*Coleur du logo*/
-  --color-logo-centre: var(--color-logo-centre);
-  --color-logo-side: var(--color-logo-side);
+  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
 }
 
 /* ==========================================
-   BASE STYLES
+   BASE
    ========================================== */
 
 html {
+  color-scheme: light;
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-  background: var(--bg-primary);
-  color: var(--text-primary);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: 1.125rem;
+  line-height: 1.6;
 }
 
-/* Cacher le curseur natif uniquement quand le curseur custom est actif */
-@media (pointer: fine) {
-  body.custom-cursor-enabled,
-  body.custom-cursor-enabled *,
-  body.custom-cursor-enabled *::before,
-  body.custom-cursor-enabled *::after {
-    cursor: none !important;
-  }
-}
-
-/* Restaurer le curseur natif quand le curseur custom est désactivé */
-@media (pointer: fine) {
-  body:not(.custom-cursor-enabled),
-  body:not(.custom-cursor-enabled) *,
-  body:not(.custom-cursor-enabled) *::before,
-  body:not(.custom-cursor-enabled) *::after {
-    cursor: auto;
-  }
-
-  body:not(.custom-cursor-enabled) a,
-  body:not(.custom-cursor-enabled) button,
-  body:not(.custom-cursor-enabled) [role='button'],
-  body:not(.custom-cursor-enabled) input[type='submit'],
-  body:not(.custom-cursor-enabled) input[type='button'],
-  body:not(.custom-cursor-enabled) [data-cursor='pointer'] {
-    cursor: pointer;
-  }
-
-  body:not(.custom-cursor-enabled) input,
-  body:not(.custom-cursor-enabled) textarea {
-    cursor: text;
-  }
+section[id] {
+  scroll-margin-top: 4.5rem;
 }
 
 ::selection {
-  background: var(--accent-primary);
-  color: var(--bg-primary);
+  background: var(--color-violette);
+  color: var(--color-paper);
 }
-
-/* ==========================================
-   UTILITAIRES PERSONNALISÉS
-   ========================================== */
-
-/* Conteneur avec largeur max élégante */
-.container-narrow {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding: 0 1.5rem;
-}
-
-/* Ligne séparatrice subtile */
-.divider {
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--border-medium),
-    transparent
-  );
-}
-
-/* Glow effect pour éléments accent */
-.glow-accent {
-  box-shadow: var(--shadow-accent);
-}
-
-/* Badge moderne */
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  background: var(--accent-muted);
-  color: var(--accent-primary);
-  border: 1px solid var(--border-accent);
-  border-radius: 9999px;
-}
-
-/* Bouton primaire */
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.875rem 1.75rem;
-  font-weight: 500;
-  background: var(--accent-primary);
-  color: var(--bg-primary);
-  border-radius: 8px;
-  transition: all 0.2s ease;
-}
-
-.btn-primary:hover {
-  background: var(--accent-secondary);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-accent);
-}
-
-/* Bouton secondaire */
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.875rem 1.75rem;
-  font-weight: 500;
-  background: transparent;
-  color: var(--text-primary);
-  border: 1px solid var(--border-medium);
-  border-radius: 8px;
-  transition: all 0.2s ease;
-}
-
-.btn-secondary:hover {
-  border-color: var(--text-secondary);
-  background: var(--bg-elevated);
-}
-
-/* Card moderne */
-.card {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-subtle);
-  border-radius: 16px;
-  transition: all 0.3s ease;
-}
-
-.card:hover {
-  border-color: var(--border-medium);
-  box-shadow: var(--shadow-md);
-}
-
-/* Titre de section */
-.section-title {
-  font-size: clamp(2rem, 5vw, 3.5rem);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-}
-
-.section-subtitle {
-  font-size: 1.125rem;
-  color: var(--text-secondary);
-  line-height: 1.7;
-  max-width: 600px;
-}
-
-/* Lien avec underline animé */
-.link-underline {
-  position: relative;
-  color: var(--accent-primary);
-  font-weight: 500;
-}
-
-.link-underline::after {
-  content: '';
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  width: 0;
-  height: 1px;
-  background: var(--accent-primary);
-  transition: width 0.3s ease;
-}
-
-.link-underline:hover::after {
-  width: 100%;
-}
-
-/* Tag de technologie */
-.tech-tag {
-  display: inline-flex;
-  padding: 0.25rem 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--text-secondary);
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border-subtle);
-  border-radius: 6px;
-  transition: all 0.2s ease;
-}
-
-.tech-tag:hover {
-  color: var(--accent-primary);
-  border-color: var(--border-accent);
-}
-
-/* ==========================================
-   SCROLLBAR MINIMALISTE
-   ========================================== */
-
-::-webkit-scrollbar {
-  width: 6px;
-  background: var(--bg-secondary);
-}
-
-::-webkit-scrollbar-track {
-  background: var(--bg-secondary);
-}
-
-::-webkit-scrollbar-thumb {
-  background: var(--bg-elevated);
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
-}
-
-.scrollbar-hide {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-
-/* ==========================================
-   ANIMATIONS SUBTILES
-   ========================================== */
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes pulse-subtle {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.7;
-  }
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-@keyframes glow-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
-  }
-  50% {
-    box-shadow: 0 0 40px rgba(16, 185, 129, 0.4);
-  }
-}
-
-.animate-fade-in {
-  animation: fadeIn 0.6s ease-out;
-}
-
-.animate-slide-up {
-  animation: slideUp 0.6s ease-out;
-}
-
-.animate-shimmer {
-  background: linear-gradient(
-    90deg,
-    var(--bg-tertiary) 0%,
-    var(--bg-elevated) 50%,
-    var(--bg-tertiary) 100%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 2s infinite;
-}
-
-.animate-float {
-  animation: float 3s ease-in-out infinite;
-}
-
-.animate-glow {
-  animation: glow-pulse 2s ease-in-out infinite;
-}
-
-/* ==========================================
-   EFFETS INTERACTIFS AVANCÉS
-   ========================================== */
-
-/* Glassmorphism */
-.glass {
-  background: rgba(20, 20, 20, 0.7);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--border-subtle);
-}
-
-/* Hover reveal effect */
-.hover-reveal {
-  position: relative;
-  overflow: hidden;
-}
-
-.hover-reveal::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(16, 185, 129, 0.1),
-    transparent
-  );
-  transition: left 0.5s ease;
-}
-
-.hover-reveal:hover::before {
-  left: 100%;
-}
-
-/* Magnetic hover effect base styles */
-.magnetic {
-  transition: transform 0.3s cubic-bezier(0.33, 1, 0.68, 1);
-}
-
-/* Perspective for 3D transforms */
-.perspective-1000 {
-  perspective: 1000px;
-}
-
-/* Smooth transform */
-.transform-gpu {
-  transform: translateZ(0);
-  will-change: transform;
-}
-
-/* Text gradient */
-.text-gradient {
-  background: linear-gradient(135deg, var(--accent-primary), #06b6d4);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* Border gradient */
-.border-gradient {
-  position: relative;
-  background: var(--bg-secondary);
-  border-radius: 16px;
-}
-
-.border-gradient::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  padding: 1px;
-  background: linear-gradient(135deg, var(--accent-primary), #06b6d4);
-  border-radius: inherit;
-  mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  -webkit-mask-composite: xor;
-  pointer-events: none;
-}
-
-/* Noise overlay */
-.noise-overlay {
-  position: relative;
-}
-
-.noise-overlay::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  opacity: 0.05;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-}
-
-/* ==========================================
-   FOCUS STATES ACCESSIBLES
-   ========================================== */
 
 :focus-visible {
-  outline: 2px solid var(--accent-primary);
-  outline-offset: 2px;
+  outline: 2px solid var(--color-violette);
+  outline-offset: 3px;
 }
 
-button:focus-visible,
-a:focus-visible {
-  outline: 2px solid var(--accent-primary);
-  outline-offset: 2px;
+.on-dark :focus-visible {
+  outline-color: var(--color-brique);
 }
 
 /* ==========================================
-   RESPONSIVE UTILITIES
+   TYPOGRAPHIE
    ========================================== */
 
-@media (max-width: 768px) {
-  .container-narrow {
-    padding: 0 1rem;
+.display {
+  font-weight: 700;
+  font-variation-settings: 'wdth' 78;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+
+.heading {
+  font-weight: 700;
+  font-variation-settings: 'wdth' 85;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+/* ==========================================
+   BOUTONS
+   ========================================== */
+
+/* Dans la couche components : les utilitaires Tailwind peuvent les ajuster */
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1.4rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1.2;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease,
+      border-color 0.15s ease;
   }
 
-  .section-title {
-    font-size: clamp(1.75rem, 8vw, 2.5rem);
+  .btn-ink {
+    background: var(--color-ink);
+    color: var(--color-paper);
   }
 
-  .btn-primary,
-  .btn-secondary {
-    padding: 0.75rem 1.25rem;
-    font-size: 0.875rem;
-    width: 100%;
+  .btn-ink:hover {
+    background: var(--color-violette);
   }
 
-  .btn-primary:hover,
-  .btn-secondary:hover {
+  .btn-outline {
+    border: 1.5px solid var(--color-ink);
+    color: var(--color-ink);
+  }
+
+  .btn-outline:hover {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .btn-brique {
+    background: var(--color-brique);
+    color: var(--color-ink);
+  }
+
+  .btn-brique:hover {
+    background: var(--color-paper);
+  }
+
+  /* Bouton secondaire sur fond sombre */
+  .btn-ghost-light {
+    border: 1.5px solid rgb(246 243 248 / 0.35);
+    color: var(--color-paper);
+  }
+
+  .btn-ghost-light:hover {
+    border-color: var(--color-paper);
+    background: rgb(246 243 248 / 0.08);
+  }
+}
+
+/* ==========================================
+   MUR DE BRIQUES (hero)
+   ========================================== */
+
+.brick-row {
+  animation: lay-brick 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+@keyframes lay-brick {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================
+   ÉTIQUETTE DE PRIX (hero) : accrochée à un clou, elle se balance au chargement
+   ========================================== */
+
+.price-tag {
+  transform-origin: 50% -2.5rem;
+  rotate: -6deg;
+}
+
+@media (min-width: 768px) {
+  .price-tag {
+    animation: tag-swing 2.4s 0.9s cubic-bezier(0.3, 0.6, 0.4, 1) both;
+  }
+
+  /* La ficelle et le clou */
+  .price-tag::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -2.5rem;
+    width: 2px;
+    height: 3.4rem;
+    background: var(--color-ink);
+    opacity: 0.7;
+    translate: -50% 0;
+  }
+
+  .price-tag::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -2.85rem;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 999px;
+    background: var(--color-ink);
+    translate: -50% 0;
+  }
+
+  .price-tag-body {
+    transform-origin: 50% 1.2rem;
+  }
+
+  .price-tag:hover .price-tag-body {
+    animation: tag-nudge 0.9s ease-out;
+  }
+}
+
+@keyframes tag-swing {
+  0% {
+    rotate: -28deg;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  30% {
+    rotate: 12deg;
+  }
+  50% {
+    rotate: -12deg;
+  }
+  68% {
+    rotate: 2deg;
+  }
+  84% {
+    rotate: -8deg;
+  }
+  100% {
+    rotate: -6deg;
+  }
+}
+
+@keyframes tag-nudge {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  35% {
+    rotate: 8deg;
+  }
+  70% {
+    rotate: -4deg;
+  }
+}
+
+/* ==========================================
+   VITRINE : les tours de briques se montent rangée par rangée
+   ========================================== */
+
+.towers.is-waiting .tower-row,
+.towers.is-waiting .tower-price {
+  opacity: 0;
+}
+
+.towers.is-built .tower-row {
+  animation: lay-brick 0.4s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.towers.is-built .tower-price {
+  animation: price-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+
+@keyframes price-pop {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.85);
+  }
+  to {
+    opacity: 1;
     transform: none;
   }
 }
 
-/* Hide custom cursor on touch devices */
-@media (pointer: coarse) {
-  * {
-    cursor: auto !important;
+/* ==========================================
+   ASSISTANT : indicateur d'écriture
+   ========================================== */
+
+.typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  height: 1.8em;
+}
+
+.typing-dots span {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 9999px;
+  background: var(--color-muted);
+  animation: typing-dot 1.2s ease-in-out infinite;
+}
+
+.typing-dots span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.typing-dots span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes typing-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-0.25rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .brick-row,
+  .price-tag,
+  .price-tag:hover .price-tag-body {
+    animation: none;
+  }
+
+  .typing-dots span {
+    animation-duration: 2.4s;
+    transform: none !important;
   }
 }

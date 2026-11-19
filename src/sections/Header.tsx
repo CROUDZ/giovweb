@@ -1,226 +1,108 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { m, AnimatePresence } from 'framer-motion';
-import { cn, scrollToSection } from '@/lib/utils';
-import { AnimatedMenuIcon } from '@/components/AnimatedMenuIcon';
-import { useCursor } from '@/contexts/CursorContext';
-
-// Icône de souris pour le toggle
-const MouseIcon = ({ enabled }: { enabled: boolean }) => (
-  <svg
-    width="20"
-    height="20"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={cn(
-      'transition-opacity duration-200',
-      enabled ? 'opacity-100' : 'opacity-50'
-    )}
-  >
-    <rect x="6" y="3" width="12" height="18" rx="6" />
-    <line x1="12" y1="7" x2="12" y2="11" />
-    {!enabled && (
-      <line
-        x1="4"
-        y1="4"
-        x2="20"
-        y2="20"
-        strokeWidth="2.5"
-        className="stroke-accent-primary"
-      />
-    )}
-  </svg>
-);
-
-const navItems = [
-  { id: 'accueil', label: 'Accueil' },
-  { id: 'a-propos', label: 'À propos' },
-  { id: 'competences', label: 'Compétences' },
-  { id: 'projects', label: 'Projets' },
-  { id: 'contact', label: 'Contact' },
-];
+import { useEffect, useState } from 'react';
+import { navItems } from '@/lib/navigation';
 
 const Header = () => {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState('accueil');
-  const { isCustomCursorEnabled, toggleCustomCursor } = useCursor();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-
-      const sections = navItems.map((item) => document.getElementById(item.id));
-      const scrollPosition = window.scrollY + 100;
-
-      sections.forEach((section, index) => {
-        if (section) {
-          const sectionTop = section.offsetTop;
-          const sectionHeight = section.offsetHeight;
-          if (
-            scrollPosition >= sectionTop &&
-            scrollPosition < sectionTop + sectionHeight
-          ) {
-            setActiveSection(navItems[index].id);
-          }
-        }
-      });
+    if (!menuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
     };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const handleNavClick = (sectionId: string): void => {
-    setMobileMenuOpen(false);
-    scrollToSection(sectionId);
-  };
+  const close = () => setMenuOpen(false);
 
   return (
-    <m.header
-      initial={{ y: -100, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5, ease: 'easeOut' }}
-      className={cn(
-        'fixed w-full z-50 transition-all duration-500',
-        isScrolled
-          ? 'py-3 bg-bg-primary/80 backdrop-blur-xl border-b border-border-subtle'
-          : 'py-5 bg-transparent border-b border-transparent'
-      )}
-    >
-      <div className="container-narrow flex justify-between items-center">
-        {/* Logo */}
-        <m.button
-          onClick={() => handleNavClick('accueil')}
-          className="flex items-center gap-3 cursor-pointer"
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-        >
-          <div className="w-10 h-10 rounded-lg flex items-center justify-center font-bold text-sm text-bg-primary bg-[radial-gradient(circle,_var(--color-logo-centre),_var(--color-logo-side))]">
-            GW
-          </div>
-          <span className="text-lg font-semibold tracking-tight hidden sm:block text-text-primary">
-            Giovanni
-          </span>
-        </m.button>
+    <header className="sticky top-0 z-50 bg-paper/90 backdrop-blur border-b border-line">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between">
+        <a href="#accueil" className="heading text-2xl" onClick={close}>
+          Giovanni
+        </a>
 
-        {/* Navigation Desktop */}
-        <nav className="hidden md:flex items-center gap-1" role="navigation">
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => handleNavClick(item.id)}
-              className={cn(
-                'relative px-4 py-2 text-sm font-medium rounded-lg transition-all duration-200 cursor-pointer',
-                activeSection === item.id
-                  ? 'text-accent-primary'
-                  : 'text-text-secondary hover:text-text-primary'
-              )}
-            >
-              {item.label}
-              {activeSection === item.id && (
-                <m.div
-                  layoutId="activeSection"
-                  className="absolute inset-0 rounded-lg -z-10 bg-accent-muted"
-                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                />
-              )}
-            </button>
-          ))}
+        <nav aria-label="Navigation principale" className="hidden md:block">
+          <ul className="flex items-center gap-8">
+            {navItems.map((item) => (
+              <li key={item.href}>
+                <a
+                  href={item.href}
+                  className="text-base text-muted hover:text-ink transition-colors"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+            <li>
+              <a href="#contact" className="btn btn-ink">
+                Devis gratuit
+              </a>
+            </li>
+          </ul>
         </nav>
 
-        {/* Bouton toggle curseur + CTA Desktop */}
-        <div className="hidden md:flex items-center gap-3">
-          <m.button
-            onClick={toggleCustomCursor}
-            aria-label={
-              isCustomCursorEnabled
-                ? 'Désactiver le curseur personnalisé'
-                : 'Activer le curseur personnalisé'
-            }
-            className="p-2 rounded-lg cursor-pointer transition-colors duration-200 bg-bg-elevated border border-border-subtle text-text-secondary hover:text-accent-primary"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            title={
-              isCustomCursorEnabled
-                ? 'Désactiver le curseur personnalisé'
-                : 'Activer le curseur personnalisé'
-            }
-          >
-            <MouseIcon enabled={isCustomCursorEnabled} />
-          </m.button>
-
-          <m.button
-            onClick={() => handleNavClick('contact')}
-            className="btn-primary text-sm cursor-pointer"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-          >
-            Discutons
-          </m.button>
-        </div>
-
-        {/* Menu Mobile */}
         <button
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          aria-label={mobileMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
-          aria-expanded={mobileMenuOpen}
-          className="md:hidden p-2 rounded-lg cursor-pointer bg-bg-elevated border border-border-subtle"
+          type="button"
+          className="md:hidden -mr-2 p-2"
+          aria-expanded={menuOpen}
+          aria-controls="menu-mobile"
+          aria-label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+          onClick={() => setMenuOpen((open) => !open)}
         >
-          <AnimatedMenuIcon open={mobileMenuOpen} className="w-5 h-5" />
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            {menuOpen ? (
+              <path d="M6 6l12 12M18 6L6 18" />
+            ) : (
+              <path d="M4 8h16M4 16h16" />
+            )}
+          </svg>
         </button>
       </div>
 
-      {/* Menu Mobile Overlay */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <m.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.2 }}
-            className="md:hidden absolute top-full left-0 right-0 p-4 bg-bg-primary/95 backdrop-blur-xl border-b border-border-subtle"
-          >
-            <nav className="flex flex-col gap-1">
-              {navItems.map((item, index) => (
-                <m.button
-                  key={item.id}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.05 }}
-                  onClick={() => handleNavClick(item.id)}
-                  className={cn(
-                    'w-full text-left px-4 py-3 rounded-lg font-medium transition-all cursor-pointer',
-                    activeSection === item.id
-                      ? 'text-accent-primary bg-accent-muted'
-                      : 'text-text-secondary bg-transparent'
-                  )}
+      {menuOpen && (
+        <nav
+          id="menu-mobile"
+          aria-label="Navigation principale"
+          className="md:hidden border-t border-line bg-paper"
+        >
+          <ul className="px-4 py-4 flex flex-col gap-1">
+            {navItems.map((item) => (
+              <li key={item.href}>
+                <a
+                  href={item.href}
+                  onClick={close}
+                  className="block py-3 text-lg"
                 >
                   {item.label}
-                </m.button>
-              ))}
-              <m.button
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: navItems.length * 0.05 }}
-                onClick={() => handleNavClick('contact')}
-                className="btn-primary mt-2 w-full cursor-pointer"
+                </a>
+              </li>
+            ))}
+            <li className="pt-2">
+              <a
+                href="#contact"
+                onClick={close}
+                className="btn btn-ink w-full"
               >
-                Discutons
-              </m.button>
-            </nav>
-          </m.div>
-        )}
-      </AnimatePresence>
-    </m.header>
+                Devis gratuit
+              </a>
+            </li>
+          </ul>
+        </nav>
+      )}
+    </header>
   );
 };
-
-Header.displayName = 'Header';
 
 export default Header;

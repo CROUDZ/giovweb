@@ -1,7 +1,7 @@
 export const metadata = {
   title: 'Giovanni Dev | Développeur Web & IA',
   description:
-    'Développeur web freelance spécialisé Next.js et React, créateur de sites web modernes, applications IA et solutions digitales sur mesure. Basé en France, disponible pour vos projets.',
+    'Giovanni, développeur web indépendant à Toulouse. Sites vitrines, boutiques, applications et IA : un travail soigné, livré en quelques jours. Un site comme celui-ci : 30 €. Devis gratuit, réponse dans la journée.',
   keywords: [
     'développeur web freelance',
     'créateur de site web',
@@ -29,7 +29,7 @@ export const metadata = {
     url: 'https://giovweb.com',
     title: 'Giovanni Dev | Développeur Web & IA',
     description:
-      'Développeur web freelance spécialisé Next.js et React, créateur de sites web modernes, applications IA et solutions digitales sur mesure. Basé en France, disponible pour vos projets.',
+      'Giovanni, développeur web indépendant à Toulouse. Sites vitrines, boutiques, applications et IA : un travail soigné, livré en quelques jours. Un site comme celui-ci : 30 €. Devis gratuit, réponse dans la journée.',
     siteName: 'Giovanni Dev | Développeur Web & IA',
     images: [
       {
@@ -68,7 +68,7 @@ export const metadata = {
   },
   appleWebApp: {
     title: 'Giovanni Dev | Développeur Web & IA',
-    statusBarStyle: 'black-translucent',
+    statusBarStyle: 'default',
     capable: true,
   },
   manifest: '/site.webmanifest',

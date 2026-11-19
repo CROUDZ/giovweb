@@ -1,67 +1,40 @@
-'use client';
+import { navItems } from '@/lib/navigation';
 
-import React, { useCallback } from 'react';
-import { scrollToSection } from '@/lib/utils';
-
-const navItems = [
-  { id: 'accueil', label: 'Accueil' },
-  { id: 'a-propos', label: 'À propos' },
-  { id: 'competences', label: 'Compétences' },
-  { id: 'projects', label: 'Projets' },
-  { id: 'contact', label: 'Contact' },
-];
-
-const Footer: React.FC = React.memo(() => {
-  const handleClick = useCallback((id: string) => {
-    scrollToSection(id);
-  }, []);
-
-  return (
-    <footer className="py-12 bg-bg-secondary border-t border-border-subtle">
-      <div className="container-narrow">
-        {/* Top section */}
-        <div className="flex flex-col md:flex-row justify-between items-center gap-8 mb-8">
-          {/* Logo */}
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg flex items-center justify-center font-bold text-sm bg-[radial-gradient(circle,_var(--color-logo-centre),_var(--color-logo-side))] text-bg-primary">
-              GW
-            </div>
-            <span className="text-lg font-semibold text-text-primary">
-              Giovanni
-            </span>
-          </div>
-
-          {/* Navigation */}
-          <nav className="flex flex-wrap justify-center gap-6">
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => handleClick(item.id)}
-                className="text-sm transition-colors cursor-pointer text-text-muted hover:text-text-primary"
-              >
+const Footer = () => (
+  <footer className="on-dark bg-ink text-paper/70">
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-14 flex flex-col gap-6 md:flex-row md:items-center md:justify-between border-b border-white/10">
+      <p className="heading text-3xl md:text-4xl text-paper">
+        Votre site peut être en ligne la semaine prochaine.
+      </p>
+      <a href="#contact" className="btn btn-brique shrink-0">
+        Recevoir mon devis gratuit
+      </a>
+    </div>
+    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between text-base">
+      <p>© {new Date().getFullYear()} Giovanni, développeur web à Toulouse</p>
+      <nav aria-label="Pied de page">
+        <ul className="flex flex-wrap gap-6">
+          {navItems.map((item) => (
+            <li key={item.href}>
+              <a href={item.href} className="hover:text-paper">
                 {item.label}
-              </button>
-            ))}
-          </nav>
-        </div>
-
-        {/* Divider */}
-        <div className="divider mb-8" />
-
-        {/* Bottom section */}
-        <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-center md:text-left">
-          <p className="text-sm text-text-muted">
-            © {new Date().getFullYear()} Giovanni. Tous droits réservés.
-          </p>
-          <p className="text-sm text-text-muted">
-            Conçu avec passion à Toulouse 🇫🇷
-          </p>
-        </div>
-      </div>
-    </footer>
-  );
-});
-
-Footer.displayName = 'Footer';
+              </a>
+            </li>
+          ))}
+          <li>
+            <a
+              href="https://github.com/CROUDZ"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-paper"
+            >
+              GitHub
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+);
 
 export default Footer;
