@@ -50,8 +50,8 @@ export default async function ProjectPage({ params }: Params) {
         <p>{project.tagline}</p>
       </PageIntro>
 
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-16 md:py-20 grid gap-14 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
-        <div className="space-y-16 min-w-0">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12 md:py-20 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
+        <div className="space-y-12 md:space-y-16 min-w-0">
           <Section title="Contexte">
             <Paragraphs items={project.context} />
           </Section>
@@ -117,10 +117,10 @@ export default async function ProjectPage({ params }: Params) {
 
         <aside
           aria-label="Fiche du projet"
-          className="lg:sticky lg:top-24 lg:self-start"
+          className="order-first lg:order-none lg:sticky lg:top-24 lg:self-start"
         >
-          <dl className="rounded-2xl border border-line bg-white p-6 space-y-4 text-base">
-            <Fact label="Statut">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-4 rounded-2xl border border-line bg-white p-5 text-base sm:p-6 lg:block lg:space-y-4">
+            <Fact label="Statut" wide>
               <span className="font-semibold">
                 {STATUS_LABELS[project.status]}
               </span>
@@ -134,9 +134,11 @@ export default async function ProjectPage({ params }: Params) {
               </Fact>
             )}
             <Fact label="Période">{project.period}</Fact>
-            <Fact label="Technique">{project.stack.join(', ')}</Fact>
+            <Fact label="Technique" wide>
+              {project.stack.join(', ')}
+            </Fact>
             {project.links.length > 0 && (
-              <Fact label="Liens">
+              <Fact label="Liens" wide>
                 <ul className="space-y-2">
                   {project.links.map((link) => (
                     <li key={link.label}>
@@ -166,15 +168,18 @@ export default async function ProjectPage({ params }: Params) {
 
       <nav
         aria-label="Étude de cas suivante"
-        className="mx-auto max-w-6xl px-4 sm:px-6 pb-20 flex flex-wrap items-center justify-between gap-4"
+        className="mx-auto max-w-6xl px-4 sm:px-6 pb-14 md:pb-20 flex flex-col-reverse items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between"
       >
         <Link
           href="/projets"
-          className="font-semibold text-violette underline underline-offset-4 hover:text-ink"
+          className="py-2 text-center font-semibold text-violette underline underline-offset-4 hover:text-ink sm:text-left"
         >
           Tous les projets
         </Link>
-        <Link href={`/projets/${next.slug}`} className="btn btn-outline">
+        <Link
+          href={`/projets/${next.slug}`}
+          className="btn btn-outline w-full sm:w-auto"
+        >
           Projet suivant&nbsp;: {next.name}
         </Link>
       </nav>
@@ -191,7 +196,9 @@ function Section({
 }) {
   return (
     <section>
-      <h2 className="heading text-[clamp(1.75rem,4vw,2.5rem)] mb-6">{title}</h2>
+      <h2 className="heading text-[clamp(1.75rem,4vw,2.5rem)] mb-4 md:mb-6">
+        {title}
+      </h2>
       {children}
     </section>
   );
@@ -260,13 +267,16 @@ function RoleCard({
 
 function Fact({
   label,
+  wide = false,
   children,
 }: {
   label: string;
+  // Sur toute la largeur de la fiche en mobile (contenu long)
+  wide?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <div>
+    <div className={wide ? 'col-span-2' : undefined}>
       <dt className="text-sm font-semibold text-muted">{label}</dt>
       <dd className="mt-1">{children}</dd>
     </div>

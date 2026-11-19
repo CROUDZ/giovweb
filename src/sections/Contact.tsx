@@ -247,7 +247,7 @@ const Contact: React.FC = () => {
       className="on-dark bg-violette text-paper"
       aria-labelledby="contact-title"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-20 md:py-28 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:grid-rows-[auto_1fr] lg:gap-x-20 lg:gap-y-10">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-14 md:py-28 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:grid-rows-[auto_1fr] lg:gap-x-20 lg:gap-y-10">
         <div className="lg:col-start-1 lg:row-start-1">
           <h2
             id="contact-title"
@@ -377,20 +377,23 @@ const Contact: React.FC = () => {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="btn btn-brique disabled:opacity-60"
+                className="btn btn-brique w-full sm:w-auto disabled:opacity-60"
               >
                 {isSubmitting
                   ? 'Envoi en cours…'
                   : 'Recevoir mon devis gratuit'}
               </button>
-              <p className="mt-2 text-base text-paper/85">
+              <p className="mt-2 text-base text-paper/85 text-center sm:text-left">
                 Réponse dans la journée, par e-mail.
               </p>
             </div>
-            <div ref={widgetRef} />
+            <div ref={widgetRef} className="empty:hidden" />
           </div>
 
-          <p role="status" className="text-brique font-medium min-h-[1.6em]">
+          <p
+            role="status"
+            className="text-brique font-medium empty:mb-0 empty:-mt-3"
+          >
             {successMessage}
           </p>
 

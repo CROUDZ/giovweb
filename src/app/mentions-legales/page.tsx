@@ -35,7 +35,7 @@ export default function MentionsLegales() {
         title="Mentions légales et confidentialité"
       />
 
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-16 md:py-20 space-y-14">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12 md:py-20 space-y-14">
         <Block title="Éditeur du site">
           <p>Giovanni, développeur web indépendant, Toulouse.</p>
           <Text>

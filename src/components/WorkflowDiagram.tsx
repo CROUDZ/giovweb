@@ -38,42 +38,71 @@ export const workflowSteps = [
 export default function WorkflowDiagram() {
   return (
     <figure>
-      <ol className="grid gap-3 lg:grid-cols-6 lg:gap-0">
+      {/* Mobile : une frise verticale compacte. Grand écran : six cartes reliées par des flèches. */}
+      <ol className="grid lg:grid-cols-6">
         {workflowSteps.map((step, index) => {
           const isAi = step.who === 'L’IA';
           const last = index === workflowSteps.length - 1;
           return (
-            <li key={step.name} className="relative flex lg:flex-col">
-              <div
+            <li
+              key={step.name}
+              className="relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 pb-7 last:pb-0 lg:flex lg:flex-col lg:pb-0"
+            >
+              {/* Pastille numérotée et trait de la frise (mobile) */}
+              <span
+                aria-hidden="true"
                 className={cn(
-                  'flex-1 rounded-2xl border-2 p-4 lg:mr-6',
+                  'relative z-10 grid size-10 place-items-center rounded-full border-2 font-semibold tabular-nums lg:hidden',
                   isAi
-                    ? 'border-dashed border-violette bg-paper'
-                    : 'border-ink bg-white'
+                    ? 'border-dashed border-violette bg-paper text-violette'
+                    : 'border-ink bg-ink text-paper'
                 )}
               >
-                <p className="text-sm font-semibold text-muted tabular-nums">
+                {index + 1}
+              </span>
+              {!last && (
+                <span
+                  aria-hidden="true"
+                  className="absolute left-[1.2rem] top-10 bottom-0 w-0.5 bg-line lg:hidden"
+                />
+              )}
+
+              <div
+                className={cn(
+                  'pt-1.5 lg:flex-1 lg:rounded-2xl lg:border-2 lg:p-4 lg:mr-6',
+                  isAi
+                    ? 'lg:border-dashed lg:border-violette lg:bg-paper'
+                    : 'lg:border-ink lg:bg-white'
+                )}
+              >
+                <p className="hidden text-sm font-semibold text-muted tabular-nums lg:block">
                   Étape {index + 1}
                 </p>
-                <p className="heading text-xl mt-1">{step.name}</p>
-                <p
-                  className={cn(
-                    'mt-2 inline-block rounded-full px-2.5 py-0.5 text-sm font-semibold',
-                    isAi ? 'bg-violette text-paper' : 'bg-ink text-paper'
-                  )}
-                >
-                  {step.who}
+                <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1 lg:block">
+                  <span className="heading text-xl lg:mt-1 lg:block">
+                    {step.name}
+                  </span>
+                  <span
+                    className={cn(
+                      'inline-block rounded-full px-2.5 py-0.5 text-sm font-semibold lg:mt-2',
+                      isAi ? 'bg-violette text-paper' : 'bg-ink text-paper'
+                    )}
+                  >
+                    {step.who}
+                  </span>
                 </p>
-                <p className="mt-3 text-base leading-relaxed">{step.text}</p>
+                <p className="mt-1.5 text-base leading-relaxed lg:mt-3">
+                  {step.text}
+                </p>
               </div>
               {!last && (
                 <span
                   aria-hidden="true"
-                  className="absolute left-8 -bottom-3 text-violette lg:left-auto lg:bottom-auto lg:right-0 lg:top-1/2 lg:-translate-y-1/2"
+                  className="absolute right-0 top-1/2 hidden -translate-y-1/2 text-violette lg:block"
                 >
                   <svg
                     viewBox="0 0 24 24"
-                    className="size-5 rotate-90 lg:rotate-0"
+                    className="size-5"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="2.5"
@@ -88,7 +117,7 @@ export default function WorkflowDiagram() {
           );
         })}
       </ol>
-      <figcaption className="mt-5 max-w-[70ch] text-base text-muted">
+      <figcaption className="mt-6 max-w-[70ch] text-base text-muted">
         Si une relecture, un test ou l’audit révèle un problème, la tâche repart
         à l’étape de spécification ou de génération. Rien n’est mis en ligne
         tant que toutes les étapes ne sont pas passées.

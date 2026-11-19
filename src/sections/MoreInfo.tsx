@@ -18,7 +18,17 @@ const links = [
 
 const MoreInfo = () => {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const detailsRef = useRef<HTMLUListElement>(null);
   const current = tiers.find((tier) => tier.current);
+
+  // Les prix en détail sont repliés sur mobile (la liste est longue), et
+  // tous dépliés dès qu'il y a la place de les afficher en grille
+  useEffect(() => {
+    if (!window.matchMedia('(min-width: 640px)').matches) return;
+    detailsRef.current
+      ?.querySelectorAll('details')
+      .forEach((details) => (details.open = true));
+  }, []);
 
   // La vidéo ne se charge et ne tourne que lorsqu'elle est visible
   useEffect(() => {
@@ -46,7 +56,7 @@ const MoreInfo = () => {
       className="on-dark bg-ink text-paper"
       aria-labelledby="en-savoir-plus-title"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-20 md:py-28">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-14 md:py-28">
         <h2
           id="en-savoir-plus-title"
           className="heading text-[clamp(2.25rem,5vw,3.75rem)]"
@@ -54,12 +64,13 @@ const MoreInfo = () => {
           En savoir plus
         </h2>
         <nav aria-label="Sections détaillées" className="mt-6">
-          <ul className="flex flex-wrap gap-2">
+          {/* Une seule ligne qui défile sur mobile, plusieurs lignes ensuite */}
+          <ul className="no-scrollbar -mx-4 px-4 flex gap-2 overflow-x-auto sm:mx-0 sm:px-0 sm:flex-wrap sm:overflow-visible">
             {links.map((link) => (
               <li key={link.href}>
                 <a
                   href={link.href}
-                  className="inline-block rounded-full border border-white/20 px-4 py-2 text-base hover:border-brique hover:text-brique transition-colors"
+                  className="inline-block whitespace-nowrap rounded-full border border-white/25 px-4 py-2 text-base hover:border-brique hover:text-brique transition-colors"
                 >
                   {link.label}
                 </a>
@@ -69,7 +80,7 @@ const MoreInfo = () => {
         </nav>
 
         {/* Ce site, en vidéo */}
-        <div className="mt-16 md:mt-20 grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center lg:gap-16">
+        <div className="mt-10 md:mt-20 grid grid-cols-[minmax(0,1fr)] gap-8 md:gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center lg:gap-16">
           <div className="rounded-xl overflow-hidden border border-white/15 bg-ink-soft shadow-[0_30px_80px_-30px_rgba(239,164,143,0.35)]">
             <video
               ref={videoRef}
@@ -94,7 +105,9 @@ const MoreInfo = () => {
 
           <div>
             <h3 className="display text-[clamp(2.25rem,5vw,4rem)] text-brique max-w-[12ch]">
-              Une page comme celle-ci&nbsp;: {current?.price ?? 30}&nbsp;€
+              Une page comme{' '}
+              <span className="whitespace-nowrap">celle-ci&nbsp;:</span>{' '}
+              {current?.price ?? 30}&nbsp;€
             </h3>
             <p className="mt-6 leading-relaxed text-paper/90 max-w-[44ch]">
               Le design sur mesure, la version mobile, le formulaire de contact
@@ -110,7 +123,7 @@ const MoreInfo = () => {
               <button
                 type="button"
                 onClick={() => chooseTier(current)}
-                className="btn btn-brique mt-8"
+                className="btn btn-brique mt-8 w-full sm:w-auto"
               >
                 Je veux le même
               </button>
@@ -121,39 +134,67 @@ const MoreInfo = () => {
         {/* Les prix en détail */}
         <div
           id="prix-detail"
-          className="mt-20 md:mt-28 scroll-mt-[4.5rem] border-t border-white/10 pt-12"
+          className="mt-14 md:mt-28 scroll-mt-[4.5rem] border-t border-white/10 pt-10 md:pt-12"
         >
           <h3 className="heading text-3xl md:text-4xl">Les prix en détail</h3>
 
-          <ul className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-12">
+          <ul
+            ref={detailsRef}
+            className="mt-6 sm:mt-10 grid sm:gap-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-12"
+          >
             {tiers.map((tier) => (
               <li key={tier.id}>
-                <p className="flex items-baseline justify-between gap-3 border-b border-brique/50 pb-3">
-                  <span className="heading text-2xl">{tier.level}</span>
-                  <span className="heading text-2xl text-brique">
-                    {tier.price}&nbsp;€
-                  </span>
-                </p>
-                <p className="mt-4 text-base leading-relaxed text-paper/85">
-                  {tier.summary}
-                </p>
-                <p className="mt-4 text-base font-semibold">Typiquement</p>
-                <ul className="mt-2 space-y-1.5 text-base text-paper/85">
-                  {tier.includes.map((item) => (
-                    <li key={item} className="flex gap-2.5">
-                      <span
-                        className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-brique"
+                <details className="group border-b border-white/10 sm:border-0">
+                  <summary
+                    // En grille, tout reste déplié : pas de repli au clic
+                    onClick={(e) => {
+                      if (window.matchMedia('(min-width: 640px)').matches)
+                        e.preventDefault();
+                    }}
+                    className="flex cursor-pointer items-baseline justify-between gap-3 py-4 sm:cursor-default sm:border-b sm:border-brique/50 sm:pt-0 sm:pb-3"
+                  >
+                    <span className="heading text-2xl">{tier.level}</span>
+                    <span className="flex items-baseline gap-3">
+                      <span className="heading text-2xl text-brique">
+                        {tier.price}&nbsp;€
+                      </span>
+                      <svg
+                        viewBox="0 0 16 16"
+                        className="chevron size-4 self-center text-paper/80 transition-transform motion-reduce:transition-none sm:hidden"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
                         aria-hidden="true"
-                      />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
+                      >
+                        <path d="M4 6l4 4 4-4" />
+                      </svg>
+                    </span>
+                  </summary>
+                  <div className="pb-6 sm:pb-0">
+                    <p className="sm:mt-4 text-base leading-relaxed text-paper/85">
+                      {tier.summary}
+                    </p>
+                    <p className="mt-4 text-base font-semibold">Typiquement</p>
+                    <ul className="mt-2 space-y-1.5 text-base text-paper/85">
+                      {tier.includes.map((item) => (
+                        <li key={item} className="flex gap-2.5">
+                          <span
+                            className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-brique"
+                            aria-hidden="true"
+                          />
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </details>
               </li>
             ))}
           </ul>
 
-          <div className="mt-14 grid gap-10 md:grid-cols-2 md:gap-16">
+          <div className="mt-10 sm:mt-14 grid gap-10 md:grid-cols-2 md:gap-16">
             <div>
               <h4 className="heading text-2xl text-brique">Des prix types</h4>
               <p className="mt-3 leading-relaxed text-paper/90 max-w-[52ch]">

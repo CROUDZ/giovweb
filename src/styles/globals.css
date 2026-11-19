@@ -23,6 +23,9 @@
 html {
   color-scheme: light;
   scroll-behavior: smooth;
+  /* Pas d'agrandissement automatique du texte en paysage sur iOS */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -30,12 +33,55 @@ html {
 body {
   background: var(--color-paper);
   color: var(--color-ink);
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
   line-height: 1.6;
 }
 
-section[id] {
+@media (min-width: 768px) {
+  body {
+    font-size: 1.125rem;
+  }
+}
+
+section[id],
+[id].scroll-anchor {
   scroll-margin-top: 4.5rem;
+}
+
+/* Titres : des lignes équilibrées, sans mot orphelin sur mobile */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* Paragraphes : évite un mot seul sur la dernière ligne */
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
+/* Carrousels horizontaux : défilement sans barre visible */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Accordéons : pas de triangle natif, un chevron maison */
+summary {
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+details[open] > summary .chevron {
+  rotate: 180deg;
 }
 
 ::selection {
@@ -156,12 +202,14 @@ section[id] {
    ========================================== */
 
 .price-tag {
-  transform-origin: 50% -2.5rem;
-  rotate: -6deg;
+  transform-origin: 50% 50%;
+  rotate: -2deg;
 }
 
 @media (min-width: 768px) {
   .price-tag {
+    transform-origin: 50% -2.5rem;
+    rotate: -6deg;
     animation: tag-swing 2.4s 0.9s cubic-bezier(0.3, 0.6, 0.4, 1) both;
   }
 

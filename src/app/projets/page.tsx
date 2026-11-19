@@ -22,7 +22,7 @@ export default function Projets() {
         </p>
       </PageIntro>
 
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-20 md:py-24">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-14 md:py-24">
         <ul className="grid gap-6 md:grid-cols-2">
           {projects.map((project) => {
             const tier = tiers.find((t) => t.id === project.tierId);

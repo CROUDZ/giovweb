@@ -148,7 +148,7 @@ const Assistant = () => {
       className="bg-white/60 border-t border-line"
       aria-labelledby="assistant-title"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-20 md:py-28 grid gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)] lg:gap-20">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-14 md:py-28 grid gap-8 md:gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)] lg:gap-20">
         <div>
           <h2
             id="assistant-title"
@@ -156,7 +156,7 @@ const Assistant = () => {
           >
             Une question&nbsp;? Demandez à mon assistant
           </h2>
-          <div className="mt-8 space-y-5 max-w-[45ch] leading-relaxed">
+          <div className="mt-6 md:mt-8 space-y-4 md:space-y-5 max-w-[45ch] leading-relaxed">
             <p>
               Cette IA connaît mon parcours, mes services, mes prix de départ et
               mes délais. Elle vous répond tout de suite, à toute heure.
@@ -185,7 +185,7 @@ const Assistant = () => {
             role="log"
             aria-live="polite"
             aria-label="Conversation avec l’assistant"
-            className="h-[26rem] md:h-[30rem] overflow-y-auto p-4 sm:p-6 space-y-4"
+            className="h-[22rem] sm:h-[26rem] md:h-[30rem] overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-4"
           >
             <Bubble role="assistant">{greeting}</Bubble>
 
@@ -257,14 +257,27 @@ const Assistant = () => {
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={handleKeyDown}
                   placeholder="Posez votre question…"
-                  className="flex-1 resize-none rounded-xl border border-line bg-paper px-4 py-3 text-base max-h-32 focus:outline-none focus:border-violette"
+                  className="min-w-0 flex-1 resize-none rounded-xl border border-line bg-paper px-4 py-3 text-base max-h-32 focus:outline-none focus:border-violette"
                 />
+                {/* Sur mobile, une icône : le champ garde la largeur */}
                 <button
                   type="submit"
                   disabled={isLoading || !input.trim()}
-                  className="btn btn-ink disabled:opacity-50"
+                  className="btn btn-ink size-12 shrink-0 p-0 sm:size-auto sm:px-[1.4rem] sm:py-[0.8rem] disabled:opacity-50"
                 >
-                  Envoyer
+                  <svg
+                    viewBox="0 0 20 20"
+                    className="size-5 sm:hidden"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M4 10h12M11 5l5 5-5 5" />
+                  </svg>
+                  <span className="sr-only sm:not-sr-only">Envoyer</span>
                 </button>
               </div>
             )}

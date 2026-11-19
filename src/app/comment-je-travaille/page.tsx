@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import PageShell, { PageIntro } from '@/components/PageShell';
 import WorkflowDiagram from '@/components/WorkflowDiagram';
+import OnThisPage from '@/components/OnThisPage';
 import { Text } from '@/components/Todo';
 import { lighthouse, publicRepos } from '@/content/preuves';
 import { pageMetadata } from '@/lib/seo';
@@ -105,7 +106,7 @@ const clubMeasures = [
 const SectionTitle = ({ id, children }: { id: string; children: string }) => (
   <h2
     id={id}
-    className="heading text-[clamp(2rem,4.5vw,3.25rem)] max-w-[22ch] scroll-mt-24"
+    className="heading text-[clamp(2rem,4.5vw,3.25rem)] max-w-[22ch] scroll-mt-36"
   >
     {children}
   </h2>
@@ -131,33 +132,19 @@ export default function CommentJeTravaille() {
         </p>
       </PageIntro>
 
-      <nav
-        aria-label="Sur cette page"
-        className="border-b border-line bg-white/60"
-      >
-        <ul className="mx-auto max-w-6xl px-4 sm:px-6 py-4 flex flex-wrap gap-x-6 gap-y-2 text-base">
-          {[
-            ['#workflow', 'Le workflow'],
-            ['#delegation', 'Ce que je délègue'],
-            ['#projets-complexes', 'Projets complexes'],
-            ['#securite', 'Sécurité'],
-            ['#qualite', 'Qualité'],
-            ['#vitesse', 'Vitesse'],
-            ['#dependance', 'Sans l’IA'],
-          ].map(([href, label]) => (
-            <li key={href}>
-              <a
-                href={href}
-                className="text-violette underline underline-offset-4 hover:text-ink"
-              >
-                {label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <OnThisPage
+        items={[
+          { id: 'workflow', label: 'Le workflow' },
+          { id: 'delegation', label: 'Ce que je délègue' },
+          { id: 'projets-complexes', label: 'Projets complexes' },
+          { id: 'securite', label: 'Sécurité' },
+          { id: 'qualite', label: 'Qualité' },
+          { id: 'vitesse', label: 'Vitesse' },
+          { id: 'dependance', label: 'Sans l’IA' },
+        ]}
+      />
 
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-20 md:py-24 space-y-24 md:space-y-28">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12 md:py-24 space-y-16 md:space-y-28">
         <section aria-labelledby="workflow">
           <SectionTitle id="workflow">
             Le chemin d’une fonctionnalité

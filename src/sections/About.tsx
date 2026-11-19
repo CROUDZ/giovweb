@@ -30,7 +30,7 @@ const fundamentals = [
 const About = () => (
   <section
     id="parcours"
-    className="mx-auto max-w-6xl px-4 sm:px-6 py-20 md:py-28 grid gap-14 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-20"
+    className="mx-auto max-w-6xl px-4 sm:px-6 py-14 md:py-28 grid gap-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-20"
     aria-labelledby="parcours-title"
   >
     <div>
@@ -74,7 +74,7 @@ const About = () => (
         </p>
       </div>
 
-      <h3 className="heading text-2xl mt-14">Mes fondamentaux</h3>
+      <h3 className="heading text-2xl mt-10 md:mt-14">Mes fondamentaux</h3>
       <ul className="mt-6 space-y-6 max-w-[60ch]">
         {fundamentals.map((item) => (
           <li key={item.title} className="border-l-2 border-violette pl-5">
@@ -134,7 +134,7 @@ const About = () => (
         </figcaption>
       </figure>
 
-      <h3 className="heading text-2xl mt-14">Mes outils</h3>
+      <h3 className="heading text-2xl mt-10 md:mt-14">Mes outils</h3>
       <dl className="mt-6">
         {tools.map((tool) => (
           <div

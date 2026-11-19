@@ -13,7 +13,7 @@ export default function CtaBand({
       className="on-dark bg-violette text-paper"
       aria-labelledby="cta-title"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-16 md:py-20 grid gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-end lg:gap-20">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12 md:py-20 grid gap-8 md:gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-end lg:gap-20">
         <div>
           <h2
             id="cta-title"
@@ -24,7 +24,10 @@ export default function CtaBand({
           <p className="mt-6 max-w-[48ch] leading-relaxed text-paper/90">
             {availability.long} Devis gratuit, réponse dans la journée.
           </p>
-          <Link href={CONTACT_HREF} className="btn btn-brique mt-8">
+          <Link
+            href={CONTACT_HREF}
+            className="btn btn-brique mt-8 w-full sm:w-auto"
+          >
             Recevoir mon devis gratuit
           </Link>
         </div>

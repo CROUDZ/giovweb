@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { tiers, chooseTier, type ShowcaseTier } from '@/lib/showcase';
@@ -23,6 +23,39 @@ const rowsFor = (price: number) =>
 
 const Showcase = () => {
   const chartRef = useRef<HTMLDivElement>(null);
+  const cardsRef = useRef<HTMLUListElement>(null);
+  const [activeCard, setActiveCard] = useState(0);
+
+  // Carrousel mobile : repère la carte visible pour les points de position
+  useEffect(() => {
+    const list = cardsRef.current;
+    if (!list) return;
+    const cards = [...list.children];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveCard(cards.indexOf(entry.target));
+          }
+        }
+      },
+      { root: list, threshold: 0.6 }
+    );
+    cards.forEach((card) => observer.observe(card));
+    return () => observer.disconnect();
+  }, []);
+
+  const showCard = (index: number) => {
+    const card = cardsRef.current?.children[index] as HTMLElement | undefined;
+    const reduce = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    card?.scrollIntoView({
+      behavior: reduce ? 'auto' : 'smooth',
+      block: 'nearest',
+      inline: 'start',
+    });
+  };
 
   // Les tours se construisent quand le graphique arrive à l'écran
   useEffect(() => {
@@ -49,7 +82,7 @@ const Showcase = () => {
       className="on-dark bg-ink text-paper overflow-hidden"
       aria-labelledby="vitrine-title"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-20 md:py-28">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-14 md:py-28">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-end lg:gap-20">
           <h2
             id="vitrine-title"
@@ -67,7 +100,7 @@ const Showcase = () => {
         {/* Graphique : une tour de briques par niveau */}
         <div
           ref={chartRef}
-          className="towers mt-14 md:mt-20 grid grid-cols-5 gap-2 sm:gap-6 items-end border-b-2 border-brique/60"
+          className="towers mt-10 md:mt-20 grid grid-cols-5 gap-2 sm:gap-6 items-end border-b-2 border-brique/60"
           role="img"
           aria-label={`Comparaison des prix types : ${tiers
             .map((tier) => `${tier.level}, ${tier.price} €`)
@@ -79,12 +112,46 @@ const Showcase = () => {
         </div>
 
         {/* Détail de chaque niveau, aligné sous sa tour */}
-        {/* Sur mobile : carrousel horizontal, pour ne pas rallonger la page */}
-        <ul className="mt-6 -mx-4 px-4 flex gap-3 overflow-x-auto snap-x snap-mandatory scroll-px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible lg:grid-cols-5 lg:gap-4">
+        {/* Sur mobile : carrousel horizontal, pour ne pas rallonger la page.
+            « relative » contient les textes sr-only (positionnés en absolu),
+            qui sinon élargissent toute la page. */}
+        <ul
+          ref={cardsRef}
+          aria-label="Les cinq niveaux de prix"
+          className="no-scrollbar relative mt-6 -mx-4 px-4 flex gap-3 overflow-x-auto overscroll-x-contain snap-x snap-mandatory scroll-px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible lg:grid-cols-5 lg:gap-4"
+        >
           {tiers.map((tier) => (
             <TierCard key={tier.id} tier={tier} />
           ))}
         </ul>
+
+        {/* Position dans le carrousel (mobile seulement) */}
+        <div className="mt-4 flex items-center justify-between gap-4 sm:hidden">
+          <p className="text-sm text-paper/80" aria-hidden="true">
+            Glissez pour voir les {tiers.length} niveaux
+          </p>
+          <div className="flex">
+            {tiers.map((tier, index) => (
+              <button
+                key={tier.id}
+                type="button"
+                onClick={() => showCard(index)}
+                aria-label={`Voir le niveau ${tier.level}`}
+                aria-current={index === activeCard ? 'true' : undefined}
+                className="group grid size-8 place-items-center"
+              >
+                <span
+                  className={cn(
+                    'block h-2 rounded-full transition-all motion-reduce:transition-none',
+                    index === activeCard
+                      ? 'w-5 bg-brique'
+                      : 'w-2 bg-paper/40 group-hover:bg-paper/70'
+                  )}
+                />
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -155,7 +222,7 @@ const TierCard = ({ tier }: { tier: ShowcaseTier }) => {
   return (
     <li
       className={cn(
-        'flex flex-col rounded-2xl border p-5 sm:p-6 lg:p-5 w-[80%] shrink-0 snap-start sm:w-auto',
+        'relative flex flex-col rounded-2xl border p-5 sm:p-6 lg:p-5 w-[82%] max-w-[20rem] shrink-0 snap-start sm:w-auto sm:max-w-none',
         tier.current
           ? 'border-brique/70 bg-brique/10'
           : 'border-white/15 bg-ink-soft'
@@ -208,7 +275,7 @@ const TierLinks = ({
     return (
       <a
         href="#accueil"
-        className="text-base font-medium text-center text-brique underline underline-offset-4 hover:text-paper"
+        className="py-2 text-base font-medium text-center text-brique underline underline-offset-4 hover:text-paper"
       >
         Vous êtes dessus
       </a>
@@ -242,7 +309,7 @@ const TierLinks = ({
       )}
       <Link
         href={`/projets/${project.slug}`}
-        className="text-base font-medium text-center text-brique underline underline-offset-4 hover:text-paper"
+        className="py-2 text-base font-medium text-center text-brique underline underline-offset-4 hover:text-paper"
       >
         Lire l’étude de cas
         <span className="sr-only"> : {project.name}</span>
