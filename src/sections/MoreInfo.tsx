@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import Link from 'next/link';
 import { tiers, chooseTier } from '@/lib/showcase';
 
 // Tout le détail, placé après le formulaire de contact pour garder
@@ -11,6 +12,7 @@ const links = [
   { href: '#services', label: 'Services' },
   { href: '#methode', label: 'Méthode' },
   { href: '#parcours', label: 'Parcours et avis' },
+  { href: '/projets', label: 'Études de cas' },
   { href: '#assistant', label: 'Poser une question' },
 ];
 
@@ -92,16 +94,17 @@ const MoreInfo = () => {
 
           <div>
             <h3 className="display text-[clamp(2.25rem,5vw,4rem)] text-brique max-w-[12ch]">
-              Ce site vous coûterait {current?.price ?? 30} €
+              Une page comme celle-ci&nbsp;: {current?.price ?? 30}&nbsp;€
             </h3>
-            <p className="mt-6 leading-relaxed text-paper/80 max-w-[44ch]">
+            <p className="mt-6 leading-relaxed text-paper/90 max-w-[44ch]">
               Le design sur mesure, la version mobile, le formulaire de contact
-              et la mise en ligne. Livré en deux jours environ.
+              et la mise en ligne, comme l’accueil de ce site. Livré en deux
+              jours environ.
             </p>
-            <p className="mt-4 text-base text-paper/70 max-w-[44ch]">
-              En option, comme ici : un assistant IA qui répond à vos clients,
-              des statistiques de visite sans cookies et un tableau de bord
-              privé.
+            <p className="mt-4 text-base text-paper/85 max-w-[44ch]">
+              En option, comme ici&nbsp;: un assistant IA qui répond à vos
+              clients, des statistiques de visite sans cookies et un tableau de
+              bord privé.
             </p>
             {current && (
               <button
@@ -128,14 +131,14 @@ const MoreInfo = () => {
                 <p className="flex items-baseline justify-between gap-3 border-b border-brique/50 pb-3">
                   <span className="heading text-2xl">{tier.level}</span>
                   <span className="heading text-2xl text-brique">
-                    {tier.price} €
+                    {tier.price}&nbsp;€
                   </span>
                 </p>
                 <p className="mt-4 text-base leading-relaxed text-paper/85">
                   {tier.summary}
                 </p>
                 <p className="mt-4 text-base font-semibold">Typiquement</p>
-                <ul className="mt-2 space-y-1.5 text-base text-paper/75">
+                <ul className="mt-2 space-y-1.5 text-base text-paper/85">
                   {tier.includes.map((item) => (
                     <li key={item} className="flex gap-2.5">
                       <span
@@ -153,7 +156,7 @@ const MoreInfo = () => {
           <div className="mt-14 grid gap-10 md:grid-cols-2 md:gap-16">
             <div>
               <h4 className="heading text-2xl text-brique">Des prix types</h4>
-              <p className="mt-3 leading-relaxed text-paper/80 max-w-[52ch]">
+              <p className="mt-3 leading-relaxed text-paper/90 max-w-[52ch]">
                 Le prix dépend de la quantité de travail, pas de votre domaine.
                 Un site de restaurant et un site d’association peuvent coûter
                 exactement pareil, et deux sites du même secteur peuvent avoir
@@ -162,13 +165,20 @@ const MoreInfo = () => {
             </div>
             <div>
               <h4 className="heading text-2xl text-brique">
-                Pourquoi si peu cher ?
+                Pourquoi si peu cher&nbsp;?
               </h4>
-              <p className="mt-3 leading-relaxed text-paper/80 max-w-[52ch]">
-                Je travaille avec l’IA, ce qui me rend beaucoup plus rapide. Je
-                travaille seul, sans intermédiaire à payer. Et je lance mon
-                activité : les premiers clients en profitent. La qualité, elle,
-                ne baisse pas : vous êtes en train de la regarder.
+              <p className="mt-3 leading-relaxed text-paper/90 max-w-[52ch]">
+                Je lance mon activité&nbsp;: les premiers clients profitent de
+                tarifs de lancement. Je travaille seul, sans intermédiaire ni
+                locaux à payer. L’IA me fait gagner du temps sur l’écriture du
+                code, mais elle ne décide de rien&nbsp;: la conception, les
+                tests et la mise en ligne restent mon travail.{' '}
+                <Link
+                  href="/comment-je-travaille"
+                  className="underline underline-offset-4 hover:text-brique"
+                >
+                  Comment je travaille
+                </Link>
               </p>
             </div>
           </div>

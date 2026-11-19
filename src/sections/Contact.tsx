@@ -192,7 +192,7 @@ const Contact: React.FC = () => {
           name: formData.name,
           email: formData.email,
           message: level
-            ? `Niveau souhaité : ${levelText(level)}\n\n${message || '(pas de détail)'}`
+            ? `Niveau souhaité : ${levelText(level)}\n\n${message || '(pas de détail)'}`
             : message,
           website: formData.website,
           turnstileToken,
@@ -433,8 +433,8 @@ const Contact: React.FC = () => {
           </ul>
           <figure className="mt-10 border-l-2 border-brique pl-5 max-w-[40ch]">
             <blockquote className="leading-relaxed">
-              « J’ai eu un site d’une super qualité […] je recommande vivement
-              ce service ! »
+              «&nbsp;J’ai eu un site d’une super qualité […] je recommande
+              vivement ce service&nbsp;!&nbsp;»
             </blockquote>
             <figcaption className="mt-2 text-base text-paper/85">
               <span className="text-brique" aria-label="5 étoiles sur 5">

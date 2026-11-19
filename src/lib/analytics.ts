@@ -133,7 +133,7 @@ export async function recordEvent(
     await mkdir(path.dirname(LOG_FILE), { recursive: true });
     await appendFile(LOG_FILE, `${JSON.stringify(event)}\n`);
   } catch (error) {
-    console.error('Statistiques : écriture du journal impossible :', error);
+    console.error('Statistiques : écriture du journal impossible :', error);
   }
 }
 

@@ -1,4 +1,6 @@
+import Link from 'next/link';
 import BrickWall from './BrickWall';
+import { CONTACT_HREF } from '@/lib/navigation';
 
 const promises = [
   'Réponse dans la journée',
@@ -27,21 +29,22 @@ const Hero = () => (
         id="hero-title"
         className="display text-[clamp(3rem,8vw,6.75rem)] max-w-[10ch] md:max-w-[12ch]"
       >
-        Votre site, prêt en quelques jours.
+        L’IA accélère, je garde le volant.
       </h1>
 
       <p className="mt-8 max-w-xl text-lg md:text-xl leading-relaxed">
-        Giovanni, développeur web à Toulouse. Un travail soigné, livré vite,
-        pour une fraction du prix d’une agence.
+        Giovanni, développeur web à Toulouse. Je conçois, je décide et je
+        teste&nbsp;; l’IA accélère l’écriture du code. Votre site peut être prêt
+        en quelques jours, à des prix de lancement.
       </p>
 
       <div className="mt-10 flex flex-wrap gap-3">
-        <a href="#contact" className="btn btn-ink">
+        <Link href={CONTACT_HREF} className="btn btn-ink">
           Recevoir mon devis gratuit
-        </a>
-        <a href="#vitrine" className="btn btn-outline">
-          Voir les prix
-        </a>
+        </Link>
+        <Link href="/comment-je-travaille" className="btn btn-outline">
+          Comment je travaille
+        </Link>
       </div>
 
       <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-base font-medium">
@@ -69,7 +72,8 @@ const Hero = () => (
   </section>
 );
 
-// Étiquette accrochée au mur : le prix de ce site, en accroche vers la vitrine
+// Étiquette accrochée au mur : le prix d'une page comme celle-ci, en accroche
+// vers la vitrine
 const PriceTag = () => (
   <a
     href="#vitrine"
@@ -80,8 +84,8 @@ const PriceTag = () => (
         className="absolute left-1/2 top-3.5 size-3.5 -translate-x-1/2 rounded-full border-2 border-ink/70 bg-brique group-hover:border-paper/70"
         aria-hidden="true"
       />
-      <span className="block text-base font-medium">Ce site</span>
-      <span className="display block text-6xl mt-1">30 €</span>
+      <span className="block text-base font-medium">Cette page</span>
+      <span className="display block text-6xl mt-1">30&nbsp;€</span>
       <span className="mt-3 block text-base font-semibold text-violette underline underline-offset-4 group-hover:text-brique">
         Voir les prix
       </span>

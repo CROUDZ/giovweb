@@ -51,7 +51,7 @@ export async function logChat(entry: ChatLogEntry) {
       await appendFile(CHAT_LOG_FILE, `${line}\n`);
     });
   } catch (error) {
-    console.error('Chat : écriture du journal impossible :', error);
+    console.error('Chat : écriture du journal impossible :', error);
   }
 }
 

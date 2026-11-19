@@ -14,10 +14,10 @@ const MAX_USER_MESSAGES = 10;
 const MAX_CHARS = 1000;
 
 const suggestions = [
-  'Combien coûte un site vitrine ?',
-  'En combien de temps mon site peut-il être prêt ?',
-  'Quel est le parcours de Giovanni ?',
-  'Pourquoi utilise-t-il l’IA ?',
+  'Combien coûte un site vitrine ?',
+  'En combien de temps mon site peut-il être prêt ?',
+  'Quel est le parcours de Giovanni ?',
+  'Comment Giovanni utilise-t-il l’IA ?',
 ];
 
 const greeting =
@@ -133,7 +133,7 @@ const Assistant = () => {
 
   const continueInForm = () => {
     const questions = userMessages.map((m) => `- ${m.content}`).join('\n');
-    const message = `Bonjour Giovanni, j’ai posé ces questions à votre assistant :\n${questions}\n\nMon projet : `;
+    const message = `Bonjour Giovanni, j’ai posé ces questions à votre assistant :\n${questions}\n\nMon projet : `;
     window.dispatchEvent(
       new CustomEvent(PREFILL_CONTACT_EVENT, {
         detail: message.slice(0, 850),
@@ -154,7 +154,7 @@ const Assistant = () => {
             id="assistant-title"
             className="heading text-[clamp(2.25rem,5vw,3.75rem)] max-w-[14ch]"
           >
-            Une question ? Demandez à mon assistant
+            Une question&nbsp;? Demandez à mon assistant
           </h2>
           <div className="mt-8 space-y-5 max-w-[45ch] leading-relaxed">
             <p>
@@ -162,8 +162,19 @@ const Assistant = () => {
               mes délais. Elle vous répond tout de suite, à toute heure.
             </p>
             <p className="text-muted text-base">
-              Elle peut se tromper et ne fait pas de devis : pour un prix
+              Elle peut se tromper et ne fait pas de devis&nbsp;: pour un prix
               précis, écrivez-moi, c’est gratuit et je réponds dans la journée.
+            </p>
+            <p className="text-muted text-base">
+              Vos questions et ses réponses sont transmises à un fournisseur
+              d’IA et conservées pour que je puisse améliorer l’assistant. N’y
+              écrivez pas d’informations personnelles.{' '}
+              <a
+                href="/mentions-legales#confidentialite"
+                className="underline underline-offset-4 hover:text-ink"
+              >
+                Confidentialité
+              </a>
             </p>
           </div>
         </div>
@@ -293,7 +304,7 @@ const Bubble = ({
       )}
     >
       <span className="sr-only">
-        {role === 'user' ? 'Vous : ' : 'Assistant : '}
+        {role === 'user' ? 'Vous : ' : 'Assistant : '}
       </span>
       {children}
     </p>

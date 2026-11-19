@@ -93,7 +93,8 @@ export default function Dashboard({
           ))}
         </section>
         <p className="mt-3 text-sm text-muted">
-          Sans cookie : un visiteur qui revient un autre jour compte de nouveau.
+          Sans cookie&nbsp;: un visiteur qui revient un autre jour compte de
+          nouveau.
         </p>
 
         <section className={cn(card, 'mt-6')}>

@@ -2,7 +2,11 @@
 
 import { useEffect, useRef } from 'react';
 import { cn } from '@/lib/utils';
+import Link from 'next/link';
 import { tiers, chooseTier, type ShowcaseTier } from '@/lib/showcase';
+import { projectForTier, type Project } from '@/content/projets';
+import { Text } from '@/components/Todo';
+import { todo } from '@/lib/todo';
 import { BRICK_TONES } from './BrickWall';
 
 // Une rangée de briques pour 20 € de travail : la hauteur de chaque tour
@@ -51,11 +55,12 @@ const Showcase = () => {
             id="vitrine-title"
             className="display text-[clamp(2.75rem,7vw,5.5rem)] text-brique max-w-[11ch]"
           >
-            Combien coûte un site ?
+            Combien coûte un site ?
           </h2>
-          <p className="max-w-[44ch] leading-relaxed text-paper/80">
-            Des prix types : ils suivent la quantité de travail, pas votre
-            domaine. Une rangée de briques, c’est environ {EUROS_PER_ROW} €.
+          <p className="max-w-[44ch] leading-relaxed text-paper/90">
+            Des prix types, chacun illustré par un projet réel. Ils suivent la
+            quantité de travail, pas votre domaine. Une rangée de briques, c’est
+            environ {EUROS_PER_ROW} €.
           </p>
         </div>
 
@@ -64,8 +69,8 @@ const Showcase = () => {
           ref={chartRef}
           className="towers mt-14 md:mt-20 grid grid-cols-5 gap-2 sm:gap-6 items-end border-b-2 border-brique/60"
           role="img"
-          aria-label={`Comparaison des prix types : ${tiers
-            .map((tier) => `${tier.level}, ${tier.price} €`)
+          aria-label={`Comparaison des prix types : ${tiers
+            .map((tier) => `${tier.level}, ${tier.price} €`)
             .join(' ; ')}.`}
         >
           {tiers.map((tier) => (
@@ -97,7 +102,7 @@ const Tower = ({ tier }: { tier: ShowcaseTier }) => {
         className="tower-price display text-[clamp(1.2rem,4.5vw,3rem)] text-paper whitespace-nowrap"
         style={{ animationDelay: `${rows * ROW_DELAY}ms` }}
       >
-        {tier.price} €
+        {tier.price} €
       </p>
       <svg
         viewBox={`0 0 ${width} ${height}`}
@@ -144,53 +149,61 @@ const Tower = ({ tier }: { tier: ShowcaseTier }) => {
   );
 };
 
-const TierCard = ({ tier }: { tier: ShowcaseTier }) => (
-  <li
-    className={cn(
-      'flex flex-col rounded-2xl border p-5 sm:p-6 lg:p-5 w-[80%] shrink-0 snap-start sm:w-auto',
-      tier.current
-        ? 'border-brique/70 bg-brique/10'
-        : 'border-white/10 bg-ink-soft'
-    )}
-  >
-    <div className="flex items-baseline justify-between gap-3">
-      <h3 className="heading text-2xl whitespace-nowrap">{tier.level}</h3>
-      {/* Sur grand écran, le prix est déjà affiché au-dessus de la tour */}
-      <p className="heading text-2xl text-brique whitespace-nowrap lg:hidden">
-        {tier.price} €
-      </p>
-    </div>
-    {tier.name && <p className="mt-1 text-base text-paper/70">{tier.name}</p>}
+const TierCard = ({ tier }: { tier: ShowcaseTier }) => {
+  const project = projectForTier(tier.id);
 
-    <p className="mt-3 text-base leading-relaxed text-paper/85">{tier.short}</p>
-
-    <dl className="mt-5 space-y-1 text-base">
-      <div className="flex flex-wrap justify-between gap-x-3">
-        <dt className="text-paper/60">Délai</dt>
-        <dd className="whitespace-nowrap">{tier.delay}</dd>
-      </div>
-      {tier.agency && (
-        <div className="flex flex-wrap justify-between gap-x-3">
-          <dt className="text-paper/60">En agence, souvent</dt>
-          <dd className="whitespace-nowrap text-paper/60">{tier.agency}</dd>
-        </div>
+  return (
+    <li
+      className={cn(
+        'flex flex-col rounded-2xl border p-5 sm:p-6 lg:p-5 w-[80%] shrink-0 snap-start sm:w-auto',
+        tier.current
+          ? 'border-brique/70 bg-brique/10'
+          : 'border-white/15 bg-ink-soft'
       )}
-    </dl>
+    >
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 className="heading text-2xl whitespace-nowrap">{tier.level}</h3>
+        {/* Sur grand écran, le prix est déjà affiché au-dessus de la tour */}
+        <p className="heading text-2xl text-brique whitespace-nowrap lg:hidden">
+          {tier.price} €
+        </p>
+      </div>
+      <p className="mt-1 text-base text-paper/80">
+        {tier.current ? 'L’accueil de ce site' : `Exemple : ${project?.name}`}
+      </p>
 
-    <div className="mt-auto pt-6 flex flex-col gap-3">
-      <TierLink tier={tier} />
-      <button
-        type="button"
-        onClick={() => chooseTier(tier)}
-        className="btn btn-brique w-full whitespace-nowrap lg:px-3"
-      >
-        Je veux ce niveau
-      </button>
-    </div>
-  </li>
-);
+      <p className="mt-3 text-base leading-relaxed text-paper/90">
+        {tier.short}
+      </p>
 
-const TierLink = ({ tier }: { tier: ShowcaseTier }) => {
+      <dl className="mt-5 space-y-1 text-base">
+        <div className="flex flex-wrap justify-between gap-x-3">
+          <dt className="text-paper/80">Délai</dt>
+          <dd className="whitespace-nowrap">{tier.delay}</dd>
+        </div>
+      </dl>
+
+      <div className="mt-auto pt-6 flex flex-col gap-3">
+        <TierLinks tier={tier} project={project} />
+        <button
+          type="button"
+          onClick={() => chooseTier(tier)}
+          className="btn btn-brique w-full whitespace-nowrap lg:px-3"
+        >
+          Je veux ce niveau
+        </button>
+      </div>
+    </li>
+  );
+};
+
+const TierLinks = ({
+  tier,
+  project,
+}: {
+  tier: ShowcaseTier;
+  project?: Project;
+}) => {
   if (tier.current) {
     return (
       <a
@@ -201,21 +214,40 @@ const TierLink = ({ tier }: { tier: ShowcaseTier }) => {
       </a>
     );
   }
-  if (tier.url) {
-    return (
-      <a
-        href={tier.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="btn btn-ghost-light w-full"
-      >
-        Voir le site
-        <span className="sr-only"> (nouvel onglet)</span>
-      </a>
-    );
-  }
+  if (!project) return null;
+
+  // Le premier lien vers le site (réel ou démo), s'il existe déjà
+  const siteLink = project.links.find((link) => link.label.startsWith('Voir'));
+
   return (
-    <p className="text-base text-center text-paper/50">Lien bientôt en ligne</p>
+    <>
+      {siteLink?.url ? (
+        <a
+          href={siteLink.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn btn-ghost-light w-full"
+        >
+          {siteLink.label}
+          <span className="sr-only"> (nouvel onglet)</span>
+        </a>
+      ) : siteLink ? (
+        <Text className="text-left">
+          {todo(`lien « ${siteLink.label} » de ${project.name}`)}
+        </Text>
+      ) : (
+        <p className="text-base text-center text-paper/80">
+          {project.status === 'arrêté' ? 'Site arrêté' : ''}
+        </p>
+      )}
+      <Link
+        href={`/projets/${project.slug}`}
+        className="text-base font-medium text-center text-brique underline underline-offset-4 hover:text-paper"
+      >
+        Lire l’étude de cas
+        <span className="sr-only"> : {project.name}</span>
+      </Link>
+    </>
   );
 };
 

@@ -1,3 +1,6 @@
+import Link from 'next/link';
+import { availability } from '@/lib/profile';
+
 const steps = [
   {
     title: 'On en parle',
@@ -40,6 +43,10 @@ const practicalInfo = [
       'Forfait optionnel avec hébergement et nom de domaine. La première année est à prix très réduit, pour essayer.',
   },
   {
+    title: 'Disponibilité',
+    description: availability.long,
+  },
+  {
     title: 'Paiement',
     description: 'Carte bancaire, PayPal, cryptomonnaie…',
   },
@@ -79,6 +86,19 @@ const Method = () => (
           </li>
         ))}
       </ol>
+
+      <p className="mt-12 max-w-[60ch] leading-relaxed">
+        Pendant le développement, l’IA m’aide à écrire le code. Ce que je lui
+        confie, ce que je garde pour moi et comment je vérifie son
+        travail&nbsp;:{' '}
+        <Link
+          href="/comment-je-travaille"
+          className="font-semibold text-violette underline underline-offset-4 hover:text-ink"
+        >
+          tout est expliqué ici
+        </Link>
+        .
+      </p>
 
       <h3 className="heading text-2xl mt-20">Bon à savoir</h3>
       <dl className="mt-6 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
