@@ -1,6 +1,9 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { cookies } from 'next/headers';
 
+// Variables d'environnement, passables en paramètre pour les tests
+type Env = Record<string, string | undefined>;
+
 // Accès à /admin : la clé ADMIN_KEY (.env) est demandée une fois, puis un
 // cookie httpOnly garde la session. Le cookie contient sa date de création et
 // un HMAC calculé avec la clé, jamais la clé elle-même. Le serveur refuse un
@@ -15,11 +18,11 @@ export function safeEqual(a: string, b: string) {
   return timingSafeEqual(hashA, hashB);
 }
 
-export function isAdminEnabled(env = process.env) {
+export function isAdminEnabled(env: Env = process.env) {
   return Boolean(env.ADMIN_KEY);
 }
 
-export function isValidKey(key: string, env = process.env) {
+export function isValidKey(key: string, env: Env = process.env) {
   const adminKey = env.ADMIN_KEY;
   return Boolean(adminKey) && safeEqual(key, adminKey!);
 }
@@ -30,7 +33,7 @@ function sign(issuedAt: number, adminKey: string) {
     .digest('hex');
 }
 
-export function createSessionToken(now = Date.now(), env = process.env) {
+export function createSessionToken(now = Date.now(), env: Env = process.env) {
   const issuedAt = Math.floor(now / 1000);
   return `${issuedAt}.${sign(issuedAt, env.ADMIN_KEY!)}`;
 }
@@ -38,7 +41,7 @@ export function createSessionToken(now = Date.now(), env = process.env) {
 export function isValidSessionToken(
   token: string,
   now = Date.now(),
-  env = process.env
+  env: Env = process.env
 ) {
   const adminKey = env.ADMIN_KEY;
   if (!adminKey) return false;

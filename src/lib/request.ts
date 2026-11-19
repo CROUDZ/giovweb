@@ -1,3 +1,5 @@
+// Variables d'environnement, passables en paramètre pour les tests
+type Env = Record<string, string | undefined>;
 // Outils communs aux routes API : adresse IP du visiteur, limite de débit et
 // lecture d'un corps JSON de taille bornée.
 
@@ -8,7 +10,7 @@
 // - Sur un VPS derrière nginx (proxy_add_x_forwarded_for), la dernière valeur
 //   de X-Forwarded-For est celle que nginx a vue : les précédentes peuvent
 //   être inventées par le visiteur.
-export function clientIp(headers: Headers, env = process.env) {
+export function clientIp(headers: Headers, env: Env = process.env) {
   const custom = env.CLIENT_IP_HEADER?.trim().toLowerCase();
   if (custom) return headers.get(custom)?.trim() || 'inconnue';
 
