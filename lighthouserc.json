@@ -3,7 +3,12 @@
     "collect": {
       "startServerCommand": "npm run start -- -p 3000",
       "startServerReadyPattern": "Ready",
-      "url": ["http://localhost:3000/"],
+      "url": [
+        "http://localhost:3000/",
+        "http://localhost:3000/comment-je-travaille",
+        "http://localhost:3000/projets",
+        "http://localhost:3000/projets/cnvl"
+      ],
       "numberOfRuns": 3,
       "settings": {
         "chromeFlags": "--no-sandbox"

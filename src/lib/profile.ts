@@ -14,7 +14,7 @@ export const profile = {
 
 export const availability = {
   short: 'Je réalise les projets le week-end, j’échange avec vous en semaine',
-  long: 'Je suis étudiant en classe préparatoire : je réalise les projets le week-end et je reste joignable en semaine pour en parler.',
+  long: 'Je suis étudiant en classe préparatoire : je réalise les projets le week-end et je reste joignable en semaine pour en parler.',
 };
 
 // Types de missions acceptées (reprend les services du site)

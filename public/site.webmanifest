@@ -1,18 +1,18 @@
 {
-  "name": "Giovanni Dev | Développeur Web & IA",
-  "short_name": "Giovanni Dev",
-  "description": "Développeur web freelance spécialisé Next.js et React, créateur de sites web modernes et applications IA.",
+  "name": "Giovanni, développeur web",
+  "short_name": "Giovanni",
+  "description": "Développeur web indépendant à Toulouse. Ingénierie assistée par IA : sites vitrines, boutiques et applications web.",
+  "lang": "fr",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f6f3f8",
   "theme_color": "#5b2e91",
-  "orientation": "portrait-primary",
   "icons": [
     {
       "src": "/favicon.webp",
       "sizes": "512x512",
       "type": "image/webp",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

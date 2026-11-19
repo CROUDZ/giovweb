@@ -1,35 +1,46 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
+import { CONTACT_HREF } from '@/lib/navigation';
 
-// Bouton de devis toujours à portée de pouce sur mobile, une fois le hero
-// passé. Il disparaît quand le formulaire de contact est à l'écran.
+// Bouton de devis toujours à portée de pouce sur mobile, une fois le haut de
+// page passé. Il disparaît quand le formulaire ou un appel à l'action est à
+// l'écran, pour ne pas faire doublon.
 const StickyCta = () => {
-  const [pastHero, setPastHero] = useState(false);
-  const [contactVisible, setContactVisible] = useState(false);
+  const [pastTop, setPastTop] = useState(false);
+  const [ctaVisible, setCtaVisible] = useState(false);
 
   useEffect(() => {
-    const hero = document.getElementById('accueil');
-    const contact = document.getElementById('contact');
-    if (!hero || !contact) return;
+    const top =
+      document.getElementById('accueil') ?? document.querySelector('main h1');
+    const targets = document.querySelectorAll('#contact, #cta-title');
+    if (!top) return;
 
-    const heroObserver = new IntersectionObserver(([entry]) =>
-      setPastHero(!entry.isIntersecting)
+    const topObserver = new IntersectionObserver(([entry]) =>
+      setPastTop(!entry.isIntersecting)
     );
-    const contactObserver = new IntersectionObserver(
-      ([entry]) => setContactVisible(entry.isIntersecting),
+    const visible = new Set<Element>();
+    const ctaObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target);
+          else visible.delete(entry.target);
+        }
+        setCtaVisible(visible.size > 0);
+      },
       { threshold: 0.1 }
     );
-    heroObserver.observe(hero);
-    contactObserver.observe(contact);
+    topObserver.observe(top);
+    targets.forEach((target) => ctaObserver.observe(target));
     return () => {
-      heroObserver.disconnect();
-      contactObserver.disconnect();
+      topObserver.disconnect();
+      ctaObserver.disconnect();
     };
   }, []);
 
-  const visible = pastHero && !contactVisible;
+  const visible = pastTop && !ctaVisible;
 
   return (
     <div
@@ -40,9 +51,9 @@ const StickyCta = () => {
       aria-hidden={!visible}
       inert={!visible}
     >
-      <a href="#contact" className="btn btn-ink w-full">
+      <Link href={CONTACT_HREF} className="btn btn-ink w-full">
         Recevoir mon devis gratuit
-      </a>
+      </Link>
     </div>
   );
 };

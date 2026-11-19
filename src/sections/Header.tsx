@@ -1,10 +1,13 @@
 'use client';
 
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { navItems } from '@/lib/navigation';
+import { CONTACT_HREF, isCurrent, navItems } from '@/lib/navigation';
 
 const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -20,26 +23,29 @@ const Header = () => {
   return (
     <header className="sticky top-0 z-50 bg-paper/90 backdrop-blur border-b border-line">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between">
-        <a href="#accueil" className="heading text-2xl" onClick={close}>
+        <Link href="/" className="heading text-2xl" onClick={close}>
           Giovanni
-        </a>
+        </Link>
 
         <nav aria-label="Navigation principale" className="hidden md:block">
           <ul className="flex items-center gap-8">
             {navItems.map((item) => (
               <li key={item.href}>
-                <a
+                <Link
                   href={item.href}
-                  className="text-base text-muted hover:text-ink transition-colors"
+                  aria-current={
+                    isCurrent(item.href, pathname) ? 'page' : undefined
+                  }
+                  className="text-base text-muted hover:text-ink transition-colors aria-[current=page]:text-ink aria-[current=page]:font-semibold"
                 >
                   {item.label}
-                </a>
+                </Link>
               </li>
             ))}
             <li>
-              <a href="#contact" className="btn btn-ink">
+              <Link href={CONTACT_HREF} className="btn btn-ink">
                 Devis gratuit
-              </a>
+              </Link>
             </li>
           </ul>
         </nav>
@@ -80,19 +86,26 @@ const Header = () => {
           <ul className="px-4 py-4 flex flex-col gap-1">
             {navItems.map((item) => (
               <li key={item.href}>
-                <a
+                <Link
                   href={item.href}
                   onClick={close}
-                  className="block py-3 text-lg"
+                  aria-current={
+                    isCurrent(item.href, pathname) ? 'page' : undefined
+                  }
+                  className="block py-3 text-lg aria-[current=page]:font-semibold"
                 >
                   {item.label}
-                </a>
+                </Link>
               </li>
             ))}
             <li className="pt-2">
-              <a href="#contact" onClick={close} className="btn btn-ink w-full">
+              <Link
+                href={CONTACT_HREF}
+                onClick={close}
+                className="btn btn-ink w-full"
+              >
                 Devis gratuit
-              </a>
+              </Link>
             </li>
           </ul>
         </nav>
