@@ -103,7 +103,14 @@ export const tierLabel = (tier: ShowcaseTier) =>
 // Événement envoyé par la vitrine pour présélectionner un niveau dans le formulaire
 export const SELECT_TIER_EVENT = 'showcase:select-tier';
 
+// Lien vers le formulaire de l'accueil, niveau présélectionné : utilisé
+// depuis les autres pages (le formulaire lit le paramètre `niveau`)
+export const TIER_PARAM = 'niveau';
+export const tierContactHref = (tier: ShowcaseTier) =>
+  `/?${TIER_PARAM}=${tier.id}#contact`;
+
 // Présélectionne un niveau dans le formulaire et y emmène le visiteur
+// (sur l'accueil, où se trouve le formulaire)
 export const chooseTier = (tier: ShowcaseTier) => {
   window.dispatchEvent(new CustomEvent(SELECT_TIER_EVENT, { detail: tier.id }));
   document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });

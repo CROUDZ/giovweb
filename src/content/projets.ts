@@ -35,25 +35,9 @@ export type Project = {
   constraints: string[];
   stack: string[];
   decisions: { title: string; body: string }[];
-  roles: { me: string[]; ai: string[] };
-  problem: { title: string; body: string[] };
   results: string[];
   transparency: { summary: string; assisted: string[] };
 };
-
-// Répartition des rôles commune à tous les projets, d'après la façon de
-// travailler de Giovanni ; chaque projet peut la préciser.
-const MY_ROLE = [
-  'Je définis ce qu’il faut construire et dans quel ordre.',
-  'Je choisis la stack, l’hébergement et les services utilisés.',
-  'Je relis ce que l’IA produit avant de l’accepter.',
-  'Je teste moi-même chaque fonctionnalité, dans le vrai site.',
-  'Je décide de la mise en production.',
-];
-
-const AI_ROLE = [
-  'Claude Code et GitHub Copilot écrivent la plus grande partie du code, à partir de mes demandes.',
-];
 
 export const projects: Project[] = [
   {
@@ -70,9 +54,8 @@ export const projects: Project[] = [
     period: 'De septembre à novembre 2026 (223 commits)',
     context: [
       'Le CNVL est un club de natation. Ses encadrants, ses nageurs et leurs parents avaient besoin d’un outil commun pour suivre les entraînements et les compétitions.',
-      todo(
-        'comment le projet a commencé (qui t’a contacté, ce que le club utilisait avant).'
-      ),
+      'Tout a commencé par un refus. J’avais d’abord proposé au club de refaire son site, mais il a préféré rester sur WordPress.',
+      'Sept mois plus tard, un entraîneur qui avait soutenu ma proposition, et qui a été mon propre entraîneur pendant des années, m’a recontacté. Il voulait une application pour aider le club à mieux s’organiser, et apporter du neuf pour rendre la vie du club plus simple et plus agréable.',
     ],
     needs: [
       'Faire l’appel au bord du bassin, noter les absences et leurs motifs.',
@@ -119,29 +102,6 @@ export const projects: Project[] = [
         body: 'Le site et la base de données tournent dans la région Paris de Vercel. Des tâches automatiques s’exécutent chaque nuit : sauvegarde, données de la fédération, compétitions et catégories d’âge.',
       },
     ],
-    roles: {
-      me: [
-        ...MY_ROLE,
-        'J’ai tenu pour le bureau du club un état des lieux de la sécurité, daté et revérifié.',
-      ],
-      ai: [
-        ...AI_ROLE,
-        todo(
-          'ce que l’IA a fait d’autre sur ce projet (tests, audit, textes, maquettes ?).'
-        ),
-      ],
-    },
-    problem: {
-      title: 'Les médailles en 3D qui disparaissaient toutes seules',
-      body: [
-        'La salle des trophées affichait les médailles en 3D au chargement, puis repassait en simple dessin au bout de quelques secondes, sans erreur visible.',
-        'La cause : un composant chargé de mesurer la fluidité comptait chaque hausse et chaque baisse comme un changement. Comme la page ne dessine que lorsque c’est nécessaire, la mesure n’avait pas de sens, et le composant finissait toujours par basculer vers la version de secours.',
-        'La correction retenue : ne jamais déclencher un repli définitif sur cette mesure, et seulement réduire la qualité de l’image quand la machine peine.',
-        todo(
-          'ce bug venait-il d’un code proposé par l’IA ? Si oui, comment l’as-tu repéré ?'
-        ),
-      ],
-    },
     results: [
       'L’application est en service sur jnc.cnvl.fr.',
       '15 fichiers de tests automatiques couvrent ce qui protège les données : permissions, chiffrement des sauvegardes, double authentification, contrôle d’origine des requêtes.',
@@ -187,7 +147,8 @@ export const projects: Project[] = [
     period: 'De février à août 2026 (230 commits)',
     context: [
       'Mon projet personnel le plus ambitieux, et celui dont je suis le plus fier techniquement, même s’il n’a jamais décollé.',
-      todo('d’où est venue l’idée, et pourquoi le projet s’est arrêté.'),
+      'L’idée est venue de mon intérêt pour le Web3. En explorant cet univers, j’ai été surpris d’y trouver si peu d’outils qui utilisaient l’IA. NeuralMint est né de ce constat.',
+      'Le projet s’est arrêté sur un obstacle que je n’avais pas anticipé : la confiance. Les arnaques sont nombreuses dans le Web3, et ses utilisateurs se méfient de tout projet qui n’est pas déjà établi. Pour un nouveau venu, il était extrêmement difficile de se faire une place.',
     ],
     needs: [
       'Générer par IA des smart contracts de jeton (ERC-20, SPL, TRC-20, Sui), les compiler et les déployer depuis le navigateur.',
@@ -233,21 +194,6 @@ export const projects: Project[] = [
         body: 'Le scoring, le classement, les alertes, les simulations et la facturation ont leurs tests automatiques (node:test).',
       },
     ],
-    roles: {
-      me: MY_ROLE,
-      ai: [
-        ...AI_ROLE,
-        'Dans le produit lui-même, l’IA générait le code proposé aux utilisateurs.',
-      ],
-    },
-    problem: {
-      title: todo('un problème rencontré sur NeuralMint'),
-      body: [
-        todo(
-          'raconte un bug ou une erreur de l’IA que tu as repérée et corrigée sur NeuralMint (ce qui s’est passé, comment tu l’as vu, ce que tu as changé).'
-        ),
-      ],
-    },
     results: [
       'Une plateforme complète : génération, compilation et déploiement de contrats, bots, airdrops, audits et paiements.',
       'Des bots Discord et Telegram et une extension Chrome, publiés sur GitHub.',
@@ -277,7 +223,8 @@ export const projects: Project[] = [
     ],
     period: 'De mai à octobre 2026',
     context: [
-      todo('qui est Ingrid, ce qu’elle vend, et comment le projet a commencé.'),
+      'Ingrid est une proche qui fait de la couture et vend ses créations. Elle a toujours voulu se lancer, mais il lui manquait les outils pour le faire.',
+      'Pendant plusieurs années, ses proches lui en ont offert pour l’aider à démarrer. De mon côté, j’ai choisi de lui offrir ce site.',
     ],
     needs: [
       'Présenter et vendre des produits, avec leurs photos.',
@@ -288,9 +235,8 @@ export const projects: Project[] = [
     ],
     constraints: [
       'Des paiements et des comptes clients : la sécurité n’est pas négociable.',
-      todo(
-        'les autres contraintes du projet (délai, budget, contenus fournis).'
-      ),
+      'Ingrid n’est pas du tout à l’aise avec l’informatique : l’administration devait être la plus simple possible.',
+      'Automatiser au maximum la gestion des produits, sans lui retirer la liberté qu’elle voulait garder sur sa boutique.',
     ],
     stack: [
       'Next.js',
@@ -314,19 +260,10 @@ export const projects: Project[] = [
         body: 'Les données saisies sont vérifiées dans le navigateur pour aider le client, puis de nouveau sur le serveur (Zod), seul endroit qui protège vraiment.',
       },
       {
-        title: todo('un choix technique propre à ce projet, et pourquoi'),
-        body: '',
+        title: 'Des données clients chiffrées dans la base',
+        body: 'Une commande contient des données sensibles : nom, adresse, téléphone, e-mail. Elles sont chiffrées (AES-256-GCM) avant d’être enregistrées, avec une clé qui reste sur le serveur. Même en cas de fuite de la base, elles restent illisibles.',
       },
     ],
-    roles: { me: MY_ROLE, ai: AI_ROLE },
-    problem: {
-      title: todo('un problème rencontré sur la boutique'),
-      body: [
-        todo(
-          'ce qui s’est passé, comment tu l’as repéré, ce que tu as changé.'
-        ),
-      ],
-    },
     results: [
       todo('le résultat pour la cliente (ventes, temps gagné, retour).'),
     ],
@@ -354,7 +291,7 @@ export const projects: Project[] = [
     period: 'De mai à août 2026 (39 commits)',
     context: [
       'Le BNSSA, brevet national de sécurité et de sauvetage aquatique, permet de surveiller les baignades. Son examen comporte un QCM.',
-      todo('pourquoi tu as créé ce site, et pour qui.'),
+      'Quand j’ai préparé le BNSSA, le site d’entraînement qu’on m’avait donné ne me convenait pas. J’ai donc créé le mien, d’abord pour mon propre usage.',
     ],
     needs: [
       'S’entraîner sur les questions officielles.',
@@ -363,7 +300,7 @@ export const projects: Project[] = [
     ],
     constraints: [
       'Un usage surtout sur téléphone, entre deux entraînements.',
-      todo('autres contraintes ?'),
+      'Les questions officielles n’existaient que dans un fichier extrait du site d’entraînement, dans un format inutilisable tel quel, et avec des questions en double, parfois difficiles à repérer.',
     ],
     stack: [
       'Next.js',
@@ -379,19 +316,14 @@ export const projects: Project[] = [
         title: 'La progression enregistrée sur le serveur',
         body: 'Avec un compte, les réponses sont enregistrées en base : on retrouve sa progression sur n’importe quel appareil.',
       },
+      {
+        title: 'Un import des questions automatisé',
+        body: 'Avec l’aide de l’IA, j’ai automatisé la conversion du fichier au format du site et la détection des doublons, même ceux qui ne différaient que par des espaces ou des majuscules. J’y ai gagné énormément de temps par rapport à un tri à la main.',
+      },
     ],
-    roles: { me: MY_ROLE, ai: AI_ROLE },
-    problem: {
-      title: todo('un problème rencontré sur ce site'),
-      body: [
-        todo(
-          'ce qui s’est passé, comment tu l’as repéré, ce que tu as changé.'
-        ),
-      ],
-    },
     results: [
       'Le site est en ligne et son code est public sur GitHub.',
-      todo('combien de personnes l’utilisent, ou un retour d’utilisateur ?'),
+      'Au-delà de mon usage, il a aussi servi à d’autres nageurs, qui l’ont apprécié.',
     ],
     transparency: {
       summary: 'Conçu et relu par moi, accéléré par l’IA.',

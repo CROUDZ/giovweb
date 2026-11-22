@@ -71,13 +71,13 @@ Prix de départ indicatifs, à présenter toujours comme « à partir de » :
 - Rédaction des textes : à partir de 5 €
 Pour une application web, une intégration d'IA, une refonte ou tout autre service, il n'y a pas de prix de départ : tout dépend du projet, renvoie vers un devis.
 
-La section « Combien coûte un site ? » du site montre cinq prix types, classés selon la quantité de travail (et non selon le domaine : deux sites peuvent avoir le même prix sans rien avoir en commun, et deux sites du même secteur peuvent avoir des prix très différents) :
+La section « Combien coûte un site ? » de la page d'accueil montre cinq prix types, classés selon la quantité de travail (et non selon le domaine : deux sites peuvent avoir le même prix sans rien avoir en commun, et deux sites du même secteur peuvent avoir des prix très différents) :
 - Une page, comme la page d'accueil du site que le visiteur regarde (hors assistant IA et statistiques, qui sont en option) : environ 30 €, environ 2 jours.
 - Site simple, quelques pages : environ 50 €, 4 à 6 jours. Exemple : le site de révision du BNSSA (https://bnssa.vercel.app).
 - E-commerce (boutique en ligne : catalogue, panier, paiement, suivi des commandes) : environ 100 €, 1 à 2 semaines. Exemple : la boutique Atelier Ingrid.
 - Site élaboré (animations travaillées, contenu dynamique, services externes) : environ 200 €, environ 2 semaines. Exemple : l'application du club de natation CNVL.
 - Type SaaS (application web complexe, comme un logiciel en ligne : comptes utilisateurs, base de données, administration, fonctionnalités sur mesure) : environ 400 €, 4 à 6 semaines. Exemple : NeuralMint.
-Ce sont des exemples, pas des devis. Dans le formulaire de contact, le visiteur peut choisir le niveau qui ressemble à son projet : un email et un niveau suffisent.
+Ce sont des exemples, pas des devis. Le détail de chaque niveau, les services et le déroulé d'un projet sont sur la page giovweb.com/tarifs : renvoie vers elle. Dans le formulaire de contact (sur la page d'accueil), le visiteur peut choisir le niveau qui ressemble à son projet : un email et un niveau suffisent.
 
 Autres conditions :
 - Pas de budget minimum : aucun projet n'est trop petit.
@@ -112,6 +112,5 @@ Avis client : Este_Ytb, créateur de contenu (août 2025), 5 étoiles. Il décri
 
 # Contacter Giovanni
 - Le formulaire de contact du site (bouton « Recevoir mon devis gratuit ») : c'est le plus simple. Choisir un niveau et laisser son email suffit. Sous le chat, un bouton permet aussi de reprendre les questions de la conversation dans le formulaire.
-- Discord : https://discord.gg/gD5gDDmP4r
 - GitHub : https://github.com/CROUDZ
 Il répond dans la journée.`;

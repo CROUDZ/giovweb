@@ -135,7 +135,13 @@ details[open] > summary .chevron {
     transition:
       background-color 0.15s ease,
       color 0.15s ease,
-      border-color 0.15s ease;
+      border-color 0.15s ease,
+      scale 0.15s ease;
+  }
+
+  /* Le bouton s'enfonce sous le doigt */
+  .btn:active {
+    scale: 0.97;
   }
 
   .btn-ink {
@@ -194,6 +200,89 @@ details[open] > summary .chevron {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* ==========================================
+   LOGO : la brique tombe sur le i, puis la violette éclot
+   ========================================== */
+
+.logo-brick,
+.logo-heart,
+.logo-flower {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.logo-bloom .logo-brick {
+  animation: logo-brick 0.7s 0.2s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+
+/* Chaque pétale pivote depuis le cœur de la fleur (l'origine de son repère) */
+.logo-bloom .logo-petal {
+  transform-origin: 0 0;
+  animation: logo-petal 0.8s calc(0.55s + var(--i) * 70ms)
+    cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.logo-bloom .logo-heart {
+  animation: logo-heart 0.5s 1s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+}
+
+/* Au survol, la fleur fait un quart de tour */
+.logo-flower {
+  transition: rotate 0.9s cubic-bezier(0.3, 1.6, 0.4, 1);
+}
+
+.logo-link:hover .logo-flower,
+.logo-link:focus-visible .logo-flower {
+  rotate: 72deg;
+}
+
+@keyframes logo-brick {
+  from {
+    translate: 0 -160%;
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+@keyframes logo-petal {
+  from {
+    scale: 0;
+    rotate: -50deg;
+  }
+}
+
+@keyframes logo-heart {
+  from {
+    scale: 0;
+  }
+}
+
+/* ==========================================
+   TITRE DE L'ACCUEIL : les lettres se resserrent une à une
+   ========================================== */
+
+.tighten {
+  animation: tighten 1.1s calc(0.15s + var(--i) * 28ms)
+    cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes tighten {
+  /* Départ fin et un peu large : la largeur totale reste quasi constante
+     pendant l'animation, les lignes ne se recoupent jamais */
+  from {
+    font-weight: 200;
+    font-variation-settings: 'wdth' 90;
+    color: var(--color-violette);
+  }
+  to {
+    font-weight: 700;
+    font-variation-settings: 'wdth' 78;
+    color: var(--color-ink);
   }
 }
 
@@ -286,31 +375,37 @@ details[open] > summary .chevron {
 }
 
 /* ==========================================
-   VITRINE : les tours de briques se montent rangée par rangée
+   VITRINE : les tours de briques se montent au fil du défilement
    ========================================== */
 
-.towers.is-waiting .tower-row,
-.towers.is-waiting .tower-price {
-  opacity: 0;
+/* --r : rangées posées (piloté par Showcase). Sans JS, tout est construit. */
+.towers {
+  --r: 999;
 }
 
-.towers.is-built .tower-row {
-  animation: lay-brick 0.4s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+/* Chaque rangée descend se poser quand son tour arrive */
+.tower-row {
+  --t: clamp(0, calc(var(--r) - var(--i)), 1);
+  opacity: var(--t);
+  translate: 0 calc((1 - var(--t)) * -18px);
 }
 
-.towers.is-built .tower-price {
-  animation: price-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+/* Le prix est porté par la dernière rangée posée. Une rangée mesure
+   25/271 de la largeur de la tour, elle-même limitée à 11rem. */
+.tower {
+  container-type: inline-size;
 }
 
-@keyframes price-pop {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.85);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+.tower-price {
+  translate: 0
+    calc(
+      (var(--n) - clamp(0, var(--r), var(--n))) * min(100cqw, 11rem) * 0.09225
+    );
+  transition: color 0.3s;
+}
+
+.tower-price[data-done='false'] {
+  color: rgb(246 243 248 / 0.45);
 }
 
 /* ==========================================
@@ -359,9 +454,15 @@ details[open] > summary .chevron {
   }
 
   .brick-row,
+  .tighten,
+  .logo-bloom *,
   .price-tag,
   .price-tag:hover .price-tag-body {
     animation: none;
+  }
+
+  .logo-flower {
+    transition: none;
   }
 
   .typing-dots span {

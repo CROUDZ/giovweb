@@ -86,28 +86,6 @@ export default async function ProjectPage({ params }: Params) {
             </ul>
           </Section>
 
-          <Section title="Le rôle de l’IA, et le mien">
-            <div className="grid gap-6 md:grid-cols-2">
-              <RoleCard title="Ce que j’ai fait" items={project.roles.me} />
-              <RoleCard
-                title="Ce que l’IA a fait"
-                items={project.roles.ai}
-                ai
-              />
-            </div>
-          </Section>
-
-          <Section title="Un problème rencontré">
-            {isTodo(project.problem.title) ? (
-              <Text>{project.problem.title}</Text>
-            ) : (
-              <h3 className="heading text-2xl">{project.problem.title}</h3>
-            )}
-            <div className="mt-4">
-              <Paragraphs items={project.problem.body} />
-            </div>
-          </Section>
-
           <Section title="Le résultat">
             <Bullets items={project.results} />
           </Section>
@@ -233,35 +211,6 @@ function Bullets({ items }: { items: string[] }) {
         )
       )}
     </ul>
-  );
-}
-
-function RoleCard({
-  title,
-  items,
-  ai = false,
-}: {
-  title: string;
-  items: string[];
-  ai?: boolean;
-}) {
-  return (
-    <div
-      className={
-        ai
-          ? 'rounded-2xl border-2 border-dashed border-violette p-6'
-          : 'rounded-2xl border-2 border-ink bg-white p-6'
-      }
-    >
-      <h3 className="heading text-xl">{title}</h3>
-      <ul className="mt-4 space-y-3 text-base leading-relaxed">
-        {items.map((item) => (
-          <Text as="li" key={item}>
-            {item}
-          </Text>
-        ))}
-      </ul>
-    </div>
   );
 }
 

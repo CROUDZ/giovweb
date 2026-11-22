@@ -1,11 +1,11 @@
-// Liens de la navigation principale. Les ancres pointent vers l'accueil
-// (« /#… ») pour fonctionner depuis toutes les pages.
+// Liens de la navigation principale : une page chacun. L'accueil reste
+// court (accroche, prix, contact), le détail est dans ces pages.
 export const navItems = [
-  { href: '/#vitrine', label: 'Prix' },
+  { href: '/tarifs', label: 'Prix' },
   { href: '/projets', label: 'Projets' },
   { href: '/comment-je-travaille', label: 'Méthode' },
-  { href: '/#parcours', label: 'Parcours' },
-  { href: '/#assistant', label: 'Assistant' },
+  { href: '/parcours', label: 'Parcours' },
+  { href: '/assistant', label: 'Assistant' },
 ];
 
 export const CONTACT_HREF = '/#contact';

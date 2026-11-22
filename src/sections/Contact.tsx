@@ -2,8 +2,16 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { PREFILL_CONTACT_EVENT } from '@/sections/Assistant';
-import { tiers, tierLabel, SELECT_TIER_EVENT } from '@/lib/showcase';
+import {
+  PREFILL_CONTACT_EVENT,
+  takeContactPrefill,
+} from '@/lib/contact-prefill';
+import {
+  tiers,
+  tierLabel,
+  SELECT_TIER_EVENT,
+  TIER_PARAM,
+} from '@/lib/showcase';
 import {
   MESSAGE_MIN,
   NAME_MAX,
@@ -11,8 +19,7 @@ import {
   isValidEmail,
   type ContactErrors,
 } from '@/lib/contact';
-import { DiscordIcon, GithubIcon } from '@/components/icons';
-import { availability } from '@/lib/profile';
+import { GithubIcon } from '@/components/icons';
 
 type Turnstile = {
   render: (
@@ -59,7 +66,6 @@ function waitForTurnstile(timeoutMs = 10000): Promise<Turnstile> {
 
 const socialLinks = [
   { name: 'GitHub', icon: GithubIcon, url: 'https://github.com/CROUDZ' },
-  { name: 'Discord', icon: DiscordIcon, url: 'https://discord.gg/gD5gDDmP4r' },
 ];
 
 // Ce que le visiteur tape ; le niveau choisi est ajouté au message envoyé
@@ -93,6 +99,17 @@ const Contact: React.FC = () => {
   const [level, setLevel] = useState('');
   const formRef = useRef<HTMLFormElement>(null);
   const widgetRef = useRef<HTMLDivElement>(null);
+
+  // Arrivée depuis une autre page : niveau choisi (?niveau=…) ou questions
+  // posées à l'assistant
+  useEffect(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get(TIER_PARAM);
+    const prefill = takeContactPrefill();
+    // Lecture unique au montage : l'URL et le stockage n'existent pas côté serveur
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (fromUrl && tiers.some((tier) => tier.id === fromUrl)) setLevel(fromUrl);
+    if (prefill) setFormData((prev) => ({ ...prev, message: prefill }));
+  }, []);
 
   useEffect(() => {
     const onPrefill = (e: Event) => {
@@ -219,8 +236,8 @@ const Contact: React.FC = () => {
         message: reason.startsWith('Turnstile')
           ? 'La vérification anti-robot a échoué. Rechargez la page puis renvoyez le message.'
           : reason === 'trop'
-            ? 'Vous avez déjà envoyé plusieurs messages. Réessayez dans une heure, ou écrivez-moi sur Discord.'
-            : 'Le message n’a pas pu être envoyé. Réessayez dans quelques minutes, ou écrivez-moi sur Discord.',
+            ? 'Vous avez déjà envoyé plusieurs messages. Réessayez dans une heure.'
+            : 'Le message n’a pas pu être envoyé. Réessayez dans quelques minutes.',
       });
     } finally {
       setIsSubmitting(false);
@@ -410,31 +427,7 @@ const Contact: React.FC = () => {
         </form>
 
         <div className="lg:col-start-1 lg:row-start-2">
-          <ul className="space-y-2 text-paper/90">
-            {[
-              'Devis gratuit et sans engagement',
-              'Pas de budget minimum',
-              'Projets urgents acceptés',
-              availability.short,
-            ].map((item) => (
-              <li key={item} className="flex items-center gap-3">
-                <svg
-                  viewBox="0 0 16 16"
-                  className="size-4 shrink-0 text-brique"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M3 8.5l3 3 7-7" />
-                </svg>
-                {item}
-              </li>
-            ))}
-          </ul>
-          <figure className="mt-10 border-l-2 border-brique pl-5 max-w-[40ch]">
+          <figure className="border-l-2 border-brique pl-5 max-w-[40ch]">
             <blockquote className="leading-relaxed">
               «&nbsp;J’ai eu un site d’une super qualité […] je recommande
               vivement ce service&nbsp;!&nbsp;»

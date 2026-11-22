@@ -8,7 +8,6 @@ export const profile = {
   jobTitle: 'Développeur web indépendant',
   city: 'Toulouse',
   github: 'https://github.com/CROUDZ',
-  discord: 'https://discord.gg/gD5gDDmP4r',
   twitter: '@giovannidvia',
 };
 

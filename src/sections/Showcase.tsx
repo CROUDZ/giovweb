@@ -1,12 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { tiers, chooseTier, type ShowcaseTier } from '@/lib/showcase';
-import { projectForTier, type Project } from '@/content/projets';
-import { Text } from '@/components/Todo';
-import { todo } from '@/lib/todo';
+import { projectForTier } from '@/content/projets';
 import { BRICK_TONES } from './BrickWall';
 
 // Une rangée de briques pour 20 € de travail : la hauteur de chaque tour
@@ -16,7 +14,6 @@ const BRICKS_PER_ROW = 4;
 const BRICK_W = 64;
 const BRICK_H = 20;
 const MORTAR = 5;
-const ROW_DELAY = 45;
 
 const rowsFor = (price: number) =>
   Math.max(2, Math.round(price / EUROS_PER_ROW));
@@ -57,23 +54,61 @@ const Showcase = () => {
     });
   };
 
-  // Les tours se construisent quand le graphique arrive à l'écran
+  // Les tours se construisent au fil du défilement : `--r` est le nombre de
+  // rangées posées, et chaque prix compte 20 € par rangée jusqu'au sien.
+  // La valeur suit le défilement avec un peu d'inertie, dans les deux sens.
   useEffect(() => {
     const chart = chartRef.current;
     if (!chart) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    chart.classList.add('is-waiting');
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        chart.classList.add('is-built');
-        observer.disconnect();
-      },
-      { threshold: 0.35 }
-    );
-    observer.observe(chart);
-    return () => observer.disconnect();
+    const prices = [...chart.querySelectorAll<HTMLElement>('[data-price]')];
+    const maxRows = Math.max(...tiers.map((tier) => rowsFor(tier.price)));
+    let shown = 0;
+    let target = 0;
+    let frame = 0;
+
+    const render = () => {
+      chart.style.setProperty('--r', shown.toFixed(3));
+      for (const el of prices) {
+        const price = Number(el.dataset.price);
+        const euros = Math.min(price, Math.round(shown * EUROS_PER_ROW));
+        el.textContent = `${euros}\u00a0€`;
+        el.dataset.done = euros === price ? 'true' : 'false';
+      }
+    };
+
+    const measure = () => {
+      const rect = chart.getBoundingClientRect();
+      const vh = window.innerHeight;
+      // 0 quand le haut du graphique entre à l'écran, 1 quand son bas
+      // atteint les trois quarts de la hauteur
+      const progress = (vh * 0.95 - rect.top) / (vh * 0.2 + rect.height);
+      target = Math.min(Math.max(progress, 0), 1) * maxRows;
+    };
+
+    const tick = () => {
+      shown += (target - shown) * 0.14;
+      if (Math.abs(target - shown) < 0.01) shown = target;
+      render();
+      frame = shown === target ? 0 : requestAnimationFrame(tick);
+    };
+
+    const onScroll = () => {
+      measure();
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+
+    measure();
+    render();
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, []);
 
   return (
@@ -90,10 +125,9 @@ const Showcase = () => {
           >
             Combien coûte un site ?
           </h2>
-          <p className="max-w-[44ch] leading-relaxed text-paper/90">
-            Des prix types, chacun illustré par un projet réel. Ils suivent la
-            quantité de travail, pas votre domaine. Une rangée de briques, c’est
-            environ {EUROS_PER_ROW} €.
+          <p className="max-w-[40ch] leading-relaxed text-paper/90">
+            Une rangée de briques, c’est environ {EUROS_PER_ROW} € de travail.
+            Chaque niveau est illustré par un vrai projet.
           </p>
         </div>
 
@@ -152,6 +186,15 @@ const Showcase = () => {
             ))}
           </div>
         </div>
+
+        <p className="mt-6 sm:mt-8">
+          <Link
+            href="/tarifs"
+            className="font-semibold text-brique underline underline-offset-4 hover:text-paper"
+          >
+            Ce que comprend chaque niveau
+          </Link>
+        </p>
       </div>
     </section>
   );
@@ -164,10 +207,11 @@ const Tower = ({ tier }: { tier: ShowcaseTier }) => {
   const step = BRICK_W + MORTAR;
 
   return (
-    <div className="flex flex-col items-center">
+    <div className="tower flex flex-col items-center">
       <p
-        className="tower-price display text-[clamp(1.2rem,4.5vw,3rem)] text-paper whitespace-nowrap"
-        style={{ animationDelay: `${rows * ROW_DELAY}ms` }}
+        className="tower-price display text-[clamp(1.2rem,4.5vw,3rem)] text-paper whitespace-nowrap tabular-nums"
+        data-price={tier.price}
+        style={{ '--n': rows } as CSSProperties}
       >
         {tier.price} €
       </p>
@@ -185,7 +229,7 @@ const Tower = ({ tier }: { tier: ShowcaseTier }) => {
             <g
               key={i}
               className="tower-row"
-              style={{ animationDelay: `${i * ROW_DELAY}ms` }}
+              style={{ '--i': i } as CSSProperties}
             >
               {Array.from({ length: BRICKS_PER_ROW + 1 }, (_, col) => {
                 const x = offset + col * step;
@@ -222,7 +266,7 @@ const TierCard = ({ tier }: { tier: ShowcaseTier }) => {
   return (
     <li
       className={cn(
-        'relative flex flex-col rounded-2xl border p-5 sm:p-6 lg:p-5 w-[82%] max-w-[20rem] shrink-0 snap-start sm:w-auto sm:max-w-none',
+        'relative flex flex-col rounded-2xl border p-5 sm:p-6 lg:p-5 w-[78%] max-w-[18rem] shrink-0 snap-start sm:w-auto sm:max-w-none',
         tier.current
           ? 'border-brique/70 bg-brique/10'
           : 'border-white/15 bg-ink-soft'
@@ -232,26 +276,30 @@ const TierCard = ({ tier }: { tier: ShowcaseTier }) => {
         <h3 className="heading text-2xl whitespace-nowrap">{tier.level}</h3>
         {/* Sur grand écran, le prix est déjà affiché au-dessus de la tour */}
         <p className="heading text-2xl text-brique whitespace-nowrap lg:hidden">
-          {tier.price} €
+          {tier.price} €
         </p>
       </div>
-      <p className="mt-1 text-base text-paper/80">
-        {tier.current ? 'L’accueil de ce site' : `Exemple : ${project?.name}`}
+      <p className="mt-2 text-base text-paper/80">{tier.delay}</p>
+
+      <p className="mt-4 text-base">
+        {tier.current ? (
+          <a
+            href="#accueil"
+            className="text-brique underline underline-offset-4 hover:text-paper"
+          >
+            Comme cette page
+          </a>
+        ) : project ? (
+          <Link
+            href={`/projets/${project.slug}`}
+            className="text-brique underline underline-offset-4 hover:text-paper"
+          >
+            Ex.&nbsp;: {project.name}
+          </Link>
+        ) : null}
       </p>
 
-      <p className="mt-3 text-base leading-relaxed text-paper/90">
-        {tier.short}
-      </p>
-
-      <dl className="mt-5 space-y-1 text-base">
-        <div className="flex flex-wrap justify-between gap-x-3">
-          <dt className="text-paper/80">Délai</dt>
-          <dd className="whitespace-nowrap">{tier.delay}</dd>
-        </div>
-      </dl>
-
-      <div className="mt-auto pt-6 flex flex-col gap-3">
-        <TierLinks tier={tier} project={project} />
+      <div className="mt-auto pt-6">
         <button
           type="button"
           onClick={() => chooseTier(tier)}
@@ -261,60 +309,6 @@ const TierCard = ({ tier }: { tier: ShowcaseTier }) => {
         </button>
       </div>
     </li>
-  );
-};
-
-const TierLinks = ({
-  tier,
-  project,
-}: {
-  tier: ShowcaseTier;
-  project?: Project;
-}) => {
-  if (tier.current) {
-    return (
-      <a
-        href="#accueil"
-        className="py-2 text-base font-medium text-center text-brique underline underline-offset-4 hover:text-paper"
-      >
-        Vous êtes dessus
-      </a>
-    );
-  }
-  if (!project) return null;
-
-  // Le premier lien vers le site (réel ou démo), s'il existe déjà
-  const siteLink = project.links.find((link) => link.label.startsWith('Voir'));
-
-  return (
-    <>
-      {siteLink?.url ? (
-        <a
-          href={siteLink.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn btn-ghost-light w-full"
-        >
-          {siteLink.label}
-          <span className="sr-only"> (nouvel onglet)</span>
-        </a>
-      ) : siteLink ? (
-        <Text className="text-left">
-          {todo(`lien « ${siteLink.label} » de ${project.name}`)}
-        </Text>
-      ) : (
-        <p className="text-base text-center text-paper/80">
-          {project.status === 'arrêté' ? 'Site arrêté' : ''}
-        </p>
-      )}
-      <Link
-        href={`/projets/${project.slug}`}
-        className="py-2 text-base font-medium text-center text-brique underline underline-offset-4 hover:text-paper"
-      >
-        Lire l’étude de cas
-        <span className="sr-only"> : {project.name}</span>
-      </Link>
-    </>
   );
 };
 

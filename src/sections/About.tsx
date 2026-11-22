@@ -1,7 +1,5 @@
 import Link from 'next/link';
-import { Text } from '@/components/Todo';
 import { CONTACT_HREF } from '@/lib/navigation';
-import { todo } from '@/lib/todo';
 
 const tools = [
   { label: 'Interface', items: 'React, Next.js, TypeScript, Tailwind CSS' },
@@ -84,14 +82,6 @@ const About = () => (
             </p>
           </li>
         ))}
-        <li className="border-l-2 border-violette pl-5">
-          <p className="font-semibold">Un projet codé sans IA, à montrer</p>
-          <Text className="mt-2">
-            {todo(
-              'publier un exercice ou un petit projet en C ou en OCaml écrit sans IA (par exemple un TP de prépa), et mettre son lien ici.'
-            )}
-          </Text>
-        </li>
       </ul>
 
       <p className="mt-10">

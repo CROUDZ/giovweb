@@ -1,14 +1,14 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { prefillContact } from '@/lib/contact-prefill';
 
 interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
 }
-
-export const PREFILL_CONTACT_EVENT = 'assistant:prefill-contact';
 
 const MAX_USER_MESSAGES = 10;
 const MAX_CHARS = 1000;
@@ -46,6 +46,7 @@ const Assistant = () => {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const router = useRouter();
   const logRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   // Regroupe les messages d'une même visite dans le journal du serveur
@@ -134,51 +135,23 @@ const Assistant = () => {
   const continueInForm = () => {
     const questions = userMessages.map((m) => `- ${m.content}`).join('\n');
     const message = `Bonjour Giovanni, j’ai posé ces questions à votre assistant :\n${questions}\n\nMon projet : `;
-    window.dispatchEvent(
-      new CustomEvent(PREFILL_CONTACT_EVENT, {
-        detail: message.slice(0, 850),
-      })
-    );
-    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+    // Le formulaire est sur l'accueil : on y emmène le visiteur
+    if (prefillContact(message.slice(0, 850))) {
+      document
+        .getElementById('contact')
+        ?.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      router.push('/#contact');
+    }
   };
 
   return (
     <section
       id="assistant"
-      className="bg-white/60 border-t border-line"
-      aria-labelledby="assistant-title"
+      className="bg-white/60"
+      aria-label="Conversation avec l’assistant"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-14 md:py-28 grid gap-8 md:gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.3fr)] lg:gap-20">
-        <div>
-          <h2
-            id="assistant-title"
-            className="heading text-[clamp(2.25rem,5vw,3.75rem)] max-w-[14ch]"
-          >
-            Une question&nbsp;? Demandez à mon assistant
-          </h2>
-          <div className="mt-6 md:mt-8 space-y-4 md:space-y-5 max-w-[45ch] leading-relaxed">
-            <p>
-              Cette IA connaît mon parcours, mes services, mes prix de départ et
-              mes délais. Elle vous répond tout de suite, à toute heure.
-            </p>
-            <p className="text-muted text-base">
-              Elle peut se tromper et ne fait pas de devis&nbsp;: pour un prix
-              précis, écrivez-moi, c’est gratuit et je réponds dans la journée.
-            </p>
-            <p className="text-muted text-base">
-              Vos questions et ses réponses sont transmises à un fournisseur
-              d’IA et conservées pour que je puisse améliorer l’assistant. N’y
-              écrivez pas d’informations personnelles.{' '}
-              <a
-                href="/mentions-legales#confidentialite"
-                className="underline underline-offset-4 hover:text-ink"
-              >
-                Confidentialité
-              </a>
-            </p>
-          </div>
-        </div>
-
+      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-10 md:py-20">
         <div className="flex flex-col rounded-2xl border border-line bg-paper overflow-hidden">
           <div
             ref={logRef}

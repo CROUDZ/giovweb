@@ -1,5 +1,6 @@
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
-import BrickWall from './BrickWall';
+import HeroWall from './HeroWall';
 import { CONTACT_HREF } from '@/lib/navigation';
 
 const promises = [
@@ -7,6 +8,38 @@ const promises = [
   'Devis gratuit, sans engagement',
   'Garantie d’un mois',
 ];
+
+const TITLE = 'L’IA accélère, je garde le volant.';
+
+// Le titre arrive fin et large, puis chaque lettre se resserre jusqu'au gras
+// condensé, l'une après l'autre. Rien n'est masqué au départ : le texte est
+// lisible dès le premier affichage.
+const TightenedText = ({ text }: { text: string }) => {
+  let index = 0;
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {text.split(' ').map((word, w) => (
+          <span key={w}>
+            {w > 0 && ' '}
+            <span className="whitespace-nowrap">
+              {[...word].map((letter) => (
+                <span
+                  key={index}
+                  className="tighten"
+                  style={{ '--i': index++ } as CSSProperties}
+                >
+                  {letter}
+                </span>
+              ))}
+            </span>
+          </span>
+        ))}
+      </span>
+    </>
+  );
+};
 
 const Hero = () => (
   <section
@@ -16,7 +49,7 @@ const Hero = () => (
   >
     {/* Sur mobile, le mur reste dans le coin supérieur droit : le texte garde
         un fond uni et lisible */}
-    <BrickWall className="absolute inset-y-0 right-0 h-full w-full md:w-[62%] opacity-50 md:opacity-100 [mask-image:linear-gradient(to_bottom_left,black_8%,transparent_45%)] md:[mask-image:linear-gradient(to_left,black_45%,transparent)]" />
+    <HeroWall className="absolute inset-y-0 right-0 h-full w-full md:w-[62%] opacity-50 md:opacity-100 [mask-image:linear-gradient(to_bottom_left,black_8%,transparent_45%)] md:[mask-image:linear-gradient(to_left,black_45%,transparent)]" />
 
     <div className="relative mx-auto max-w-6xl px-4 sm:px-6 pt-10 pb-14 md:pt-28 md:pb-32">
       <p className="inline-flex items-center gap-2 text-base font-medium mb-6 md:mb-8">
@@ -31,13 +64,12 @@ const Hero = () => (
         id="hero-title"
         className="display text-[clamp(3rem,13vw,6.75rem)] max-w-[11ch] md:max-w-[12ch]"
       >
-        L’IA accélère, je garde le volant.
+        <TightenedText text={TITLE} />
       </h1>
 
-      <p className="mt-6 md:mt-8 max-w-xl text-lg md:text-xl leading-relaxed">
-        Giovanni, développeur web à Toulouse. Je conçois, je décide et je
-        teste&nbsp;; l’IA accélère l’écriture du code. Votre site peut être prêt
-        en quelques jours, à des prix de lancement.
+      <p className="mt-6 md:mt-8 max-w-[38ch] text-lg md:text-xl leading-relaxed">
+        Giovanni, développeur web à Toulouse. Je conçois et je teste, l’IA
+        accélère le code&nbsp;: votre site est prêt en quelques jours.
       </p>
 
       <div className="mt-8 md:mt-10 grid gap-3 sm:flex sm:flex-wrap">
