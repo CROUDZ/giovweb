@@ -7,7 +7,7 @@ export function StructuredData() {
     '@type': 'Person',
     name: profile.name,
     url: SITE_URL,
-    image: `${SITE_URL}/favicon.webp`,
+    image: `${SITE_URL}/icon-512.png`,
     jobTitle: profile.jobTitle,
     description:
       'Développeur web indépendant à Toulouse, étudiant en MP2I. Ingénierie assistée par IA : sites vitrines, boutiques en ligne et applications web.',

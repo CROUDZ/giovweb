@@ -45,9 +45,13 @@ export const baseMetadata: Metadata = {
       'max-video-preview': -1,
     },
   },
+  // La violette sur un mur de briques : générée par scripts/identite/generate.js
   icons: {
-    icon: [{ url: '/favicon.webp' }],
-    shortcut: ['/favicon.webp'],
+    icon: [
+      { url: '/favicon.ico', sizes: '16x16 32x32 48x48' },
+      { url: '/icon.svg', type: 'image/svg+xml' },
+    ],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
   },
   manifest: '/site.webmanifest',
 };

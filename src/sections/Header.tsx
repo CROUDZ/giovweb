@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { CONTACT_HREF, isCurrent, navItems } from '@/lib/navigation';
 import { cn } from '@/lib/utils';
+import Logo from '@/components/Logo';
 
 const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -39,10 +40,11 @@ const Header = () => {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between">
         <Link
           href="/"
-          className="heading text-2xl -ml-1 px-1 py-2"
+          className="logo-link -ml-1 px-1 py-2 text-ink"
           onClick={close}
         >
-          Giovanni
+          {/* La violette n'éclot qu'en arrivant sur l'accueil */}
+          <Logo className="h-9 w-auto" bloom={pathname === '/'} />
         </Link>
 
         <nav aria-label="Navigation principale" className="hidden md:block">
