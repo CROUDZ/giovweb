@@ -3,7 +3,15 @@ import PageShell, { PageIntro } from '@/components/PageShell';
 import WorkflowDiagram from '@/components/WorkflowDiagram';
 import OnThisPage from '@/components/OnThisPage';
 import { Text } from '@/components/Todo';
-import { lighthouse, publicRepos } from '@/content/preuves';
+import {
+  lighthouse,
+  modelBenchmarks,
+  humanBaseline,
+  modelHighlights,
+  modelSources,
+  modelVsHumans,
+  publicRepos,
+} from '@/content/preuves';
 import { pageMetadata } from '@/lib/seo';
 import { todo } from '@/lib/todo';
 
@@ -16,9 +24,12 @@ export const metadata = pageMetadata({
 
 const delegated = [
   'L’écriture de la plus grande partie du code, à partir de mes demandes.',
-  todo(
-    'les autres tâches que tu confies à l’IA (tests ? recherche de bugs ? documentation ? textes ? maquettes ?).'
-  ),
+];
+
+const doneWithAi = [
+  'Explorer un sujet : l’IA défriche la documentation à ma place et me suggère des pistes que je n’aurais pas envisagées seul.',
+  'Relire avec un second regard : après ma propre relecture, un modèle puissant briefé pour cette tâche repère ce qui m’a échappé.',
+  'Chercher les failles : un autre prompt, dédié à la sécurité, passe le code au crible avant chaque mise en ligne.',
 ];
 
 const neverDelegated = [
@@ -136,6 +147,7 @@ export default function CommentJeTravaille() {
         items={[
           { id: 'workflow', label: 'Le workflow' },
           { id: 'delegation', label: 'Ce que je délègue' },
+          { id: 'modele', label: 'Le modèle' },
           { id: 'projets-complexes', label: 'Projets complexes' },
           { id: 'securite', label: 'Sécurité' },
           { id: 'qualite', label: 'Qualité' },
@@ -150,8 +162,9 @@ export default function CommentJeTravaille() {
             Le chemin d’une fonctionnalité
           </SectionTitle>
           <p className="mt-6 max-w-[62ch] leading-relaxed">
-            Six étapes, toujours dans le même ordre. L’IA n’intervient que sur
-            une seule d’entre elles.
+            Six étapes, toujours dans le même ordre. L’IA écrit le code, et
+            m’aide à chercher, relire et tester&nbsp;; les décisions restent les
+            miennes.
           </p>
           <div className="mt-10">
             <WorkflowDiagram />
@@ -160,20 +173,31 @@ export default function CommentJeTravaille() {
 
         <section aria-labelledby="delegation">
           <SectionTitle id="delegation">
-            Ce que je confie à l’IA, ce que je ne délègue jamais
+            Ce que je confie à l’IA, ce que je fais avec elle, ce que je ne
+            délègue jamais
           </SectionTitle>
-          <div className="mt-10 grid gap-8 md:grid-cols-2">
+          <div className="mt-10 grid gap-8 lg:grid-cols-3">
             <div className="rounded-2xl border-2 border-dashed border-violette p-6">
               <h3 className="heading text-2xl">Je confie à l’IA</h3>
               <ul className="mt-4 space-y-3 leading-relaxed">
                 {delegated.map((item) => (
-                  <Text as="li" key={item}>
-                    {item}
-                  </Text>
+                  <li key={item}>{item}</li>
                 ))}
               </ul>
               <p className="mt-6 text-base text-muted">
-                Mes outils&nbsp;: Claude Code et GitHub Copilot.
+                Mes outils&nbsp;: Claude Code avec le modèle Claude Opus 5.5, et
+                GitHub Copilot.
+              </p>
+            </div>
+            <div className="rounded-2xl border-2 border-violette bg-white p-6">
+              <h3 className="heading text-2xl">Je fais, avec l’IA</h3>
+              <ul className="mt-4 space-y-3 leading-relaxed">
+                {doneWithAi.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <p className="mt-6 text-base text-muted">
+                Elle propose, je vérifie et je tranche.
               </p>
             </div>
             <div className="rounded-2xl border-2 border-ink bg-white p-6">
@@ -184,6 +208,167 @@ export default function CommentJeTravaille() {
                 ))}
               </ul>
             </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="modele">
+          <SectionTitle id="modele">
+            Le modèle&nbsp;: Claude Opus 5.5
+          </SectionTitle>
+          <p className="mt-6 max-w-[62ch] leading-relaxed">
+            Le code est écrit par Claude Opus 5.5, un modèle d’Anthropic sorti
+            le 22&nbsp;septembre 2026. Je l’utilise dans Claude Code, l’outil en
+            ligne de commande d’Anthropic.
+          </p>
+
+          <div className="mt-10 rounded-2xl bg-ink text-paper p-6 sm:p-10 on-dark">
+            <h3 className="heading text-[clamp(1.75rem,3.5vw,2.5rem)]">
+              Face à des développeurs humains
+            </h3>
+            <p className="mt-3 max-w-[62ch] leading-relaxed text-paper/80">
+              Mesuré par METR, un laboratoire indépendant qui fait passer les
+              mêmes tâches à l’IA et à des professionnels.
+            </p>
+
+            <ul className="mt-10 grid gap-10 md:grid-cols-2">
+              {modelVsHumans.map((item, index) => (
+                <li
+                  key={item.value}
+                  className={`border-t-2 border-brique pt-5 ${
+                    index === 0 ? 'md:col-span-2' : ''
+                  }`}
+                >
+                  <p
+                    className={`heading leading-none text-brique tabular-nums ${
+                      index === 0
+                        ? 'text-[clamp(3.5rem,10vw,7rem)]'
+                        : 'text-[clamp(2.75rem,6vw,4rem)]'
+                    }`}
+                  >
+                    {item.value}
+                  </p>
+                  <p
+                    className={`mt-3 font-semibold ${
+                      index === 0 ? 'text-xl sm:text-2xl' : 'text-lg'
+                    }`}
+                  >
+                    {item.lead}
+                  </p>
+                  <p className="mt-3 max-w-[62ch] leading-relaxed text-paper/90">
+                    {item.label}
+                  </p>
+                  <p className="mt-2 text-sm text-paper/60">{item.caveat}</p>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-12 rounded-2xl border border-paper/20 p-5 sm:p-6">
+              <p className="heading text-xl text-brique">
+                Qui sont ces humains&nbsp;?
+              </p>
+              <ul className="mt-4 space-y-2 leading-relaxed text-paper/90 list-disc pl-5 marker:text-brique">
+                {humanBaseline.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+              <p className="mt-4 text-sm text-paper/60">
+                Autrement dit&nbsp;: pas des développeurs moyens, mais des
+                profils plus qualifiés que la moyenne.
+              </p>
+            </div>
+          </div>
+
+          <blockquote className="mt-12 max-w-[62ch] border-l-4 border-violette pl-5 sm:pl-6">
+            <p className="heading text-[clamp(1.5rem,3vw,2rem)] leading-snug">
+              En voyant ces chiffres, et la puissance de ces outils au
+              quotidien, j’ai compris une chose&nbsp;: sur l’écriture du code,
+              les développeurs sont «&nbsp;dépassés&nbsp;».
+            </p>
+            <p className="mt-4 leading-relaxed">
+              Ce que je conclus de ces statistiques&nbsp;: aujourd’hui, et
+              encore plus demain, si je veux être développeur, je dois
+              travailler avec l’IA. Mon rôle se déplace&nbsp;: concevoir,
+              décider, relire et tester ce qu’elle écrit.
+            </p>
+          </blockquote>
+
+          <h3 className="heading text-2xl mt-14">Sur les tests du métier</h3>
+          <ul className="mt-6 grid gap-8 sm:grid-cols-2">
+            {modelHighlights.map((item) => (
+              <li key={item.value} className="border-t-2 border-violette pt-4">
+                <p className="heading text-[clamp(2rem,4vw,2.75rem)] leading-none text-violette tabular-nums">
+                  {item.value}
+                </p>
+                <p className="mt-3 leading-relaxed">{item.label}</p>
+                <p className="mt-2 text-sm text-muted">{item.detail}</p>
+              </li>
+            ))}
+          </ul>
+
+          <h3 className="heading text-2xl mt-14">
+            Le détail des tests, pour les curieux
+          </h3>
+          <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-muted">
+            Les tests de référence du métier&nbsp;: de vraies tâches de
+            développement, vérifiées par des tests automatiques.
+          </p>
+
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {modelBenchmarks.map((bench) => (
+              <li
+                key={bench.name}
+                className="rounded-2xl border border-line bg-white p-5"
+              >
+                <p className="font-semibold">{bench.name}</p>
+                <p className="mt-2 flex items-baseline gap-3">
+                  <span className="heading text-4xl text-violette tabular-nums">
+                    {bench.score}
+                  </span>
+                </p>
+                <p className="mt-3 text-base leading-relaxed">{bench.what}</p>
+                <p className="mt-2 text-sm text-muted">{bench.note}</p>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-10 max-w-[62ch] space-y-3 text-sm leading-relaxed text-muted">
+            <p>
+              Sources&nbsp;: les comparaisons avec des humains viennent de METR.
+              Les scores des tests sont publiés par Anthropic, sauf CursorBench
+              et FrontierCode, mesurés par Cursor et Cognition et repris dans la
+              system card. Les chiffres de Clio et de Deloitte sont des
+              témoignages de clients cités dans l’annonce. La durée des tâches
+              de SWE-bench Pro vient de l’article qui décrit ce test. Relevés le
+              22&nbsp;novembre 2026.
+            </p>
+            <ul className="space-y-1">
+              {Object.values(modelSources).map((source) => (
+                <li key={source.url}>
+                  <a
+                    href={source.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-violette underline underline-offset-4 hover:text-ink"
+                  >
+                    {source.label}
+                    <span className="sr-only"> (nouvel onglet)</span>
+                  </a>
+                  , {source.date}.
+                </li>
+              ))}
+            </ul>
+            <p>
+              METR précise lui-même ses limites&nbsp;: certaines de ses tâches
+              sont, par leur format, plus faciles pour une IA que pour un
+              humain, et les modèles les plus récents deviennent difficiles à
+              mesurer.
+            </p>
+            <p>
+              Un test de référence mesure le modèle seul, sur des tâches
+              choisies. Il ne dit rien de la qualité d’un projet&nbsp;: c’est
+              pour ça que je conçois, relis et teste moi-même tout ce qu’il
+              écrit.
+            </p>
           </div>
         </section>
 
@@ -227,16 +412,36 @@ export default function CommentJeTravaille() {
               </ul>
             </div>
             <div className="space-y-4">
-              <Text>
-                {todo(
-                  'comment découpes-tu une grosse fonctionnalité en tâches pour l’IA ? (taille d’une tâche, ordre, une tâche = un commit ?) Un exemple réel serait idéal.'
-                )}
-              </Text>
-              <Text>
-                {todo(
-                  'comment rédiges-tu une demande à l’IA ? (ce que tu précises toujours : le but, les fichiers, les contraintes, ce qu’il ne faut pas toucher ?)'
-                )}
-              </Text>
+              <div className="rounded-2xl border-2 border-violette bg-white p-6">
+                <h3 className="heading text-2xl">
+                  Découper les grosses fonctionnalités
+                </h3>
+                <p className="mt-4 leading-relaxed">
+                  Une grosse fonctionnalité ne tient pas dans une seule demande.
+                  Je la découpe d’abord en sous-fonctionnalités, chacune avec un
+                  rôle bien délimité.
+                </p>
+                <p className="mt-3 leading-relaxed">
+                  Je fais ensuite travailler plusieurs agents d’IA en parallèle,
+                  chacun spécialisé sur une de ces parties. Ils coopèrent pour
+                  que les morceaux s’assemblent en une seule fonctionnalité, que
+                  je relis et teste dans son ensemble.
+                </p>
+              </div>
+              <div className="rounded-2xl border-2 border-violette bg-white p-6">
+                <h3 className="heading text-2xl">Rédiger une demande</h3>
+                <p className="mt-4 leading-relaxed">
+                  Je suis les principes de prompt engineering documentés par
+                  Anthropic. Chaque demande suit le même ordre&nbsp;:
+                </p>
+                <ol className="mt-3 list-decimal space-y-2 pl-5 leading-relaxed">
+                  <li>le contexte et l’objectif&nbsp;;</li>
+                  <li>
+                    la demande elle-même, parfois sous la forme d’un plan&nbsp;;
+                  </li>
+                  <li>les outils à utiliser et les contraintes à respecter.</li>
+                </ol>
+              </div>
             </div>
           </div>
         </section>

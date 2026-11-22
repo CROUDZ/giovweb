@@ -4,6 +4,11 @@ import { cn } from '@/lib/utils';
 // ordonnée : les lecteurs d'écran l'annoncent comme une suite d'étapes.
 export const workflowSteps = [
   {
+    name: 'Réflexion et recherche',
+    who: 'Moi + IA',
+    text: 'Je cerne le besoin et je compare les solutions possibles.',
+  },
+  {
     name: 'Spécification',
     who: 'Moi',
     text: 'Je décide de ce qu’il faut construire et je le décris à l’IA.',
@@ -15,18 +20,13 @@ export const workflowSteps = [
   },
   {
     name: 'Relecture',
-    who: 'Moi',
-    text: 'Je relis ce qui a été produit avant de l’accepter.',
+    who: 'Moi + IA',
+    text: 'Je relis le code, puis une IA dédiée à la relecture le repasse avant que je l’accepte.',
   },
   {
-    name: 'Tests',
-    who: 'Moi et la CI',
-    text: 'Je teste dans le vrai site ; les tests automatiques vérifient les parties sensibles.',
-  },
-  {
-    name: 'Audit sécurité',
-    who: 'Moi, outillé',
-    text: 'Avant la mise en ligne : points sensibles revus, dépendances et en-têtes contrôlés.',
+    name: 'Tests et audit sécurité',
+    who: 'Moi + IA',
+    text: 'Essais dans le vrai site, recherche de failles, tests automatiques sur les parties sensibles.',
   },
   {
     name: 'Déploiement',
@@ -42,6 +42,7 @@ export default function WorkflowDiagram() {
       <ol className="grid lg:grid-cols-6">
         {workflowSteps.map((step, index) => {
           const isAi = step.who === 'L’IA';
+          const isDuo = step.who === 'Moi + IA';
           const last = index === workflowSteps.length - 1;
           return (
             <li
@@ -55,7 +56,9 @@ export default function WorkflowDiagram() {
                   'relative z-10 grid size-10 place-items-center rounded-full border-2 font-semibold tabular-nums lg:hidden',
                   isAi
                     ? 'border-dashed border-violette bg-paper text-violette'
-                    : 'border-ink bg-ink text-paper'
+                    : isDuo
+                      ? 'border-violette bg-violette text-paper'
+                      : 'border-ink bg-ink text-paper'
                 )}
               >
                 {index + 1}
@@ -72,7 +75,9 @@ export default function WorkflowDiagram() {
                   'pt-1.5 lg:flex-1 lg:rounded-2xl lg:border-2 lg:p-4 lg:mr-6',
                   isAi
                     ? 'lg:border-dashed lg:border-violette lg:bg-paper'
-                    : 'lg:border-ink lg:bg-white'
+                    : isDuo
+                      ? 'lg:border-violette lg:bg-white'
+                      : 'lg:border-ink lg:bg-white'
                 )}
               >
                 <p className="hidden text-sm font-semibold text-muted tabular-nums lg:block">
@@ -85,7 +90,9 @@ export default function WorkflowDiagram() {
                   <span
                     className={cn(
                       'inline-block rounded-full px-2.5 py-0.5 text-sm font-semibold lg:mt-2',
-                      isAi ? 'bg-violette text-paper' : 'bg-ink text-paper'
+                      isAi || isDuo
+                        ? 'bg-violette text-paper'
+                        : 'bg-ink text-paper'
                     )}
                   >
                     {step.who}
