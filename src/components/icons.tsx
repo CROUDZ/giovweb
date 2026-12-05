@@ -10,3 +10,32 @@ export const GithubIcon = (props: SVGProps<SVGSVGElement>) => (
     />
   </svg>
 );
+
+export const MailIcon = (props: SVGProps<SVGSVGElement>) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    {...props}
+  >
+    <rect x="2.75" y="4.75" width="18.5" height="14.5" rx="2.5" />
+    <path d="M3.5 7.5l7.3 5.2a2 2 0 002.4 0l7.3-5.2" />
+  </svg>
+);
+
+export const CheckIcon = (props: SVGProps<SVGSVGElement>) => (
+  <svg
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    {...props}
+  >
+    <path d="M3 8.5l3 3 7-7" />
+  </svg>
+);

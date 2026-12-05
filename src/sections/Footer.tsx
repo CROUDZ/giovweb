@@ -6,7 +6,7 @@ import { profile } from '@/lib/profile';
 // (formulaire de l'accueil, bandeau des pages intérieures)
 const Footer = () => (
   <footer className="on-dark bg-ink text-paper/85">
-    <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-6 pb-28 md:py-8 flex flex-col-reverse gap-4 md:flex-row md:items-center md:justify-between text-base">
+    <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 pt-6 pb-28 md:py-8 flex flex-col-reverse gap-4 md:flex-row md:items-center md:justify-between text-base">
       <p>© {new Date().getFullYear()} Giovanni, développeur web à Toulouse</p>
       <nav aria-label="Pied de page">
         <ul className="grid grid-cols-2 gap-x-6 sm:flex sm:flex-wrap">
@@ -20,6 +20,14 @@ const Footer = () => (
               </Link>
             </li>
           ))}
+          <li>
+            <a
+              href={`mailto:${profile.email}`}
+              className="inline-block py-2.5 hover:text-paper"
+            >
+              {profile.email}
+            </a>
+          </li>
           <li>
             <Link
               href="/mentions-legales"

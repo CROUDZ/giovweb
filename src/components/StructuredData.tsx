@@ -33,6 +33,7 @@ const person = {
   url: SITE_URL,
   image: `${SITE_URL}/icon-512.png`,
   jobTitle: profile.jobTitle,
+  email: profile.email,
   description: DESCRIPTION,
   address: {
     '@type': 'PostalAddress',
@@ -96,6 +97,7 @@ const business = {
   url: SITE_URL,
   image: `${SITE_URL}/icon-512.png`,
   logo: `${SITE_URL}/logo.png`,
+  email: profile.email,
   description: DESCRIPTION,
   founder: { '@id': PERSON_ID },
   employee: { '@id': PERSON_ID },

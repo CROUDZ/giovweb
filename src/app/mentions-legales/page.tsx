@@ -2,6 +2,7 @@ import PageShell, { PageIntro } from '@/components/PageShell';
 import { Text } from '@/components/Todo';
 import { pageMetadata } from '@/lib/seo';
 import { todo } from '@/lib/todo';
+import { profile } from '@/lib/profile';
 
 export const metadata = pageMetadata({
   title: 'Mentions légales et confidentialité',
@@ -41,9 +42,18 @@ export default function MentionsLegales() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12 md:py-20 space-y-14">
         <Block title="Éditeur du site">
           <p>Giovanni, développeur web indépendant, Toulouse.</p>
+          <p>
+            Contact&nbsp;:{' '}
+            <a
+              href={`mailto:${profile.email}`}
+              className="text-violette underline underline-offset-4 hover:text-ink"
+            >
+              {profile.email}
+            </a>
+          </p>
           <Text>
             {todo(
-              'nom complet, statut (micro-entreprise), numéro SIRET, adresse de domiciliation et e-mail de contact. Obligatoires dès que tu factures.'
+              'nom complet, statut (micro-entreprise), numéro SIRET et adresse de domiciliation. Obligatoires dès que tu factures.'
             )}
           </Text>
         </Block>
@@ -102,8 +112,14 @@ export default function MentionsLegales() {
           <h3 className="heading text-xl pt-2">Vos droits</h3>
           <p>
             Vous pouvez demander l’accès à vos données, leur correction ou leur
-            suppression en m’écrivant via le formulaire de contact. Vous pouvez
-            aussi adresser une réclamation à la CNIL (cnil.fr).
+            suppression en m’écrivant via le formulaire de contact ou à{' '}
+            <a
+              href={`mailto:${profile.email}`}
+              className="text-violette underline underline-offset-4 hover:text-ink"
+            >
+              {profile.email}
+            </a>
+            . Vous pouvez aussi adresser une réclamation à la CNIL (cnil.fr).
           </p>
         </Block>
       </div>

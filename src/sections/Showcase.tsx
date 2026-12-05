@@ -117,7 +117,7 @@ const Showcase = () => {
       className="on-dark bg-ink text-paper overflow-hidden"
       aria-labelledby="vitrine-title"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-14 md:py-28">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 py-14 md:py-28">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-end lg:gap-20">
           <h2
             id="vitrine-title"

@@ -8,7 +8,7 @@ import {
 } from '@/lib/contact-prefill';
 import {
   tiers,
-  tierLabel,
+  tierMessage,
   SELECT_TIER_EVENT,
   TIER_PARAM,
 } from '@/lib/showcase';
@@ -19,7 +19,8 @@ import {
   isValidEmail,
   type ContactErrors,
 } from '@/lib/contact';
-import { GithubIcon } from '@/components/icons';
+import { CheckIcon, GithubIcon, MailIcon } from '@/components/icons';
+import { profile } from '@/lib/profile';
 import { Text } from '@/components/Todo';
 import { todo } from '@/lib/todo';
 
@@ -70,22 +71,13 @@ const socialLinks = [
   { name: 'GitHub', icon: GithubIcon, url: 'https://github.com/CROUDZ' },
 ];
 
-// Ce que le visiteur tape ; le niveau choisi est ajouté au message envoyé
 const MAX_MESSAGE = 850;
 
-const levelOptions = [
-  ...tiers.map((tier) => ({
-    id: tier.id,
-    label: tier.level,
-    price: tier.price,
-  })),
-  { id: 'autre', label: 'Autre chose', price: null },
-];
-
-const levelText = (id: string) => {
+// Niveau choisi depuis la vitrine ou la page des tarifs : il devient la
+// première phrase du message, que le visiteur complète
+const messageForTier = (id: string) => {
   const tier = tiers.find((t) => t.id === id);
-  if (tier) return tierLabel(tier);
-  return id === 'autre' ? 'Autre chose / je ne sais pas encore' : '';
+  return tier ? tierMessage(tier) : '';
 };
 
 const Contact: React.FC = () => {
@@ -98,19 +90,21 @@ const Contact: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<ContactErrors>({});
   const [successMessage, setSuccessMessage] = useState('');
-  const [level, setLevel] = useState('');
+  const [copied, setCopied] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const widgetRef = useRef<HTMLDivElement>(null);
+  const copyTimer = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(copyTimer.current), []);
 
   // Arrivée depuis une autre page : niveau choisi (?niveau=…) ou questions
   // posées à l'assistant
   useEffect(() => {
     const fromUrl = new URLSearchParams(window.location.search).get(TIER_PARAM);
-    const prefill = takeContactPrefill();
+    const message = takeContactPrefill() ?? messageForTier(fromUrl ?? '');
     // Lecture unique au montage : l'URL et le stockage n'existent pas côté serveur
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (fromUrl && tiers.some((tier) => tier.id === fromUrl)) setLevel(fromUrl);
-    if (prefill) setFormData((prev) => ({ ...prev, message: prefill }));
+    if (message) setFormData((prev) => ({ ...prev, message }));
   }, []);
 
   useEffect(() => {
@@ -121,7 +115,10 @@ const Contact: React.FC = () => {
       document.getElementById('email')?.focus({ preventScroll: true });
     };
     const onSelectTier = (e: Event) => {
-      setLevel((e as CustomEvent<string>).detail);
+      const message = messageForTier((e as CustomEvent<string>).detail);
+      if (!message) return;
+      setFormData((prev) => ({ ...prev, message }));
+      setErrors((prev) => ({ ...prev, message: undefined }));
       setSuccessMessage('');
       document.getElementById('email')?.focus({ preventScroll: true });
     };
@@ -149,6 +146,18 @@ const Contact: React.FC = () => {
     return () => observer.disconnect();
   }, []);
 
+  const copyEmail = () => {
+    navigator.clipboard?.writeText(profile.email).then(
+      () => {
+        setCopied(true);
+        window.clearTimeout(copyTimer.current);
+        copyTimer.current = window.setTimeout(() => setCopied(false), 2400);
+      },
+      // Presse-papier refusé : l'adresse reste lisible sur la pastille
+      () => {}
+    );
+  };
+
   const validateForm = (): boolean => {
     const newErrors: ContactErrors = {};
     const name = formData.name.trim();
@@ -160,9 +169,8 @@ const Contact: React.FC = () => {
       newErrors.email =
         'Indiquez une adresse e-mail valide, par exemple nom@domaine.fr.';
     }
-    // Avec un niveau choisi, le message devient facultatif
-    if (!level && formData.message.trim().length < MESSAGE_MIN) {
-      newErrors.message = `Choisissez un niveau ci-dessus, ou décrivez votre projet en au moins ${MESSAGE_MIN} caractères.`;
+    if (formData.message.trim().length < MESSAGE_MIN) {
+      newErrors.message = `Décrivez votre projet en au moins ${MESSAGE_MIN} caractères.`;
     }
 
     setErrors(newErrors);
@@ -210,9 +218,7 @@ const Contact: React.FC = () => {
         body: JSON.stringify({
           name: formData.name,
           email: formData.email,
-          message: level
-            ? `Niveau souhaité : ${levelText(level)}\n\n${message || '(pas de détail)'}`
-            : message,
+          message,
           website: formData.website,
           turnstileToken,
         }),
@@ -228,7 +234,6 @@ const Contact: React.FC = () => {
       if (!res.ok) throw new Error(res.status === 429 ? 'trop' : 'envoi');
 
       setFormData({ name: '', email: '', message: '', website: '' });
-      setLevel('');
       setSuccessMessage(
         'Message envoyé. Je vous réponds dans la journée, par e-mail.'
       );
@@ -266,7 +271,7 @@ const Contact: React.FC = () => {
       className="on-dark bg-violette text-paper"
       aria-labelledby="contact-title"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-14 md:py-28 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:grid-rows-[auto_1fr] lg:gap-x-20 lg:gap-y-10">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 py-14 md:py-28 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:grid-rows-[auto_1fr] lg:gap-x-20 lg:gap-y-10">
         <div className="lg:col-start-1 lg:row-start-1">
           <h2
             id="contact-title"
@@ -275,7 +280,8 @@ const Contact: React.FC = () => {
             Parlons de votre projet
           </h2>
           <p className="mt-8 max-w-[40ch] leading-relaxed text-paper/90">
-            Un niveau et votre e-mail suffisent. Réponse dans la journée.
+            Deux lignes sur votre projet et votre e-mail suffisent. Réponse dans
+            la journée.
           </p>
         </div>
 
@@ -299,36 +305,6 @@ const Contact: React.FC = () => {
               autoComplete="off"
             />
           </div>
-
-          <fieldset>
-            <legend className="mb-3 font-medium">
-              Votre projet ressemble plutôt à…
-            </legend>
-            <div className="flex flex-wrap gap-2">
-              {levelOptions.map((option) => (
-                <label key={option.id} className="cursor-pointer">
-                  <input
-                    type="radio"
-                    name="level"
-                    value={option.id}
-                    checked={level === option.id}
-                    onChange={() => {
-                      setLevel(option.id);
-                      if (errors.message)
-                        setErrors((prev) => ({ ...prev, message: undefined }));
-                    }}
-                    className="peer sr-only"
-                  />
-                  <span className="inline-flex items-center gap-2 rounded-full border border-white/30 px-4 py-2 text-base transition-colors hover:border-white/60 peer-checked:border-brique peer-checked:bg-brique peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brique">
-                    {option.label}
-                    {option.price !== null && (
-                      <span className="opacity-80">{option.price} €</span>
-                    )}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
 
           <div className="grid gap-6 sm:grid-cols-2">
             <div>
@@ -372,10 +348,7 @@ const Contact: React.FC = () => {
 
           <div>
             <label htmlFor="message" className="block mb-2 font-medium">
-              Votre projet{' '}
-              {level && (
-                <span className="font-normal text-paper/80">(facultatif)</span>
-              )}
+              Votre projet
             </label>
             <textarea
               id="message"
@@ -434,7 +407,32 @@ const Contact: React.FC = () => {
             {todo('avis client court à afficher ici, avec l’accord du client.')}
           </Text>
 
-          <ul className="mt-10 flex gap-3">
+          <ul className="mt-10 flex flex-wrap gap-3">
+            <li>
+              <a
+                href={`mailto:${profile.email}`}
+                onClick={copyEmail}
+                className={cn(
+                  'copy-pill inline-flex items-center gap-2 rounded-full border px-4 py-2 text-base transition-colors',
+                  copied
+                    ? 'is-copied border-brique bg-brique text-ink'
+                    : 'border-white/30 hover:border-brique hover:text-brique'
+                )}
+              >
+                {copied ? (
+                  <CheckIcon
+                    className="copy-pill-check size-4"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <MailIcon className="size-4" aria-hidden="true" />
+                )}
+                {profile.email}
+                <span role="status" className="sr-only">
+                  {copied ? 'Adresse copiée dans le presse-papier' : ''}
+                </span>
+              </a>
+            </li>
             {socialLinks.map((social) => (
               <li key={social.name}>
                 <a

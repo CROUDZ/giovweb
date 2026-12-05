@@ -54,7 +54,7 @@ const Hero = () => (
         un fond uni et lisible */}
     <HeroWall className="absolute inset-y-0 right-0 h-full w-full md:w-[62%] opacity-50 md:opacity-100 [mask-image:linear-gradient(to_bottom_left,black_8%,transparent_45%)] md:[mask-image:linear-gradient(to_left,black_45%,transparent)]" />
 
-    <div className="relative mx-auto max-w-6xl px-4 sm:px-6 pt-10 pb-14 md:pt-28 md:pb-32">
+    <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 pt-10 pb-14 md:pt-28 md:pb-32">
       <p className="inline-flex items-center gap-2 text-base font-medium mb-6 md:mb-8">
         <span
           className="size-2.5 rounded-full bg-violette animate-pulse motion-reduce:animate-none"

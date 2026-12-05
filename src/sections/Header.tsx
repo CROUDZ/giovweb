@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { CONTACT_HREF, isCurrent, navItems } from '@/lib/navigation';
-import { cn } from '@/lib/utils';
 import Logo from '@/components/Logo';
 
 const Header = () => {
@@ -29,14 +28,7 @@ const Header = () => {
   const close = () => setMenuOpen(false);
 
   return (
-    // Le flou d'arrière-plan rendrait le menu « fixed » relatif à l'en-tête :
-    // il est retiré pendant que le menu est ouvert
-    <header
-      className={cn(
-        'sticky top-0 z-50 border-b border-line',
-        menuOpen ? 'bg-paper' : 'bg-paper/90 backdrop-blur'
-      )}
-    >
+    <header className="sticky top-0 z-50 border-b border-line bg-paper/90 backdrop-blur">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between">
         <Link
           href="/"
@@ -97,51 +89,58 @@ const Header = () => {
         </button>
       </div>
 
-      {menuOpen && (
-        <nav
-          id="menu-mobile"
-          aria-label="Navigation principale"
-          className="md:hidden fixed inset-x-0 top-16 bottom-0 overflow-y-auto overscroll-contain border-t border-line bg-paper"
-        >
-          <ul className="px-4 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] flex flex-col">
-            {navItems.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  onClick={close}
-                  aria-current={
-                    isCurrent(item.href, pathname) ? 'page' : undefined
-                  }
-                  className="heading flex items-center justify-between border-b border-line py-4 text-3xl aria-[current=page]:text-violette"
-                >
-                  {item.label}
-                  <svg
-                    viewBox="0 0 16 16"
-                    className="size-5 text-violette"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M6 3l5 5-5 5" />
-                  </svg>
-                </Link>
-              </li>
-            ))}
-            <li className="pt-6">
+      {/* Le panneau reste dans la page, fermé comme ouvert : son repli
+          s'anime aussi (voir .menu-mobile dans globals.css). Fermé, `inert`
+          le retire du clavier et des lecteurs d'écran. Il est posé sous
+          l'en-tête collant, donc le flou de celui-ci ne le gêne pas. */}
+      <nav
+        id="menu-mobile"
+        aria-label="Navigation principale"
+        inert={!menuOpen}
+        data-open={menuOpen}
+        className="menu-mobile md:hidden absolute inset-x-0 top-full h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-line bg-paper"
+      >
+        <ul className="px-4 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] flex flex-col">
+          {navItems.map((item, i) => (
+            <li key={item.href} style={{ '--i': i } as React.CSSProperties}>
               <Link
-                href={CONTACT_HREF}
+                href={item.href}
                 onClick={close}
-                className="btn btn-ink w-full"
+                aria-current={
+                  isCurrent(item.href, pathname) ? 'page' : undefined
+                }
+                className="heading flex items-center justify-between border-b border-line py-4 text-3xl aria-[current=page]:text-violette"
               >
-                Devis gratuit
+                {item.label}
+                <svg
+                  viewBox="0 0 16 16"
+                  className="size-5 text-violette"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M6 3l5 5-5 5" />
+                </svg>
               </Link>
             </li>
-          </ul>
-        </nav>
-      )}
+          ))}
+          <li
+            className="pt-6"
+            style={{ '--i': navItems.length } as React.CSSProperties}
+          >
+            <Link
+              href={CONTACT_HREF}
+              onClick={close}
+              className="btn btn-ink w-full"
+            >
+              Devis gratuit
+            </Link>
+          </li>
+        </ul>
+      </nav>
     </header>
   );
 };

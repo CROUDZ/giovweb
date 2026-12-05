@@ -97,19 +97,21 @@ export const tiers: ShowcaseTier[] = [
   },
 ];
 
-export const tierLabel = (tier: ShowcaseTier) =>
-  `${tier.level} (environ ${tier.price} €)`;
+// Phrase déposée dans le formulaire quand le visiteur choisit un niveau :
+// il la voit, la complète ou l'efface
+export const tierMessage = (tier: ShowcaseTier) =>
+  `Je voudrais un site du niveau « ${tier.level} » (environ ${tier.price} €).`;
 
-// Événement envoyé par la vitrine pour présélectionner un niveau dans le formulaire
+// Événement envoyé par la vitrine pour remplir le message du formulaire
 export const SELECT_TIER_EVENT = 'showcase:select-tier';
 
-// Lien vers le formulaire de l'accueil, niveau présélectionné : utilisé
-// depuis les autres pages (le formulaire lit le paramètre `niveau`)
+// Lien vers le formulaire de l'accueil, niveau choisi : utilisé depuis les
+// autres pages (le formulaire lit le paramètre `niveau`)
 export const TIER_PARAM = 'niveau';
 export const tierContactHref = (tier: ShowcaseTier) =>
   `/?${TIER_PARAM}=${tier.id}#contact`;
 
-// Présélectionne un niveau dans le formulaire et y emmène le visiteur
+// Écrit le niveau dans le formulaire et y emmène le visiteur
 // (sur l'accueil, où se trouve le formulaire)
 export const chooseTier = (tier: ShowcaseTier) => {
   window.dispatchEvent(new CustomEvent(SELECT_TIER_EVENT, { detail: tier.id }));

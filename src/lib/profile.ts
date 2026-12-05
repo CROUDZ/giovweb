@@ -7,6 +7,7 @@ export const profile = {
   name: 'Giovanni',
   jobTitle: 'Développeur web indépendant',
   city: 'Toulouse',
+  email: 'contact@giovweb.fr',
   github: 'https://github.com/CROUDZ',
   twitter: '@giovannidvia',
 };

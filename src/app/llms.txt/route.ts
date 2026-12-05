@@ -36,7 +36,7 @@ export function GET() {
     lines(projectPaths),
     '## Optionnel',
     lines(['/assistant', '/mentions-legales']),
-    `## Contact\n- Formulaire : ${absolute('/#contact')}\n- GitHub : ${profile.github}\n- Site : ${SITE_URL}`,
+    `## Contact\n- E-mail : ${profile.email}\n- Formulaire : ${absolute('/#contact')}\n- GitHub : ${profile.github}\n- Site : ${SITE_URL}`,
   ].join('\n\n');
 
   return new Response(`${body}\n`, {

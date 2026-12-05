@@ -438,6 +438,37 @@ details[open] > summary .chevron {
 }
 
 /* ==========================================
+   ADRESSE E-MAIL : la pastille confirme la copie
+   ========================================== */
+
+/* La pastille se gonfle une fois et la coche se pose : seules l'échelle et
+   l'opacité bougent, la mise en page ne change pas. Son libellé reste
+   l'adresse, donc sa largeur non plus. */
+@media (prefers-reduced-motion: no-preference) {
+  .copy-pill.is-copied {
+    animation: copy-pop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+
+  .copy-pill-check {
+    animation: copy-check 0.35s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  }
+}
+
+@keyframes copy-pop {
+  40% {
+    scale: 1.06;
+  }
+}
+
+@keyframes copy-check {
+  from {
+    scale: 0.3;
+    opacity: 0;
+    rotate: -25deg;
+  }
+}
+
+/* ==========================================
    ASSISTANT : indicateur d'écriture
    ========================================== */
 
@@ -477,6 +508,170 @@ details[open] > summary .chevron {
   }
 }
 
+/* ==========================================
+   CHANGEMENT DE PAGE : un fondu très court
+   ========================================== */
+
+/* Posé par <PageTransition> (src/components/PageTransition.tsx) : l'ancienne
+   page s'efface, la nouvelle paraît en montant de quelques pixels. Le départ
+   est franc, l'arrivée un peu plus douce et à peine décalée : les deux pages
+   se croisent sans laisser voir le fond. Moins de 250 ms en tout, la durée
+   d'un clic. */
+
+::view-transition-old(.page-out) {
+  animation: 110ms ease-out both page-fade reverse;
+}
+
+::view-transition-new(.page-in) {
+  animation: 170ms ease-out 70ms both page-fade;
+}
+
+/* Le calque du fondu recouvre la page : sans ceci, un clic enchaîné pendant
+   la transition serait perdu */
+::view-transition {
+  pointer-events: none;
+}
+
+@keyframes page-fade {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+/* ==========================================
+   MENU MOBILE : il se déplie sous l'en-tête
+   ========================================== */
+
+/* Le panneau reste dans la page, fermé comme ouvert (voir Header.tsx) : la
+   fermeture s'anime donc elle aussi. Fermé, il ne capte aucun clic. */
+.menu-mobile {
+  opacity: 0;
+  translate: 0 -0.5rem;
+  pointer-events: none;
+  transition:
+    opacity 0.18s ease-out,
+    translate 0.18s ease-out;
+}
+
+.menu-mobile[data-open='true'] {
+  opacity: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+
+/* Les entrées se posent l'une après l'autre à l'ouverture ; à la fermeture
+   elles partent ensemble, sans attendre leur tour */
+.menu-mobile li {
+  opacity: 0;
+  translate: 0 -0.5rem;
+  transition:
+    opacity 0.2s ease-out,
+    translate 0.2s ease-out;
+}
+
+.menu-mobile[data-open='true'] li {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: calc(60ms + var(--i) * 40ms);
+}
+
+/* ==========================================
+   PÉTALES DE VIOLETTE : la pluie de fond de l'accueil
+   ========================================== */
+
+/* Un calque calé sur toute la hauteur de la page (et non sur la fenêtre) :
+   la pluie défile avec le contenu au lieu de rester collée à l'écran.
+   Il est déclaré en dernier dans la page avec `z-index: 0` : il se peint donc
+   après les aplats des bandes (positionnées sans z-index, en ordre de
+   document) mais avant tout contenu, dont le conteneur porte `relative z-10`.
+   Les pétales passent ainsi devant les aplats et derrière le texte, les
+   étiquettes, les tours, le formulaire, l'en-tête et le bandeau d'appel. Ce
+   qui est translucide (l'en-tête, le bandeau, le mur de briques) les laisse
+   paraître en sourdine. Aucun clic n'est capté et `contain` isole ses
+   animations du reste de la page. */
+.petals {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout paint;
+}
+
+/* La forme et ses dégradés, déclarés une seule fois, sans place dans la page */
+.petals-shape {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+/* La chute : une translation verticale régulière depuis le point d'ancrage du
+   pétale dans la page. Il paraît et s'efface en fondu, de sorte que le retour
+   au point de départ ne se voie pas. Le décalage négatif place chaque pétale
+   au milieu de sa course. */
+.petal {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: var(--s);
+  margin-top: -6vh;
+  animation: petal-fall var(--d) linear var(--delay) infinite;
+}
+
+/* Le pétale dérive, tourne et se met de profil. Trois propriétés distinctes
+   (translate, rotate, scale) : trois animations cohabitent sans s'écraser, et
+   la carte graphique les compose sans recalculer la mise en page. */
+.petal-blade {
+  display: block;
+  width: 100%;
+  animation:
+    petal-drift calc(var(--d) / 3) ease-in-out var(--delay) infinite alternate,
+    petal-spin calc(var(--d) / 2) linear var(--delay) infinite,
+    petal-flip calc(var(--d) / 4) ease-in-out var(--delay) infinite alternate;
+}
+
+@keyframes petal-fall {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  14% {
+    opacity: var(--o);
+  }
+  82% {
+    opacity: var(--o);
+  }
+  100% {
+    translate: 0 82vh;
+    opacity: 0;
+  }
+}
+
+@keyframes petal-drift {
+  from {
+    translate: calc(var(--sway) * -1) 0;
+  }
+  to {
+    translate: var(--sway) 0;
+  }
+}
+
+@keyframes petal-spin {
+  from {
+    rotate: var(--r);
+  }
+  to {
+    rotate: calc(var(--r) + 360deg);
+  }
+}
+
+@keyframes petal-flip {
+  to {
+    scale: 1 0.4;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -496,5 +691,23 @@ details[open] > summary .chevron {
   .typing-dots span {
     animation-duration: 2.4s;
     transform: none !important;
+  }
+
+  /* Une pluie de pétales est du mouvement et rien d'autre : on la retire */
+  .petals {
+    display: none;
+  }
+
+  /* Les pages et le menu changent d'un coup */
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+
+  .menu-mobile,
+  .menu-mobile li {
+    transition: none;
   }
 }

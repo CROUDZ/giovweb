@@ -5,10 +5,10 @@ export const NAME_MIN = 2;
 export const NAME_MAX = 100;
 export const EMAIL_MAX = 254;
 export const MESSAGE_MIN = 10;
-// Le niveau choisi est ajouté au message : marge au-delà des 850 caractères saisis
+// Marge au-delà des 850 caractères saisissables dans le formulaire
 export const MESSAGE_MAX = 1000;
 
-// Le nom est facultatif (chaîne vide) : un niveau et l'e-mail suffisent
+// Le nom est facultatif (chaîne vide) : le message et l'e-mail suffisent
 export type ContactData = { name: string; email: string; message: string };
 
 export type ContactErrors = Partial<Record<keyof ContactData, string>>;

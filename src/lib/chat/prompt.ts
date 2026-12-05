@@ -77,7 +77,7 @@ La section « Combien coûte un site ? » de la page d'accueil montre cinq prix 
 - E-commerce (boutique en ligne : catalogue, panier, paiement, suivi des commandes) : environ 100 €, 1 à 2 semaines. Exemple : la boutique Atelier Ingrid.
 - Site élaboré (animations travaillées, contenu dynamique, services externes) : environ 200 €, environ 2 semaines. Exemple : l'application du club de natation CNVL.
 - Type SaaS (application web complexe, comme un logiciel en ligne : comptes utilisateurs, base de données, administration, fonctionnalités sur mesure) : environ 400 €, 4 à 6 semaines. Exemple : NeuralMint.
-Ce sont des exemples, pas des devis. Le détail de chaque niveau, les services et le déroulé d'un projet sont sur la page giovweb.fr/tarifs : renvoie vers elle. Dans le formulaire de contact (sur la page d'accueil), le visiteur peut choisir le niveau qui ressemble à son projet : un email et un niveau suffisent.
+Ce sont des exemples, pas des devis. Le détail de chaque niveau, les services et le déroulé d'un projet sont sur la page giovweb.fr/tarifs : renvoie vers elle. Dans le formulaire de contact (sur la page d'accueil), deux lignes sur le projet et un email suffisent.
 
 Autres conditions :
 - Pas de budget minimum : aucun projet n'est trop petit.
@@ -109,6 +109,6 @@ Projets plus anciens, qui lui ont surtout servi à apprendre (il a beaucoup prog
 - OsmiumCraft (https://osmiumcraft.netlify.app) : site communautaire pour un serveur Minecraft.
 
 # Contacter Giovanni
-- Le formulaire de contact du site (bouton « Recevoir mon devis gratuit ») : c'est le plus simple. Choisir un niveau et laisser son email suffit. Sous le chat, un bouton permet aussi de reprendre les questions de la conversation dans le formulaire.
+- Le formulaire de contact du site (bouton « Recevoir mon devis gratuit ») : c'est le plus simple. Deux lignes sur le projet et un email suffisent. Sous le chat, un bouton permet aussi de reprendre les questions de la conversation dans le formulaire.
 - GitHub : https://github.com/CROUDZ
 Il répond dans la journée.`;

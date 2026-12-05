@@ -1,5 +1,6 @@
 import { StructuredData } from '@/components/StructuredData';
 import Analytics from '@/components/Analytics';
+import PageTransition from '@/components/PageTransition';
 import { baseMetadata } from '@/lib/seo';
 import { viewport } from '@/app/viewport';
 import { Bricolage_Grotesque } from 'next/font/google';
@@ -30,7 +31,7 @@ export default function RootLayout({
           Aller au contenu
         </a>
         <StructuredData />
-        {children}
+        <PageTransition>{children}</PageTransition>
         {/* Statistiques maison, sans cookie : voir src/lib/analytics.ts */}
         <Analytics />
       </body>

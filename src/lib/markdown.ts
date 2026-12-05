@@ -64,7 +64,7 @@ const defined = (items: readonly { title: string; body: string }[]) =>
 const section = (heading: string, ...blocks: string[]) =>
   [`## ${heading}`, ...blocks.filter(Boolean)].join('\n\n');
 
-const CONTACT = `Pour un devis gratuit et sans engagement : formulaire de contact sur ${absolute('/#contact')}. Réponse dans la journée.`;
+const CONTACT = `Pour un devis gratuit et sans engagement : formulaire de contact sur ${absolute('/#contact')}, ou directement par e-mail à ${profile.email}. Réponse dans la journée.`;
 
 // --- Accueil ---------------------------------------------------------------
 
@@ -345,7 +345,7 @@ const legal = (): MarkdownDoc => ({
   description:
     'Éditeur du site, hébergement et traitement des données : formulaire de contact, assistant, statistiques de visite.',
   body: [
-    'Éditeur : Giovanni, développeur web indépendant, Toulouse.',
+    `Éditeur : Giovanni, développeur web indépendant, Toulouse. Contact : ${profile.email}.`,
     section(
       'Vos données',
       'Ce site ne dépose aucun cookie de suivi ni de publicité, et n’utilise aucun outil d’analyse tiers.',
