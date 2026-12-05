@@ -125,13 +125,13 @@ export async function POST(request: Request) {
     await createTransport().sendMail({
       from: `"Formulaire du site" <${process.env.SMTP_USER}>`,
       to: CONTACT_TO,
-      replyTo: { name, address: email },
-      subject: `Nouveau message de ${name}`,
-      text: `Nom : ${name}\nE-mail : ${email}\n\n${message}\n`,
+      replyTo: name ? { name, address: email } : email,
+      subject: `Nouveau message de ${name || email}`,
+      text: `Nom : ${name || '(non indiqué)'}\nE-mail : ${email}\n\n${message}\n`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px;">
           <h2>Nouveau message</h2>
-          <p><b>Nom :</b> ${escapeHtml(name)}</p>
+          <p><b>Nom :</b> ${escapeHtml(name || '(non indiqué)')}</p>
           <p><b>E-mail :</b> ${escapeHtml(email)}</p>
           <p>${escapeHtml(message).replace(/\n/g, '<br>')}</p>
         </div>

@@ -13,7 +13,9 @@ const TITLE = 'L’IA accélère, je garde le volant.';
 
 // Le titre arrive fin et large, puis chaque lettre se resserre jusqu'au gras
 // condensé, l'une après l'autre. Rien n'est masqué au départ : le texte est
-// lisible dès le premier affichage.
+// lisible dès le premier affichage. La lettre fine est un calque (data-l) qui
+// s'efface pendant que la grasse apparaît : on n'anime ni la graisse ni la
+// largeur de la police, ce qui obligerait à recalculer la page à chaque image.
 const TightenedText = ({ text }: { text: string }) => {
   let index = 0;
   return (
@@ -28,9 +30,10 @@ const TightenedText = ({ text }: { text: string }) => {
                 <span
                   key={index}
                   className="tighten"
+                  data-l={letter}
                   style={{ '--i': index++ } as CSSProperties}
                 >
-                  {letter}
+                  <span className="tighten-ink">{letter}</span>
                 </span>
               ))}
             </span>

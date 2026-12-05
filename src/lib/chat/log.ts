@@ -1,16 +1,15 @@
 import {
-  appendFile,
-  mkdir,
-  readFile,
-  rename,
-  writeFile,
-} from 'node:fs/promises';
-import path from 'node:path';
+  appendLine,
+  parseJsonLines,
+  readLines,
+  withLock,
+  writeLines,
+} from '@/lib/store';
 
 // Journal des conversations avec l'assistant : une ligne JSON par échange
 // (question du visiteur + réponse), regroupées par conversationId.
-// Écrit dans un fichier (CHAT_LOG_FILE, par défaut logs/chat.jsonl) et dans
-// les logs du serveur, pour les hébergeurs dont le disque n'est pas conservé.
+// Écrit dans le stockage du site (voir src/lib/store.ts) et dans les logs du
+// serveur, qui restent consultables même si le stockage est indisponible.
 
 export type ChatLogEntry = {
   conversationId: string;
@@ -25,34 +24,21 @@ export type ChatLogEntry = {
   durationMs: number;
 };
 
-export const CHAT_LOG_FILE = path.resolve(
-  /*turbopackIgnore: true*/
-  process.cwd(),
-  process.env.CHAT_LOG_FILE || 'logs/chat.jsonl'
-);
-
-// Les écritures passent l'une après l'autre : un échange enregistré pendant
-// une suppression ne doit pas être écrasé par la réécriture du fichier.
-let queue: Promise<unknown> = Promise.resolve();
-
-function withLock<T>(task: () => Promise<T>) {
-  const run = queue.then(task, task);
-  queue = run.catch(() => {});
-  return run;
-}
+export const CHAT_LOG_KEY = 'chat/log.jsonl';
 
 export async function logChat(entry: ChatLogEntry) {
   const line = JSON.stringify({ time: new Date().toISOString(), ...entry });
   console.info(`[chat] ${line}`);
 
   try {
-    await withLock(async () => {
-      await mkdir(path.dirname(CHAT_LOG_FILE), { recursive: true });
-      await appendFile(CHAT_LOG_FILE, `${line}\n`);
-    });
+    await appendLine(CHAT_LOG_KEY, line);
   } catch (error) {
-    console.error('Chat : écriture du journal impossible :', error);
+    console.error('Chat : écriture du journal impossible :', error);
   }
+}
+
+export async function readChatLog<T extends ChatLogEntry>() {
+  return parseJsonLines<T>(await readLines(CHAT_LOG_KEY));
 }
 
 // Retire du journal tous les échanges des conversations données
@@ -60,15 +46,10 @@ export function deleteConversations(ids: string[]) {
   const toDelete = new Set(ids);
 
   return withLock(async () => {
-    let content: string;
-    try {
-      content = await readFile(CHAT_LOG_FILE, 'utf8');
-    } catch {
-      return;
-    }
+    const lines = await readLines(CHAT_LOG_KEY);
+    if (!lines.length) return;
 
-    const kept = content.split('\n').filter((line) => {
-      if (!line.trim()) return false;
+    const kept = lines.filter((line) => {
       try {
         return !toDelete.has(JSON.parse(line).conversationId);
       } catch {
@@ -76,9 +57,6 @@ export function deleteConversations(ids: string[]) {
       }
     });
 
-    // Fichier temporaire puis renommage : jamais de journal à moitié écrit
-    const tempFile = `${CHAT_LOG_FILE}.tmp`;
-    await writeFile(tempFile, kept.map((line) => `${line}\n`).join(''));
-    await rename(tempFile, CHAT_LOG_FILE);
+    if (kept.length !== lines.length) await writeLines(CHAT_LOG_KEY, kept);
   });
 }

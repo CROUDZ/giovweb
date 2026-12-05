@@ -1,20 +1,11 @@
 import Link from 'next/link';
-import { CONTACT_HREF, navItems } from '@/lib/navigation';
+import { navItems } from '@/lib/navigation';
 import { profile } from '@/lib/profile';
 
+// Pas d'appel à l'action ici : chaque page en a déjà un juste au-dessus
+// (formulaire de l'accueil, bandeau des pages intérieures)
 const Footer = () => (
   <footer className="on-dark bg-ink text-paper/85">
-    <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12 md:py-14 flex flex-col gap-6 md:flex-row md:items-center md:justify-between border-b border-white/10">
-      <p className="heading text-3xl md:text-4xl text-paper">
-        Votre site peut être en ligne la semaine prochaine.
-      </p>
-      <Link
-        href={CONTACT_HREF}
-        className="btn btn-brique shrink-0 w-full md:w-auto"
-      >
-        Recevoir mon devis gratuit
-      </Link>
-    </div>
     <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-6 pb-28 md:py-8 flex flex-col-reverse gap-4 md:flex-row md:items-center md:justify-between text-base">
       <p>© {new Date().getFullYear()} Giovanni, développeur web à Toulouse</p>
       <nav aria-label="Pied de page">

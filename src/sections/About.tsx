@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { CONTACT_HREF } from '@/lib/navigation';
+import { Text } from '@/components/Todo';
+import { todo } from '@/lib/todo';
 
 const tools = [
   { label: 'Interface', items: 'React, Next.js, TypeScript, Tailwind CSS' },
@@ -95,34 +97,11 @@ const About = () => (
     </div>
 
     <div>
-      <figure className="rounded-2xl bg-violette text-paper p-6 sm:p-8">
-        <p
-          className="text-brique text-xl tracking-[0.2em]"
-          aria-label="Note de 5 sur 5"
-        >
-          ★★★★★
-        </p>
-        <blockquote className="mt-4 text-lg leading-relaxed">
-          <p>
-            «&nbsp;Le site est parfait et correspond à mes attentes, le design
-            est beau et travaillé, avec en prime des animations qui rendent le
-            tout plus esthétique&nbsp;! […] Je donne la note de 5&nbsp;étoiles
-            pour le rapport qualité-prix et je recommande vivement ce
-            service&nbsp;!&nbsp;»
-          </p>
-        </blockquote>
-        <figcaption className="mt-5 text-base text-paper/85">
-          <a
-            href="https://www.youtube.com/@Este_17000"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-semibold text-paper underline underline-offset-4 hover:text-brique"
-          >
-            Este_Ytb<span className="sr-only"> (nouvel onglet)</span>
-          </a>
-          , créateur de contenu, août 2025
-        </figcaption>
-      </figure>
+      <Text>
+        {todo(
+          'avis client à afficher ici (texte exact, nom ou pseudo, date, note), avec l’accord du client.'
+        )}
+      </Text>
 
       <h3 className="heading text-2xl mt-10 md:mt-14">Mes outils</h3>
       <dl className="mt-6">

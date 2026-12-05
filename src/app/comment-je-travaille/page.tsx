@@ -305,71 +305,95 @@ export default function CommentJeTravaille() {
             ))}
           </ul>
 
-          <h3 className="heading text-2xl mt-14">
-            Le détail des tests, pour les curieux
-          </h3>
-          <p className="mt-3 max-w-[62ch] text-base leading-relaxed text-muted">
-            Les tests de référence du métier&nbsp;: de vraies tâches de
-            développement, vérifiées par des tests automatiques.
-          </p>
-
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {modelBenchmarks.map((bench) => (
-              <li
-                key={bench.name}
-                className="rounded-2xl border border-line bg-white p-5"
+          {/* Replié par défaut : le détail reste dans la page (recherche,
+              moteurs) sans l'allonger de plusieurs écrans sur mobile */}
+          <details className="group mt-14 border-y border-line">
+            <summary className="flex cursor-pointer items-center justify-between gap-4 py-5">
+              <span>
+                <h3 className="heading text-2xl">
+                  Le détail des tests, pour les curieux
+                </h3>
+                <span className="mt-2 block max-w-[62ch] text-base leading-relaxed text-muted">
+                  {modelBenchmarks.length} tests de référence du métier&nbsp;:
+                  de vraies tâches de développement, vérifiées par des tests
+                  automatiques. Avec toutes les sources.
+                </span>
+              </span>
+              <svg
+                viewBox="0 0 16 16"
+                className="chevron size-5 shrink-0 text-violette transition-transform motion-reduce:transition-none"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
               >
-                <p className="font-semibold">{bench.name}</p>
-                <p className="mt-2 flex items-baseline gap-3">
-                  <span className="heading text-4xl text-violette tabular-nums">
-                    {bench.score}
-                  </span>
-                </p>
-                <p className="mt-3 text-base leading-relaxed">{bench.what}</p>
-                <p className="mt-2 text-sm text-muted">{bench.note}</p>
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-10 max-w-[62ch] space-y-3 text-sm leading-relaxed text-muted">
-            <p>
-              Sources&nbsp;: les comparaisons avec des humains viennent de METR.
-              Les scores des tests sont publiés par Anthropic, sauf CursorBench
-              et FrontierCode, mesurés par Cursor et Cognition et repris dans la
-              system card. Les chiffres de Clio et de Deloitte sont des
-              témoignages de clients cités dans l’annonce. La durée des tâches
-              de SWE-bench Pro vient de l’article qui décrit ce test. Relevés le
-              22&nbsp;novembre 2026.
-            </p>
-            <ul className="space-y-1">
-              {Object.values(modelSources).map((source) => (
-                <li key={source.url}>
-                  <a
-                    href={source.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-violette underline underline-offset-4 hover:text-ink"
+                <path d="M3.5 6l4.5 4.5L12.5 6" />
+              </svg>
+            </summary>
+            <div className="pb-8">
+              <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {modelBenchmarks.map((bench) => (
+                  <li
+                    key={bench.name}
+                    className="rounded-2xl border border-line bg-white p-5"
                   >
-                    {source.label}
-                    <span className="sr-only"> (nouvel onglet)</span>
-                  </a>
-                  , {source.date}.
-                </li>
-              ))}
-            </ul>
-            <p>
-              METR précise lui-même ses limites&nbsp;: certaines de ses tâches
-              sont, par leur format, plus faciles pour une IA que pour un
-              humain, et les modèles les plus récents deviennent difficiles à
-              mesurer.
-            </p>
-            <p>
-              Un test de référence mesure le modèle seul, sur des tâches
-              choisies. Il ne dit rien de la qualité d’un projet&nbsp;: c’est
-              pour ça que je conçois, relis et teste moi-même tout ce qu’il
-              écrit.
-            </p>
-          </div>
+                    <p className="font-semibold">{bench.name}</p>
+                    <p className="mt-2 flex items-baseline gap-3">
+                      <span className="heading text-4xl text-violette tabular-nums">
+                        {bench.score}
+                      </span>
+                    </p>
+                    <p className="mt-3 text-base leading-relaxed">
+                      {bench.what}
+                    </p>
+                    <p className="mt-2 text-sm text-muted">{bench.note}</p>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-10 max-w-[62ch] space-y-3 text-sm leading-relaxed text-muted">
+                <p>
+                  Sources&nbsp;: les comparaisons avec des humains viennent de
+                  METR. Les scores des tests sont publiés par Anthropic, sauf
+                  CursorBench et FrontierCode, mesurés par Cursor et Cognition
+                  et repris dans la system card. Les chiffres de Clio et de
+                  Deloitte sont des témoignages de clients cités dans l’annonce.
+                  La durée des tâches de SWE-bench Pro vient de l’article qui
+                  décrit ce test. Relevés le 22&nbsp;novembre 2026.
+                </p>
+                <ul className="space-y-1">
+                  {Object.values(modelSources).map((source) => (
+                    <li key={source.url}>
+                      <a
+                        href={source.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-violette underline underline-offset-4 hover:text-ink"
+                      >
+                        {source.label}
+                        <span className="sr-only"> (nouvel onglet)</span>
+                      </a>
+                      , {source.date}.
+                    </li>
+                  ))}
+                </ul>
+                <p>
+                  METR précise lui-même ses limites&nbsp;: certaines de ses
+                  tâches sont, par leur format, plus faciles pour une IA que
+                  pour un humain, et les modèles les plus récents deviennent
+                  difficiles à mesurer.
+                </p>
+                <p>
+                  Un test de référence mesure le modèle seul, sur des tâches
+                  choisies. Il ne dit rien de la qualité d’un projet&nbsp;:
+                  c’est pour ça que je conçois, relis et teste moi-même tout ce
+                  qu’il écrit.
+                </p>
+              </div>
+            </div>
+          </details>
         </section>
 
         <section aria-labelledby="projets-complexes">

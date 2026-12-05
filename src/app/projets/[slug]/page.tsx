@@ -144,6 +144,10 @@ export default async function ProjectPage({ params }: Params) {
         </aside>
       </div>
 
+      {project.video && (
+        <ProjectFilm video={project.video} name={project.name} />
+      )}
+
       <nav
         aria-label="Étude de cas suivante"
         className="mx-auto max-w-6xl px-4 sm:px-6 pb-14 md:pb-20 flex flex-col-reverse items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between"
@@ -156,12 +160,68 @@ export default async function ProjectPage({ params }: Params) {
         </Link>
         <Link
           href={`/projets/${next.slug}`}
-          className="btn btn-outline w-full sm:w-auto"
+          className="btn btn-outline w-full sm:w-auto mt-5"
         >
           Projet suivant&nbsp;: {next.name}
         </Link>
       </nav>
     </PageShell>
+  );
+}
+
+// Le film, en clôture de l'étude de cas : une bande à part, posée après le
+// texte, pour qu'on le rencontre sans jamais avoir à le traverser
+function ProjectFilm({
+  video,
+  name,
+}: {
+  video: NonNullable<Project['video']>;
+  name: string;
+}) {
+  const { base, duration } = video;
+  return (
+    <section className="bg-brique" aria-labelledby="film-title">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12 md:py-20 grid gap-8 md:gap-10 lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-end lg:gap-16">
+        <div>
+          <p className="text-base font-semibold text-violette">Le film</p>
+          <h2
+            id="film-title"
+            className="display mt-3 md:mt-4 text-[clamp(2.5rem,6vw,4.5rem)] max-w-[12ch]"
+          >
+            Le projet en {duration}.
+          </h2>
+          <p className="mt-6 max-w-[44ch] leading-relaxed">
+            Le résultat en images, avec du son. La lecture ne démarre pas toute
+            seule.
+          </p>
+        </div>
+
+        <div className="mx-auto w-full max-w-[17rem] overflow-hidden rounded-xl border border-ink/15 bg-ink-soft shadow-[0_30px_80px_-30px_rgba(34,23,51,0.55)] lg:order-first lg:mx-0">
+          <video
+            controls
+            playsInline
+            preload="metadata"
+            poster={`${base}-poster.webp`}
+            width={1080}
+            height={1920}
+            className="block w-full h-auto"
+            aria-label={`Film de présentation : ${name}`}
+          >
+            <source
+              src={`${base}-1080p.webm`}
+              type="video/webm"
+              media="(min-width: 1024px)"
+            />
+            <source
+              src={`${base}-1080p.mp4`}
+              type="video/mp4"
+              media="(min-width: 1024px)"
+            />
+            <source src={`${base}-720p.mp4`} type="video/mp4" />
+          </video>
+        </div>
+      </div>
+    </section>
   );
 }
 

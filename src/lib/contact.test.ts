@@ -13,6 +13,18 @@ describe('validateContact', () => {
     expect(result.data).toEqual(valid);
   });
 
+  it('accepte un message sans nom', () => {
+    expect(validateContact({ ...valid, name: '' }).data?.name).toBe('');
+    expect(validateContact({ ...valid, name: '   ' }).data?.name).toBe('');
+    expect(
+      validateContact({ email: valid.email, message: valid.message }).data?.name
+    ).toBe('');
+  });
+
+  it('refuse un nom trop court quand il est indiqué', () => {
+    expect(validateContact({ ...valid, name: 'C' }).errors?.name).toBeDefined();
+  });
+
   it('refuse un corps absent ou mal typé', () => {
     expect(validateContact(null).errors).toBeDefined();
     expect(

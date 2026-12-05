@@ -37,6 +37,10 @@ export type Project = {
   decisions: { title: string; body: string }[];
   results: string[];
   transparency: { summary: string; assisted: string[] };
+  // Film de présentation, proposé en complément de l'étude de cas. `base` est
+  // le préfixe des fichiers dans /public/videos : <base>-720p.mp4,
+  // <base>-1080p.mp4, <base>-1080p.webm et <base>-poster.webp
+  video?: { base: string; duration: string };
 };
 
 export const projects: Project[] = [
@@ -119,6 +123,7 @@ export const projects: Project[] = [
         ),
       ],
     },
+    video: { base: '/videos/cnvl', duration: '40 secondes' },
   },
   {
     slug: 'neuralmint',
@@ -216,10 +221,10 @@ export const projects: Project[] = [
       'Une boutique en ligne complète : catalogue, paiement, livraison, codes promo et un espace d’administration pour tout gérer.',
     status: 'en-ligne',
     statusNote:
-      'En ligne. Une version de démonstration permet de tester la boutique sans rien acheter.',
+      'En ligne. Une version de démonstration, sans aucune donnée réelle, permet d’en visiter la vitrine : la commande et l’administration y sont désactivées.',
     links: [
-      { label: 'Voir le site', url: '' },
-      { label: 'Voir la démo', url: '' },
+      { label: 'Voir le site', url: 'https://atelier-ingrid.fr/' },
+      { label: 'Voir la démo', url: 'https://atelier.giovweb.fr' },
     ],
     period: 'De mai à octobre 2026',
     context: [
@@ -274,6 +279,7 @@ export const projects: Project[] = [
         todo('préciser les autres parties assistées.'),
       ],
     },
+    video: { base: '/videos/atelier-ingrid', duration: '20 secondes' },
   },
   {
     slug: 'bnssa',

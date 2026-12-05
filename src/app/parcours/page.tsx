@@ -5,7 +5,7 @@ import { pageMetadata } from '@/lib/seo';
 export const metadata = pageMetadata({
   title: 'Parcours',
   description:
-    'Giovanni, 18 ans, développeur web à Toulouse : ses débuts à 14 ans, ses études en MP2I, ses outils et l’avis de ses clients.',
+    'Giovanni, 18 ans, développeur web à Toulouse : ses débuts à 14 ans, ses études en MP2I et ses outils.',
   path: '/parcours',
 });
 

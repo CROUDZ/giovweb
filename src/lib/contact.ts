@@ -8,6 +8,7 @@ export const MESSAGE_MIN = 10;
 // Le niveau choisi est ajouté au message : marge au-delà des 850 caractères saisis
 export const MESSAGE_MAX = 1000;
 
+// Le nom est facultatif (chaîne vide) : un niveau et l'e-mail suffisent
 export type ContactData = { name: string; email: string; message: string };
 
 export type ContactErrors = Partial<Record<keyof ContactData, string>>;
@@ -35,14 +36,18 @@ export function validateContact(
     unknown
   >;
   const name = typeof body.name === 'string' ? body.name.trim() : '';
+  const nameIsMistyped =
+    body.name !== undefined && typeof body.name !== 'string';
   const email = typeof body.email === 'string' ? body.email.trim() : '';
   const message = typeof body.message === 'string' ? body.message.trim() : '';
 
   const errors: ContactErrors = {};
   if (
-    name.length < NAME_MIN ||
-    name.length > NAME_MAX ||
-    CONTROL_CHARS.test(name)
+    nameIsMistyped ||
+    (name !== '' &&
+      (name.length < NAME_MIN ||
+        name.length > NAME_MAX ||
+        CONTROL_CHARS.test(name)))
   ) {
     errors.name = `Indiquez un nom de ${NAME_MIN} à ${NAME_MAX} caractères.`;
   }

@@ -37,15 +37,15 @@ describe('analyse du navigateur', () => {
 describe('referrerHost', () => {
   it('ne garde que le domaine d’origine', () => {
     expect(
-      referrerHost('https://www.google.com/search?q=x', 'giovweb.com')
+      referrerHost('https://www.google.com/search?q=x', 'giovweb.fr')
     ).toBe('google.com');
   });
 
   it('ignore la navigation interne et les valeurs invalides', () => {
     expect(
-      referrerHost('https://giovweb.com/projets', 'www.giovweb.com')
+      referrerHost('https://giovweb.fr/projets', 'www.giovweb.fr')
     ).toBeNull();
-    expect(referrerHost('pas une url', 'giovweb.com')).toBeNull();
-    expect(referrerHost(42, 'giovweb.com')).toBeNull();
+    expect(referrerHost('pas une url', 'giovweb.fr')).toBeNull();
+    expect(referrerHost(42, 'giovweb.fr')).toBeNull();
   });
 });

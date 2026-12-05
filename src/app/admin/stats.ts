@@ -1,9 +1,5 @@
-import {
-  readEvents,
-  readJsonLines,
-  type AnalyticsEvent,
-} from '@/lib/analytics';
-import { CHAT_LOG_FILE, type ChatLogEntry } from '@/lib/chat/log';
+import { readEvents, type AnalyticsEvent } from '@/lib/analytics';
+import { readChatLog, type ChatLogEntry } from '@/lib/chat/log';
 
 export const PERIODS = [
   { value: '1', label: '24 h', days: 1 },
@@ -131,7 +127,7 @@ export async function getStats(period: Period) {
 
   const events = await readEvents(since);
   const pageviews = events.filter((event) => event.type === 'pageview');
-  const chat = (await readJsonLines<ChatEntry>(CHAT_LOG_FILE)).filter(
+  const chat = (await readChatLog<ChatEntry>()).filter(
     (entry) => new Date(entry.time) >= since
   );
 

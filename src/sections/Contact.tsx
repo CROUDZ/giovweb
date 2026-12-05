@@ -20,6 +20,8 @@ import {
   type ContactErrors,
 } from '@/lib/contact';
 import { GithubIcon } from '@/components/icons';
+import { Text } from '@/components/Todo';
+import { todo } from '@/lib/todo';
 
 type Turnstile = {
   render: (
@@ -116,12 +118,12 @@ const Contact: React.FC = () => {
       const message = (e as CustomEvent<string>).detail;
       setFormData((prev) => ({ ...prev, message }));
       setSuccessMessage('');
-      document.getElementById('name')?.focus({ preventScroll: true });
+      document.getElementById('email')?.focus({ preventScroll: true });
     };
     const onSelectTier = (e: Event) => {
       setLevel((e as CustomEvent<string>).detail);
       setSuccessMessage('');
-      document.getElementById('name')?.focus({ preventScroll: true });
+      document.getElementById('email')?.focus({ preventScroll: true });
     };
     window.addEventListener(PREFILL_CONTACT_EVENT, onPrefill);
     window.addEventListener(SELECT_TIER_EVENT, onSelectTier);
@@ -151,7 +153,7 @@ const Contact: React.FC = () => {
     const newErrors: ContactErrors = {};
     const name = formData.name.trim();
 
-    if (name.length < NAME_MIN || name.length > NAME_MAX) {
+    if (name && (name.length < NAME_MIN || name.length > NAME_MAX)) {
       newErrors.name = `Indiquez un nom de ${NAME_MIN} à ${NAME_MAX} caractères.`;
     }
     if (!isValidEmail(formData.email.trim())) {
@@ -330,25 +332,6 @@ const Contact: React.FC = () => {
 
           <div className="grid gap-6 sm:grid-cols-2">
             <div>
-              <label htmlFor="name" className="block mb-2 font-medium">
-                Nom
-              </label>
-              <input
-                type="text"
-                id="name"
-                name="name"
-                autoComplete="name"
-                maxLength={NAME_MAX}
-                value={formData.name}
-                onChange={handleChange}
-                aria-invalid={!!errors.name}
-                aria-describedby={errors.name ? 'name-error' : undefined}
-                className={inputClasses(!!errors.name)}
-              />
-              {fieldError('name', errors.name)}
-            </div>
-
-            <div>
               <label htmlFor="email" className="block mb-2 font-medium">
                 E-mail
               </label>
@@ -364,6 +347,26 @@ const Contact: React.FC = () => {
                 className={inputClasses(!!errors.email)}
               />
               {fieldError('email', errors.email)}
+            </div>
+
+            <div>
+              <label htmlFor="name" className="block mb-2 font-medium">
+                Nom{' '}
+                <span className="font-normal text-paper/80">(facultatif)</span>
+              </label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                autoComplete="name"
+                maxLength={NAME_MAX}
+                value={formData.name}
+                onChange={handleChange}
+                aria-invalid={!!errors.name}
+                aria-describedby={errors.name ? 'name-error' : undefined}
+                className={inputClasses(!!errors.name)}
+              />
+              {fieldError('name', errors.name)}
             </div>
           </div>
 
@@ -427,18 +430,9 @@ const Contact: React.FC = () => {
         </form>
 
         <div className="lg:col-start-1 lg:row-start-2">
-          <figure className="border-l-2 border-brique pl-5 max-w-[40ch]">
-            <blockquote className="leading-relaxed">
-              «&nbsp;J’ai eu un site d’une super qualité […] je recommande
-              vivement ce service&nbsp;!&nbsp;»
-            </blockquote>
-            <figcaption className="mt-2 text-base text-paper/85">
-              <span className="text-brique" aria-label="5 étoiles sur 5">
-                ★★★★★
-              </span>{' '}
-              Este_Ytb, créateur de contenu
-            </figcaption>
-          </figure>
+          <Text className="max-w-[40ch]">
+            {todo('avis client court à afficher ici, avec l’accord du client.')}
+          </Text>
 
           <ul className="mt-10 flex gap-3">
             {socialLinks.map((social) => (

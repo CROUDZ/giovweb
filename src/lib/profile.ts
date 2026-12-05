@@ -1,7 +1,7 @@
 // Les faits sur Giovanni utilisés à plusieurs endroits du site (pages,
 // métadonnées, données structurées). Une seule source à tenir à jour.
 
-export const SITE_URL = 'https://giovweb.com';
+export const SITE_URL = 'https://www.giovweb.fr';
 
 export const profile = {
   name: 'Giovanni',

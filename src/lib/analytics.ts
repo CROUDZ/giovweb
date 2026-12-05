@@ -1,10 +1,10 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { appendFile, mkdir, readFile } from 'node:fs/promises';
-import path from 'node:path';
 import { clientIp } from '@/lib/request';
+import { appendLine, listKeys, parseJsonLines, readLines } from '@/lib/store';
 
 // Statistiques de visite maison (remplace Umami) : une ligne JSON par
-// événement dans ANALYTICS_LOG_FILE (par défaut logs/analytics.jsonl).
+// événement, rangée par jour sous « analytics/AAAA-MM-JJ.jsonl » (voir
+// src/lib/store.ts pour le stockage).
 // Aucun cookie : un visiteur est une empreinte IP + navigateur hachée avec un
 // sel qui change chaque jour, donc impossible à suivre d'un jour à l'autre.
 
@@ -22,11 +22,17 @@ export type AnalyticsEvent = {
   country: string | null;
 };
 
-const LOG_FILE = path.resolve(
-  /*turbopackIgnore: true*/
-  process.cwd(),
-  process.env.ANALYTICS_LOG_FILE || 'logs/analytics.jsonl'
-);
+const PREFIX = 'analytics/';
+
+// Jour UTC : sert de clé de rangement, pas d'affichage (le tableau de bord
+// regroupe les événements à l'heure de Paris à partir de leur horodatage).
+function dayOf(date: Date) {
+  return date.toISOString().slice(0, 10);
+}
+
+function keyOf(date: Date) {
+  return `${PREFIX}${dayOf(date)}.jsonl`;
+}
 
 const BOT_PATTERN =
   /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|curl|wget|python|axios|node-fetch/i;
@@ -36,11 +42,20 @@ export function isBot(userAgent: string) {
 }
 
 // Sel secret : sans lui, l'empreinte d'une IP connue se recalculerait.
-// À défaut de variable, un sel aléatoire propre à ce démarrage du serveur.
+// À défaut de variable, un sel aléatoire propre à ce démarrage du serveur :
+// en production, chaque instance compterait alors ses propres visiteurs, d'où
+// l'avertissement.
 const SALT =
-  process.env.ANALYTICS_SALT ||
-  process.env.ADMIN_KEY ||
-  randomBytes(32).toString('hex');
+  process.env.ANALYTICS_SALT || process.env.ADMIN_KEY || randomSalt();
+
+function randomSalt() {
+  if (process.env.NODE_ENV === 'production') {
+    console.warn(
+      'Statistiques : ANALYTICS_SALT manquant, les visiteurs uniques seront surcomptés'
+    );
+  }
+  return randomBytes(32).toString('hex');
+}
 
 function visitorId(ip: string, userAgent: string) {
   const day = new Date().toISOString().slice(0, 10);
@@ -130,32 +145,25 @@ export async function recordEvent(
   };
 
   try {
-    await mkdir(path.dirname(LOG_FILE), { recursive: true });
-    await appendFile(LOG_FILE, `${JSON.stringify(event)}\n`);
+    await appendLine(keyOf(new Date(event.time)), JSON.stringify(event));
   } catch (error) {
     console.error('Statistiques : écriture du journal impossible :', error);
   }
 }
 
-// Lit un fichier JSONL en ignorant les lignes abîmées (fichier absent = vide)
-export async function readJsonLines<T>(file: string): Promise<T[]> {
-  let content: string;
-  try {
-    content = await readFile(file, 'utf8');
-  } catch {
-    return [];
-  }
-  return content.split('\n').flatMap((line) => {
-    if (!line.trim()) return [];
-    try {
-      return [JSON.parse(line) as T];
-    } catch {
-      return [];
-    }
-  });
-}
-
 export async function readEvents(since: Date) {
-  const events = await readJsonLines<AnalyticsEvent>(LOG_FILE);
-  return events.filter((event) => new Date(event.time) >= since);
+  // Un jour de marge : les clés sont découpées en jours UTC, et un événement
+  // d'après « since » peut se trouver dans le fichier de la veille.
+  const from = dayOf(new Date(since.getTime() - 24 * 60 * 60 * 1000));
+  const keys = (await listKeys(PREFIX)).filter(
+    (key) => key.slice(PREFIX.length, PREFIX.length + 10) >= from
+  );
+
+  const days = await Promise.all(
+    keys
+      .sort()
+      .map(async (key) => parseJsonLines<AnalyticsEvent>(await readLines(key)))
+  );
+
+  return days.flat().filter((event) => new Date(event.time) >= since);
 }

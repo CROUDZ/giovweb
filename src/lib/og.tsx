@@ -89,7 +89,7 @@ export async function ogImage({
             color: 'rgba(246, 243, 248, 0.72)',
           }}
         >
-          Développeur web à Toulouse · giovweb.com
+          Développeur web à Toulouse · giovweb.fr
         </div>
       </div>
       <img
