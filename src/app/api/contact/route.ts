@@ -1,6 +1,6 @@
-import nodemailer from 'nodemailer';
 import { recordEvent } from '@/lib/analytics';
 import { escapeHtml, validateContact } from '@/lib/contact';
+import { sendEmail } from '@/lib/mailer';
 import {
   BodyTooLargeError,
   clientIp,
@@ -13,6 +13,9 @@ const MAX_BODY_BYTES = 16 * 1024;
 const isRateLimited = createRateLimiter({ max: 5, windowMs: 60 * 60 * 1000 });
 
 const CONTACT_TO = process.env.CONTACT_TO || 'giov.di.via@gmail.com';
+// Expéditeur : une adresse du domaine intégré à Cloudflare Email Sending.
+// Les réponses, elles, partent vers l'adresse du visiteur (replyTo).
+const CONTACT_FROM = process.env.CONTACT_FROM || 'contact@giovweb.fr';
 
 async function verifyTurnstile(token: unknown, ip: string) {
   const secret = process.env.TURNSTILE_SECRET;
@@ -47,21 +50,6 @@ async function verifyTurnstile(token: unknown, ip: string) {
     console.error('Contact : vérification Turnstile impossible :', error);
     return false;
   }
-}
-
-function createTransport() {
-  const port = Number(process.env.SMTP_PORT) || 465;
-  return nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port,
-    // 465 : TLS dès la connexion ; 587 : STARTTLS imposé
-    secure: port === 465,
-    requireTLS: port !== 465,
-    auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASS,
-    },
-  });
 }
 
 export async function POST(request: Request) {
@@ -108,24 +96,14 @@ export async function POST(request: Request) {
     );
   }
 
-  if (
-    !process.env.SMTP_HOST ||
-    !process.env.SMTP_USER ||
-    !process.env.SMTP_PASS
-  ) {
-    console.error('Contact : variables SMTP manquantes');
-    return Response.json(
-      { error: 'Envoi impossible pour le moment' },
-      { status: 500 }
-    );
-  }
-
   const { name, email, message } = result.data;
   try {
-    await createTransport().sendMail({
-      from: `"Formulaire du site" <${process.env.SMTP_USER}>`,
+    await sendEmail({
+      from: { address: CONTACT_FROM, name: 'Formulaire du site' },
       to: CONTACT_TO,
-      replyTo: name ? { name, address: email } : email,
+      // Adresse seule : la doc de Cloudflare ne documente reply_to qu'en
+      // chaîne, et le nom du visiteur figure déjà dans le corps du message
+      replyTo: email,
       subject: `Nouveau message de ${name || email}`,
       text: `Nom : ${name || '(non indiqué)'}\nE-mail : ${email}\n\n${message}\n`,
       html: `
