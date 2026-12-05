@@ -2,30 +2,7 @@ import Link from 'next/link';
 import { CONTACT_HREF } from '@/lib/navigation';
 import { Text } from '@/components/Todo';
 import { todo } from '@/lib/todo';
-
-const tools = [
-  { label: 'Interface', items: 'React, Next.js, TypeScript, Tailwind CSS' },
-  { label: 'Serveur', items: 'Node.js, NestJS, Express, Prisma' },
-  { label: 'Données', items: 'PostgreSQL, MySQL, MongoDB, SQLite' },
-  { label: 'IA intégrée', items: 'OpenAI, Claude, Groq, Whisper, ElevenLabs' },
-  { label: 'IA pour coder', items: 'Claude Code, GitHub Copilot' },
-  { label: 'Mise en ligne', items: 'Vercel, Netlify, serveurs Linux, GitHub' },
-];
-
-const fundamentals = [
-  {
-    title: 'MP2I au lycée Pierre-de-Fermat',
-    body: 'Classe préparatoire mathématiques, physique, ingénierie et informatique, à Toulouse. L’informatique y est enseignée par la théorie : algorithmique, preuves, complexité.',
-  },
-  {
-    title: 'Ce que j’apprends en ce moment',
-    body: 'Le C et OCaml, avec beaucoup de théorie proche de la machine. C’est ce qui me permet de comprendre ce que l’IA écrit, au lieu de lui faire confiance les yeux fermés.',
-  },
-  {
-    title: 'Des débuts sans IA',
-    body: 'Mes tout premiers projets, quand j’ai commencé à coder, ont été écrits sans IA. Ils ne sont pas publiables en l’état.',
-  },
-];
+import { tools, fundamentals } from '@/content/parcours';
 
 const About = () => (
   <section

@@ -14,7 +14,7 @@ export const metadata = pageMetadata({
 
 export default function Tarifs() {
   return (
-    <PageShell>
+    <PageShell breadcrumb={[{ name: 'Prix', path: '/tarifs' }]}>
       <PageIntro eyebrow="Prix" title="Des prix clairs, un devis gratuit">
         <p>
           Cinq niveaux types, du site d’une page à l’application sur mesure.

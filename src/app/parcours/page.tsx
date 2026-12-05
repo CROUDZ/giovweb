@@ -11,7 +11,7 @@ export const metadata = pageMetadata({
 
 export default function Parcours() {
   return (
-    <PageShell>
+    <PageShell breadcrumb={[{ name: 'Parcours', path: '/parcours' }]}>
       <PageIntro eyebrow="Parcours" title="Je code depuis mes 14 ans">
         <p>
           Étudiant en MP2I à Toulouse, développeur indépendant depuis mes

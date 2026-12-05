@@ -12,6 +12,17 @@ import {
   modelVsHumans,
   publicRepos,
 } from '@/content/preuves';
+import {
+  aiRisks,
+  clubMeasures,
+  complexProjectHabits,
+  delegated,
+  doneWithAi,
+  neverDelegated,
+  securityPractices,
+  securityTools,
+  withoutAi,
+} from '@/content/ia';
 import { pageMetadata } from '@/lib/seo';
 import { todo } from '@/lib/todo';
 
@@ -21,98 +32,6 @@ export const metadata = pageMetadata({
     'Ingénierie assistée par IA, pas vibe coding : ce que je confie à l’IA, ce que je ne délègue jamais, comment je relis, teste et sécurise chaque projet avant la mise en ligne.',
   path: '/comment-je-travaille',
 });
-
-const delegated = [
-  'L’écriture de la plus grande partie du code, à partir de mes demandes.',
-];
-
-const doneWithAi = [
-  'Explorer un sujet : l’IA défriche la documentation à ma place et me suggère des pistes que je n’aurais pas envisagées seul.',
-  'Relire avec un second regard : après ma propre relecture, un modèle puissant briefé pour cette tâche repère ce qui m’a échappé.',
-  'Chercher les failles : un autre prompt, dédié à la sécurité, passe le code au crible avant chaque mise en ligne.',
-];
-
-const neverDelegated = [
-  'La décision de ce qu’il faut construire, et dans quel ordre.',
-  'Le choix de la technique, de l’hébergement et des services utilisés.',
-  'La validation : rien n’est livré sans que je l’aie testé moi-même.',
-  'La décision de mettre en ligne.',
-  'La relation avec vous : les devis, les délais et les engagements, c’est moi.',
-];
-
-const aiRisks = [
-  {
-    title: 'Des failles classiques',
-    body: 'Un contrôle d’accès oublié, une donnée affichée sans être échappée, une clé d’API laissée dans le code : l’IA reproduit volontiers ces erreurs si personne ne vérifie.',
-  },
-  {
-    title: 'Des dépendances douteuses',
-    body: 'Une bibliothèque obsolète, vulnérable, voire inexistante, ajoutée parce qu’elle « avait l’air » de convenir.',
-  },
-  {
-    title: 'Du code qui marche, mais que personne ne comprend',
-    body: 'Le jour où il faut le corriger ou le faire évoluer, tout devient lent et risqué.',
-  },
-  {
-    title: 'La dépendance à l’outil',
-    body: 'Un développeur incapable de travailler sans son assistant, ou un site qui ne fonctionne plus quand un service d’IA tombe.',
-  },
-];
-
-const securityPractices = [
-  {
-    title: 'Relecture des points sensibles',
-    body: 'Droits d’accès, données personnelles, paiements, formulaires : je relis ces parties avant de les accepter.',
-  },
-  {
-    title: 'Un audit avant chaque mise en production',
-    body: 'Je fais passer le projet par un audit centré sur les failles typiques du code généré par IA (injections, XSS, contrôle d’accès, secrets, dépendances), puis je vérifie chaque constat avant de le corriger.',
-  },
-  {
-    title: 'La validation côté serveur',
-    body: 'Le navigateur aide le visiteur, mais seul le serveur protège : chaque donnée reçue est revérifiée, chaque action contrôle les droits de celui qui la demande.',
-  },
-  {
-    title: 'Aucun secret côté navigateur',
-    body: 'Les clés d’API et les mots de passe restent dans des variables d’environnement du serveur, jamais dans le code envoyé au navigateur ni dans le dépôt Git.',
-  },
-];
-
-const securityTools = [
-  {
-    name: 'Tests automatiques de sécurité',
-    where:
-      'Vitest sur l’application du club (droits, chiffrement, double authentification, origine des requêtes) et sur ce site (validation, limites de débit, sessions).',
-  },
-  {
-    name: 'npm audit et Dependabot',
-    where:
-      'Sur ce site : la CI refuse toute dépendance de production avec une alerte haute ou critique, et Dependabot propose les mises à jour chaque semaine.',
-  },
-  {
-    name: 'Slither et Mythril',
-    where:
-      'Deux analyseurs de sécurité pour les smart contracts, utilisés sur NeuralMint.',
-  },
-  {
-    name: 'En-têtes HTTP de sécurité',
-    where:
-      'Politique de sécurité du contenu (CSP), HSTS, protection contre l’affichage dans un cadre : en place sur l’application du club et sur ce site.',
-  },
-  {
-    name: 'Protection des formulaires',
-    where:
-      'Validation serveur, limite de débit par adresse IP, Cloudflare Turnstile et champ piège contre les robots.',
-  },
-];
-
-const clubMeasures = [
-  'Accès sur invitation uniquement, connexion avec Google, double authentification proposée (application ou clé de sécurité).',
-  'Droits revérifiés en base de données à chaque page et à chaque action.',
-  'Numéros d’urgence et sauvegardes chiffrés par l’application (AES-256-GCM), chaque consultation notée dans un journal.',
-  'Politique de sécurité du contenu bloquante, HTTPS imposé, hébergement en région Paris.',
-  'Un état des lieux daté, revérifié à chaque évolution, remis au bureau du club.',
-];
 
 const SectionTitle = ({ id, children }: { id: string; children: string }) => (
   <h2
@@ -125,7 +44,10 @@ const SectionTitle = ({ id, children }: { id: string; children: string }) => (
 
 export default function CommentJeTravaille() {
   return (
-    <PageShell ctaTitle={'On en parle\u00a0?'}>
+    <PageShell
+      ctaTitle={'On en parle\u00a0?'}
+      breadcrumb={[{ name: 'Méthode', path: '/comment-je-travaille' }]}
+    >
       <PageIntro
         eyebrow="Comment je travaille"
         title={'Ingénierie assistée par IA, pas «\u00a0vibe coding\u00a0»'}
@@ -410,29 +332,11 @@ export default function CommentJeTravaille() {
                 garder le contrôle&nbsp;:
               </p>
               <ul className="space-y-4">
-                <li>
-                  <strong>Un fichier de contexte.</strong> Sur NeuralMint, un
-                  fichier CLAUDE.md décrit la stack, la carte des dossiers,
-                  chaque route d’API et la base de données. L’IA repart toujours
-                  de la même référence, et moi aussi.
-                </li>
-                <li>
-                  <strong>Les règles sensibles au même endroit.</strong> Sur
-                  l’application du club, tous les contrôles de droits passent
-                  par quelques fichiers. Une erreur ne se recopie pas dans
-                  chaque page.
-                </li>
-                <li>
-                  <strong>Des notes de travail écrites.</strong> Diagnostic d’un
-                  bug, essais successifs, ce qu’il faut retenir pour la
-                  suite&nbsp;: je garde une trace dans le dépôt, pour ne pas
-                  refaire deux fois la même erreur.
-                </li>
-                <li>
-                  <strong>Des tests sur ce qui compte.</strong> Droits d’accès,
-                  chiffrement, calculs, facturation&nbsp;: ce qui ne doit jamais
-                  casser est vérifié automatiquement à chaque modification.
-                </li>
+                {complexProjectHabits.map((habit) => (
+                  <li key={habit.title}>
+                    <strong>{habit.title}</strong> {habit.body}
+                  </li>
+                ))}
               </ul>
             </div>
             <div className="space-y-4">
@@ -623,20 +527,7 @@ export default function CommentJeTravaille() {
         <section aria-labelledby="dependance">
           <SectionTitle id="dependance">Et sans l’IA&nbsp;?</SectionTitle>
           <div className="mt-8 grid gap-6 md:grid-cols-3">
-            {[
-              {
-                title: 'Pour vous',
-                body: 'Le site livré est du code standard (Next.js, TypeScript) qui fonctionne sans aucun outil d’IA. Vous avez accès au code source sur simple demande, et un autre développeur peut le reprendre.',
-              },
-              {
-                title: 'Pour les fonctions d’IA',
-                body: 'Quand un site intègre de l’IA, il ne dépend pas d’un seul fournisseur. L’assistant de ce site, par exemple, passe automatiquement au service suivant si l’un d’eux ne répond plus.',
-              },
-              {
-                title: 'Pour moi',
-                body: 'En MP2I, j’apprends le C et OCaml, avec beaucoup de théorie proche de la machine. Ces bases me permettent de comprendre le code que l’IA écrit, et de le corriger.',
-              },
-            ].map((item) => (
+            {withoutAi.map((item) => (
               <div key={item.title} className="border-t-2 border-violette pt-4">
                 <h3 className="heading text-xl">{item.title}</h3>
                 <p className="mt-2 text-base leading-relaxed">{item.body}</p>

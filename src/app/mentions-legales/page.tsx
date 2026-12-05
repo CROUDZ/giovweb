@@ -29,7 +29,10 @@ const Block = ({
 
 export default function MentionsLegales() {
   return (
-    <PageShell cta={false}>
+    <PageShell
+      cta={false}
+      breadcrumb={[{ name: 'Mentions légales', path: '/mentions-legales' }]}
+    >
       <PageIntro
         eyebrow="Informations légales"
         title="Mentions légales et confidentialité"

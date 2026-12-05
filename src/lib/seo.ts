@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { SITE_URL, profile } from '@/lib/profile';
+import { markdownPath } from '@/lib/markdown';
 
 export const SITE_NAME = 'Giovanni, développeur web';
 
@@ -31,7 +32,12 @@ export const baseMetadata: Metadata = {
   applicationName: SITE_NAME,
   authors: [{ name: profile.name, url: SITE_URL }],
   creator: profile.name,
-  alternates: { canonical: '/' },
+  // La version Markdown de la page, annoncée aux agents (l'en-tête Link
+  // équivalent est posé par src/proxy.ts)
+  alternates: {
+    canonical: '/',
+    types: { 'text/markdown': markdownPath('/') },
+  },
   openGraph: { ...openGraphBase, url: '/' },
   twitter: twitterBase,
   robots: {
@@ -70,7 +76,10 @@ export function pageMetadata({
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: {
+      canonical: path,
+      types: { 'text/markdown': markdownPath(path) },
+    },
     openGraph: { ...openGraphBase, title, description, url: path },
     twitter: { ...twitterBase, title, description },
   };

@@ -13,7 +13,7 @@ export const metadata = pageMetadata({
 
 export default function Projets() {
   return (
-    <PageShell>
+    <PageShell breadcrumb={[{ name: 'Projets', path: '/projets' }]}>
       <PageIntro eyebrow="Projets" title="Des études de cas, pas des vitrines">
         <p>
           Pour chaque projet&nbsp;: le besoin, les contraintes, les choix

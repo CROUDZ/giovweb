@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import PageShell, { PageIntro } from '@/components/PageShell';
 import { Text } from '@/components/Todo';
+import { ProjectStructuredData } from '@/components/StructuredData';
 import {
   STATUS_LABELS,
   getProject,
@@ -42,7 +43,19 @@ export default async function ProjectPage({ params }: Params) {
   const tier = tiers.find((t) => t.id === project.tierId);
 
   return (
-    <PageShell ctaTitle={'Un projet du même genre\u00a0?'}>
+    <PageShell
+      ctaTitle={'Un projet du même genre\u00a0?'}
+      breadcrumb={[
+        { name: 'Projets', path: '/projets' },
+        { name: project.name, path: `/projets/${project.slug}` },
+      ]}
+    >
+      <ProjectStructuredData
+        name={project.name}
+        description={project.tagline}
+        path={`/projets/${project.slug}`}
+        stack={project.stack}
+      />
       <PageIntro
         eyebrow={`Étude de cas · ${project.kind}`}
         title={project.name}

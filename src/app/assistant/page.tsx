@@ -11,7 +11,7 @@ export const metadata = pageMetadata({
 
 export default function AssistantPage() {
   return (
-    <PageShell>
+    <PageShell breadcrumb={[{ name: 'Assistant', path: '/assistant' }]}>
       <PageIntro
         eyebrow="Assistant"
         title={'Une question ? Demandez à mon assistant'}

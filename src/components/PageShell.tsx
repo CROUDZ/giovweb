@@ -2,19 +2,25 @@ import Header from '@/sections/Header';
 import Footer from '@/sections/Footer';
 import CtaBand from '@/components/CtaBand';
 import StickyCta from '@/components/StickyCta';
+import { Breadcrumb } from '@/components/StructuredData';
 
 // Gabarit des pages intérieures : en-tête, contenu, appel à l'action, pied
 export default function PageShell({
   children,
   cta = true,
   ctaTitle,
+  breadcrumb,
 }: {
   children: React.ReactNode;
   cta?: boolean;
   ctaTitle?: string;
+  // Fil d'Ariane (sans l'accueil, ajouté automatiquement) : donné aux moteurs
+  // de recherche en données structurées
+  breadcrumb?: { name: string; path: string }[];
 }) {
   return (
     <>
+      {breadcrumb && <Breadcrumb items={breadcrumb} />}
       <Header />
       <main id="contenu">
         {children}
