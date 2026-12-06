@@ -26,8 +26,15 @@ dans `src/content`, relus comme du code.
 - **Assistant** — une chaîne de repli entre fournisseurs gratuits (Groq, Gemini,
   Mistral, Cloudflare Workers AI, OpenRouter, NVIDIA, Z.ai) : un service sans clé
   est simplement sauté.
+- **Avis clients** : déposés par les visiteurs et publiés aussitôt, sans
+  relecture ni tri : `/avis` montre tout ce qui arrive, dans l'ordre d'arrivée.
+  `/admin` ne permet que deux gestes, annoncés sur la page : reprendre un avis
+  sur l'accueil, ou retirer un message qui n'est pas un avis.
 - **Statistiques** — maison, sans cookie ni service tiers, visiteurs hachés avec
-  un sel ; en production elles sont écrites dans un stockage Blob privé.
+  un sel ; en production elles sont écrites dans un stockage Blob privé. Les
+  humains sont comptés par le script de la page, les robots à la réception de
+  la page côté serveur : `/admin` montre les deux publics séparément, et nomme
+  les robots qui passent (moteurs de recherche, robots d'IA, aperçus de lien).
 - **Pour les agents** — chaque page existe en Markdown (`/llms.txt`,
   `/llms-full.txt`, l'adresse d'une page suivie de `.md`, ou l'en-tête
   `Accept: text/markdown`). Les signaux de contenu sont servis dans l'en-tête

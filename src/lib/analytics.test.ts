@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  isBot,
-  parseBrowser,
-  parseDevice,
-  parseOs,
-  referrerHost,
-} from './analytics';
+import { parseBrowser, parseDevice, parseOs, referrerHost } from './analytics';
 
 const iphone =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
@@ -24,13 +18,6 @@ describe('analyse du navigateur', () => {
     expect(parseDevice(windowsEdge, 390)).toBe('mobile');
     expect(parseDevice(iphone, 1440)).toBe('ordinateur');
     expect(parseDevice(iphone, undefined)).toBe('mobile');
-  });
-
-  it('écarte les robots et Lighthouse', () => {
-    expect(isBot('')).toBe(true);
-    expect(isBot('Mozilla/5.0 (compatible; Googlebot/2.1)')).toBe(true);
-    expect(isBot('Chrome-Lighthouse')).toBe(true);
-    expect(isBot(iphone)).toBe(false);
   });
 });
 

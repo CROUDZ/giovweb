@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { isBot, parseBot } from '@/lib/bots';
 import { clientIp } from '@/lib/request';
 import { appendLine, listKeys, parseJsonLines, readLines } from '@/lib/store';
 
@@ -7,6 +8,13 @@ import { appendLine, listKeys, parseJsonLines, readLines } from '@/lib/store';
 // src/lib/store.ts pour le stockage).
 // Aucun cookie : un visiteur est une empreinte IP + navigateur hachée avec un
 // sel qui change chaque jour, donc impossible à suivre d'un jour à l'autre.
+//
+// Humains et robots sont comptés séparément, et pas au même endroit :
+// - un humain charge la page, donc le script, qui envoie la page vue à
+//   /api/track (recordEvent) ;
+// - un robot demande la page et s'arrête là : c'est le proxy qui l'enregistre
+//   (recordBotView), avec le nom du robot dans le champ « bot ».
+// Un événement sans champ « bot » est donc une visite humaine.
 
 export type AnalyticsEvent = {
   time: string;
@@ -15,11 +23,14 @@ export type AnalyticsEvent = {
   path: string;
   referrer: string | null;
   source: string | null;
-  device: 'mobile' | 'tablette' | 'ordinateur';
-  browser: string;
-  os: string;
+  // Inconnus pour un robot : il ne déclare ni écran, ni langue, et son
+  // user-agent n'est pas celui d'un navigateur
+  device: 'mobile' | 'tablette' | 'ordinateur' | null;
+  browser: string | null;
+  os: string | null;
   language: string | null;
   country: string | null;
+  bot?: string;
 };
 
 const PREFIX = 'analytics/';
@@ -32,13 +43,6 @@ function dayOf(date: Date) {
 
 function keyOf(date: Date) {
   return `${PREFIX}${dayOf(date)}.jsonl`;
-}
-
-const BOT_PATTERN =
-  /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|curl|wget|python|axios|node-fetch/i;
-
-export function isBot(userAgent: string) {
-  return !userAgent || BOT_PATTERN.test(userAgent);
 }
 
 // Sel secret : sans lui, l'empreinte d'une IP connue se recalculerait.
@@ -117,38 +121,74 @@ function shortText(value: unknown, max: number) {
     : null;
 }
 
-export async function recordEvent(
+// Ce que tout événement porte, quel que soit son auteur
+function common(
   request: Request,
+  userAgent: string,
   type: AnalyticsEvent['type'],
-  data: Record<string, unknown> = {}
+  data: Record<string, unknown>
 ) {
-  const userAgent = request.headers.get('user-agent') || '';
-  if (isBot(userAgent)) return;
-
   const ownHost = request.headers.get('host')?.split(':')[0] ?? null;
-  const event: AnalyticsEvent = {
+  return {
     time: new Date().toISOString(),
     type,
     visitor: visitorId(clientIp(request.headers), userAgent),
     path: shortText(data.path, 200) ?? '/',
     referrer: referrerHost(data.referrer, ownHost),
     source: shortText(data.source, 60)?.toLowerCase() ?? null,
-    device: parseDevice(userAgent, data.width),
-    browser: parseBrowser(userAgent),
-    os: parseOs(userAgent),
-    language: shortText(data.language, 10)?.split('-')[0] ?? null,
     country:
       request.headers.get('cf-ipcountry') ||
       request.headers.get('x-vercel-ip-country') ||
       request.headers.get('x-country-code') ||
       null,
   };
+}
 
+async function write(event: AnalyticsEvent) {
   try {
     await appendLine(keyOf(new Date(event.time)), JSON.stringify(event));
   } catch (error) {
     console.error('Statistiques : écriture du journal impossible :', error);
   }
+}
+
+// Page vue ou message de contact d'un visiteur humain
+export async function recordEvent(
+  request: Request,
+  type: AnalyticsEvent['type'],
+  data: Record<string, unknown> = {}
+) {
+  const userAgent = request.headers.get('user-agent') || '';
+  // Un robot qui exécute quand même le script est déjà compté par le proxy :
+  // l'enregistrer ici le compterait deux fois.
+  if (isBot(userAgent)) return;
+
+  await write({
+    ...common(request, userAgent, type, data),
+    device: parseDevice(userAgent, data.width),
+    browser: parseBrowser(userAgent),
+    os: parseOs(userAgent),
+    language: shortText(data.language, 10)?.split('-')[0] ?? null,
+  });
+}
+
+// Page lue par un robot, enregistrée côté serveur par le proxy
+export async function recordBotView(request: Request, path: string) {
+  const userAgent = request.headers.get('user-agent') || '';
+  const bot = parseBot(userAgent);
+  if (!bot) return;
+
+  await write({
+    ...common(request, userAgent, 'pageview', {
+      path,
+      referrer: request.headers.get('referer'),
+    }),
+    device: null,
+    browser: null,
+    os: null,
+    language: null,
+    bot,
+  });
 }
 
 export async function readEvents(since: Date) {

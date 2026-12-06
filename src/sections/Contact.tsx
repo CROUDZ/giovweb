@@ -6,6 +6,7 @@ import {
   PREFILL_CONTACT_EVENT,
   takeContactPrefill,
 } from '@/lib/contact-prefill';
+import { useFormDraft } from '@/lib/form-draft';
 import {
   tiers,
   tierMessage,
@@ -20,57 +21,17 @@ import {
   type ContactErrors,
 } from '@/lib/contact';
 import { CheckIcon, GithubIcon, MailIcon } from '@/components/icons';
+import { getTurnstileToken, loadTurnstile } from '@/lib/turnstile-widget';
 import { profile } from '@/lib/profile';
 import Assistant from '@/sections/Assistant';
-
-type Turnstile = {
-  render: (
-    element: string | HTMLElement,
-    options: {
-      sitekey?: string;
-      callback: (token: string) => void;
-      'error-callback': () => void;
-    }
-  ) => string;
-  remove: (widgetId: string) => void;
-};
-
-type TurnstileWindow = Window & { turnstile?: Turnstile };
-
-const TURNSTILE_SRC =
-  'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-
-// Le script anti-robot n'est chargé qu'à l'approche du formulaire : les
-// visiteurs qui ne l'utilisent pas ne le téléchargent jamais.
-function loadTurnstile() {
-  if (document.querySelector(`script[src="${TURNSTILE_SRC}"]`)) return;
-  const script = document.createElement('script');
-  script.src = TURNSTILE_SRC;
-  script.async = true;
-  document.head.appendChild(script);
-}
-
-function waitForTurnstile(timeoutMs = 10000): Promise<Turnstile> {
-  loadTurnstile();
-  return new Promise((resolve, reject) => {
-    const started = Date.now();
-    const check = () => {
-      const turnstile = (window as TurnstileWindow).turnstile;
-      if (turnstile) return resolve(turnstile);
-      if (Date.now() - started > timeoutMs) {
-        return reject(new Error('Turnstile non chargé'));
-      }
-      window.setTimeout(check, 100);
-    };
-    check();
-  });
-}
 
 const socialLinks = [
   { name: 'GitHub', icon: GithubIcon, url: 'https://github.com/CROUDZ' },
 ];
 
 const MAX_MESSAGE = 850;
+
+const EMPTY = { name: '', email: '', message: '' };
 
 // Niveau choisi depuis la vitrine ou la page des tarifs : il devient la
 // première phrase du message, que le visiteur complète
@@ -80,12 +41,11 @@ const messageForTier = (id: string) => {
 };
 
 const Contact: React.FC = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    message: '',
-    website: '',
-  });
+  // Le brouillon est relu au montage : un retour sur la page ou une
+  // actualisation ne fait pas réécrire le message. Le piège à robots reste en
+  // dehors, ce n'est pas le visiteur qui le remplit.
+  const [formData, setFormData] = useFormDraft('contact', EMPTY);
+  const [honeypot, setHoneypot] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<ContactErrors>({});
   const [successMessage, setSuccessMessage] = useState('');
@@ -102,9 +62,8 @@ const Contact: React.FC = () => {
     const fromUrl = new URLSearchParams(window.location.search).get(TIER_PARAM);
     const message = takeContactPrefill() ?? messageForTier(fromUrl ?? '');
     // Lecture unique au montage : l'URL et le stockage n'existent pas côté serveur
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (message) setFormData((prev) => ({ ...prev, message }));
-  }, []);
+  }, [setFormData]);
 
   useEffect(() => {
     const onPrefill = (e: Event) => {
@@ -127,7 +86,7 @@ const Contact: React.FC = () => {
       window.removeEventListener(PREFILL_CONTACT_EVENT, onPrefill);
       window.removeEventListener(SELECT_TIER_EVENT, onSelectTier);
     };
-  }, []);
+  }, [setFormData]);
 
   // Précharge Turnstile quand le formulaire approche de l'écran
   useEffect(() => {
@@ -169,7 +128,7 @@ const Contact: React.FC = () => {
         'Indiquez une adresse e-mail valide, par exemple nom@domaine.fr.';
     }
     if (formData.message.trim().length < MESSAGE_MIN) {
-      newErrors.message = `Décrivez votre projet en au moins ${MESSAGE_MIN} caractères.`;
+      newErrors.message = `Écrivez votre message en au moins ${MESSAGE_MIN} caractères.`;
     }
 
     setErrors(newErrors);
@@ -187,28 +146,13 @@ const Contact: React.FC = () => {
     if (successMessage) setSuccessMessage('');
   };
 
-  const getTurnstileToken = async (): Promise<string> => {
-    const turnstile = await waitForTurnstile();
-    const container = widgetRef.current;
-    if (!container) throw new Error('Turnstile sans conteneur');
-    container.replaceChildren();
-
-    return new Promise((resolve, reject) => {
-      turnstile.render(container, {
-        sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITEKEY,
-        callback: resolve,
-        'error-callback': () => reject(new Error('Turnstile en erreur')),
-      });
-    });
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSubmitting || !validateForm()) return;
 
     setIsSubmitting(true);
     try {
-      const turnstileToken = await getTurnstileToken();
+      const turnstileToken = await getTurnstileToken(widgetRef.current);
       const message = formData.message.trim();
 
       const res = await fetch('/api/contact', {
@@ -218,7 +162,7 @@ const Contact: React.FC = () => {
           name: formData.name,
           email: formData.email,
           message,
-          website: formData.website,
+          website: honeypot,
           turnstileToken,
         }),
       });
@@ -232,7 +176,8 @@ const Contact: React.FC = () => {
       }
       if (!res.ok) throw new Error(res.status === 429 ? 'trop' : 'envoi');
 
-      setFormData({ name: '', email: '', message: '', website: '' });
+      setFormData(EMPTY);
+      setHoneypot('');
       setSuccessMessage(
         'Message envoyé. Je vous réponds dans la journée, par e-mail.'
       );
@@ -278,6 +223,11 @@ const Contact: React.FC = () => {
           >
             Parlons de votre projet
           </h2>
+          <p className="mt-6 md:mt-8 max-w-[42ch] leading-relaxed text-paper/90">
+            Pas besoin d’un projet ficelé, ni même d’un projet. Une question sur
+            un prix, un délai, une façon de faire, ou simplement l’envie de
+            savoir à qui vous parlez&nbsp;: écrivez, je réponds pareil.
+          </p>
         </div>
 
         <form
@@ -294,8 +244,8 @@ const Contact: React.FC = () => {
               type="text"
               id="website"
               name="website"
-              value={formData.website}
-              onChange={handleChange}
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
               tabIndex={-1}
               autoComplete="off"
             />
@@ -343,7 +293,7 @@ const Contact: React.FC = () => {
 
           <div>
             <label htmlFor="message" className="block mb-2 font-medium">
-              Votre projet
+              Votre message
             </label>
             <textarea
               id="message"
@@ -354,7 +304,7 @@ const Contact: React.FC = () => {
               onChange={handleChange}
               aria-invalid={!!errors.message}
               aria-describedby={errors.message ? 'message-error' : undefined}
-              placeholder="Type de site, objectifs, délais, budget si vous l’avez…"
+              placeholder="Votre projet, ou votre question sur les prix, les délais, ma façon de travailler…"
               className={cn(inputClasses(!!errors.message), 'resize-y')}
             />
             {fieldError('message', errors.message)}

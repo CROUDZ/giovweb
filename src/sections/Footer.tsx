@@ -21,6 +21,11 @@ const Footer = () => (
             </li>
           ))}
           <li>
+            <Link href="/avis" className="inline-block py-2.5 hover:text-paper">
+              Avis
+            </Link>
+          </li>
+          <li>
             <a
               href={`mailto:${profile.email}`}
               className="inline-block py-2.5 hover:text-paper"

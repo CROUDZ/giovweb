@@ -56,7 +56,7 @@ export function validateContact(
       'Indiquez une adresse e-mail valide, par exemple nom@domaine.fr.';
   }
   if (message.length < MESSAGE_MIN || message.length > MESSAGE_MAX) {
-    errors.message = `Décrivez votre projet en ${MESSAGE_MIN} à ${MESSAGE_MAX} caractères.`;
+    errors.message = `Écrivez votre message en ${MESSAGE_MIN} à ${MESSAGE_MAX} caractères.`;
   }
 
   if (Object.keys(errors).length > 0) return { errors };

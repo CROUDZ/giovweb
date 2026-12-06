@@ -13,6 +13,7 @@ import { tiers } from '@/lib/showcase';
 import { STATUS_LABELS, projects, type Project } from '@/content/projets';
 import { services } from '@/content/services';
 import { practicalInfo, steps } from '@/content/methode';
+import { reviewRules } from '@/content/avis';
 import { fundamentals, story, tools } from '@/content/parcours';
 import {
   aiRisks,
@@ -65,7 +66,7 @@ const defined = (items: readonly { title: string; body: string }[]) =>
 const section = (heading: string, ...blocks: string[]) =>
   [`## ${heading}`, ...blocks.filter(Boolean)].join('\n\n');
 
-const CONTACT = `Pour un devis gratuit et sans engagement : formulaire de contact sur ${absolute('/#contact')}, ou directement par e-mail à ${profile.email}. Réponse dans la journée.`;
+const CONTACT = `Pour un devis gratuit et sans engagement : formulaire de contact sur ${absolute('/#contact')}, ou directement par e-mail à ${profile.email}. Réponse dans la journée. Le formulaire n’est pas réservé aux devis : une simple question sur les prix, les délais, sa façon de travailler ou son parcours reçoit aussi une réponse.`;
 
 // --- Accueil ---------------------------------------------------------------
 
@@ -318,6 +319,24 @@ const method = (): MarkdownDoc => ({
   ].join('\n\n'),
 });
 
+// --- Avis ------------------------------------------------------------------
+
+// Les avis eux-mêmes ne sont pas ici : ils sont déposés par les visiteurs et
+// changent, alors que cette version Markdown est construite avec le site. Ce
+// qui ne change pas, c'est la règle.
+const reviews = (): MarkdownDoc => ({
+  path: '/avis',
+  title: 'Avis clients',
+  description:
+    'Tous les avis reçus sur le travail de Giovanni, dans leur ordre d’arrivée, sans relecture, sans retouche et sans tri. Et la règle : aucun avis obtenu contre un service gratuit.',
+  body: [
+    `Les avis sont affichés sur la page HTML : ${absolute('/avis')}. Cette version Markdown n’en contient aucun, parce que la liste change ; la page, elle, est toujours complète. Si elle est vide, c’est qu’aucun client n’a encore laissé d’avis : Giovanni débute.`,
+    section('La règle', defined(reviewRules)),
+    `Déposer un avis : formulaire en bas de ${absolute('/avis')}. Il est publié aussitôt, sans relecture.`,
+    CONTACT,
+  ].join('\n\n'),
+});
+
 // --- Parcours, mentions légales --------------------------------------------
 
 const about = (): MarkdownDoc => ({
@@ -349,6 +368,7 @@ const legal = (): MarkdownDoc => ({
       'Ce site ne dépose aucun cookie de suivi ni de publicité, et n’utilise aucun outil d’analyse tiers.',
       '- **Formulaire de contact** : nom, adresse e-mail et message sont envoyés par e-mail à Giovanni pour qu’il réponde, sans être enregistrés sur le site. Protection anti-robots par Cloudflare Turnstile.',
       '- **Assistant** : les questions et les réponses sont transmises à un fournisseur d’IA et conservées dans un journal privé pour améliorer l’assistant.',
+      '- **Avis clients** : le nom, l’activité, le lien vers le site réalisé, la note et le texte d’un avis sont enregistrés par le site et publiés aussitôt, sans relecture. L’adresse e-mail, facultative, n’est jamais affichée. Un avis est corrigé ou retiré à la demande de son auteur.',
       '- **Statistiques de visite** : page vue, provenance, type d’appareil, navigateur, système, langue et pays. L’adresse IP n’est pas conservée : elle sert à calculer une empreinte anonyme qui change chaque jour, sans cookie.',
       '- **Vos droits** : accès, correction ou suppression sur demande via le formulaire de contact ; réclamation possible auprès de la CNIL (cnil.fr).'
     ),
@@ -363,6 +383,7 @@ export const markdownDocs: MarkdownDoc[] = [
   projectsIndex(),
   ...projects.map(projectDoc),
   method(),
+  reviews(),
   about(),
   legal(),
 ];

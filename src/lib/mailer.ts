@@ -7,6 +7,12 @@
 // permission « Email Sending: Edit ») et un domaine d'envoi intégré côté
 // Cloudflare, dont dépend l'adresse d'expédition.
 
+// Les adresses du site : l'expéditeur est une adresse du domaine intégré à
+// Cloudflare Email Sending, le destinataire est ma boîte. Les formulaires du
+// site (contact, avis) écrivent tous à ce couple d'adresses.
+export const SITE_FROM = process.env.CONTACT_FROM || 'contact@giovweb.fr';
+export const SITE_TO = process.env.CONTACT_TO || 'giov.di.via@gmail.com';
+
 // Une adresse seule, ou une adresse avec un nom affiché
 export type Address = string | { address: string; name?: string };
 

@@ -6,8 +6,9 @@ const isDev = process.env.NODE_ENV !== 'production';
 // Politique de sécurité du contenu.
 // - 'unsafe-inline' reste nécessaire pour les scripts : Next.js injecte ses
 //   données de page en ligne. Le remplacer par un nonce obligerait à rendre
-//   chaque page à la demande (plus de pages statiques), pour un gain faible
-//   sur un site sans contenu fourni par les visiteurs.
+//   chaque page à la demande (plus de pages statiques), pour un gain faible :
+//   le seul contenu que les visiteurs fournissent (les avis) n'est affiché
+//   qu'en texte, échappé par React.
 // - 'unsafe-eval' n'est autorisé qu'en développement (rechargement à chaud).
 // - Cloudflare Turnstile (anti-robot du formulaire) charge un script et une iframe.
 const csp = [

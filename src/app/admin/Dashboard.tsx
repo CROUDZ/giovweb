@@ -2,9 +2,13 @@ import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { logout } from './actions';
 import ConversationList from './ConversationList';
+import ReviewList from './ReviewList';
 import { card } from './styles';
+import type { Review } from '@/lib/reviews/store';
 import {
+  AUDIENCES,
   PERIODS,
+  type Audience,
   type Bucket,
   type Period,
   type Ranking,
@@ -32,19 +36,69 @@ function displayName(names: Intl.DisplayNames, code: string) {
 
 export default function Dashboard({
   period,
+  audience,
   stats,
+  reviews,
 }: {
   period: Period;
+  audience: Audience;
   stats: Stats;
+  // Tous les avis déposés, sans rapport avec la période choisie
+  reviews: Review[];
 }) {
   const { totals } = stats;
-  const tiles = [
-    { label: 'Visiteurs', value: totals.visitors },
-    { label: 'Visites', value: totals.visits },
-    { label: 'Pages vues', value: totals.pageviews },
-    { label: 'Conversations', value: totals.conversations },
-    { label: 'Messages de contact', value: totals.contacts },
-  ];
+  const robots = audience.value === 'robots';
+
+  const tiles = robots
+    ? [
+        { label: 'Pages lues', value: totals.pageviews },
+        { label: 'Robots différents', value: totals.bots },
+        { label: 'Lectures par une IA', value: totals.aiPageviews },
+      ]
+    : [
+        { label: 'Visiteurs', value: totals.visitors },
+        { label: 'Visites', value: totals.visits },
+        { label: 'Pages vues', value: totals.pageviews },
+        { label: 'Conversations', value: totals.conversations },
+        { label: 'Messages de contact', value: totals.contacts },
+      ];
+
+  const countries: Ranking = stats.countries.map((row) => ({
+    ...row,
+    label: displayName(regionNames, row.label),
+  }));
+
+  const cards: { title: string; ranking: Ranking; unit?: string }[] = robots
+    ? [
+        { title: 'Robots', ranking: stats.bots, unit: 'pages lues' },
+        { title: 'Familles', ranking: stats.families, unit: 'pages lues' },
+        { title: 'Pages', ranking: stats.pages, unit: 'pages lues' },
+        ...(countries.length > 0
+          ? [{ title: 'Pays', ranking: countries, unit: 'pages lues' }]
+          : []),
+      ]
+    : [
+        { title: 'Pages', ranking: stats.pages, unit: 'vues' },
+        { title: 'Sources', ranking: stats.sources },
+        {
+          title: 'Appareils',
+          ranking: stats.devices.map((row) => ({
+            ...row,
+            label: DEVICE_LABELS[row.label] ?? row.label,
+          })),
+        },
+        { title: 'Navigateurs', ranking: stats.browsers },
+        { title: 'Systèmes', ranking: stats.systems },
+        countries.length > 0
+          ? { title: 'Pays', ranking: countries }
+          : {
+              title: 'Langues',
+              ranking: stats.languages.map((row) => ({
+                ...row,
+                label: displayName(languageNames, row.label),
+              })),
+            },
+      ];
 
   return (
     <main className="min-h-screen bg-paper">
@@ -58,32 +112,39 @@ export default function Dashboard({
           </form>
         </header>
 
-        <nav aria-label="Période" className="mt-6 flex flex-wrap gap-2">
-          {PERIODS.map((item) => (
-            <Link
-              key={item.value}
-              href={`/admin?periode=${item.value}`}
-              aria-current={item.value === period.value ? 'page' : undefined}
-              className={cn(
-                'rounded-full border-[1.5px] px-4 py-1.5 text-base font-semibold transition-colors',
-                item.value === period.value
-                  ? 'border-ink bg-ink text-paper'
-                  : 'border-line text-ink hover:border-ink'
-              )}
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <Pills
+            label="Période"
+            items={PERIODS}
+            current={period.value}
+            href={(value) => `/admin?periode=${value}&public=${audience.value}`}
+          />
+          <Pills
+            label="Public"
+            items={AUDIENCES.map((item) => ({
+              ...item,
+              hint: number.format(stats.seen[item.value]),
+            }))}
+            current={audience.value}
+            href={(value) => `/admin?periode=${period.value}&public=${value}`}
+          />
+        </div>
 
         <section
           aria-label="Chiffres clés"
-          className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5"
+          className={cn(
+            'mt-8 grid grid-cols-2 gap-3 sm:gap-4',
+            robots ? 'lg:grid-cols-3' : 'lg:grid-cols-5'
+          )}
         >
           {tiles.map((tile) => (
             <div
               key={tile.label}
-              className={cn(card, 'last:col-span-2 lg:last:col-span-1')}
+              className={cn(
+                card,
+                // Nombre impair de blocs : le dernier prend toute la largeur
+                tiles.length % 2 === 1 && 'last:col-span-2 lg:last:col-span-1'
+              )}
             >
               <p className="text-sm text-muted">{tile.label}</p>
               <p className="display mt-2 text-[clamp(2.25rem,6vw,3.25rem)] tabular-nums">
@@ -93,58 +154,57 @@ export default function Dashboard({
           ))}
         </section>
         <p className="mt-3 text-sm text-muted">
-          Sans cookie&nbsp;: un visiteur qui revient un autre jour compte de
-          nouveau.
+          {robots
+            ? 'Comptés à la réception de la page, parce qu’un robot ne charge pas le script du site. Seuls ceux qui s’annoncent comme robots sont reconnus.'
+            : 'Sans cookie : un visiteur qui revient un autre jour compte de nouveau.'}
         </p>
 
         <section className={cn(card, 'mt-6')}>
           <h2 className="text-lg font-semibold">
-            Visiteurs {period.days === 1 ? 'par heure' : 'par jour'}
+            {robots ? 'Pages lues' : 'Visiteurs'}{' '}
+            {period.days === 1 ? 'par heure' : 'par jour'}
           </h2>
-          <VisitorsChart buckets={stats.buckets} />
+          <VisitorsChart buckets={stats.buckets} robots={robots} />
         </section>
 
         <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          <RankingCard title="Pages" unit="vues" ranking={stats.pages} />
-          <RankingCard title="Sources" ranking={stats.sources} />
-          <RankingCard
-            title="Appareils"
-            ranking={stats.devices.map((row) => ({
-              ...row,
-              label: DEVICE_LABELS[row.label] ?? row.label,
-            }))}
-          />
-          <RankingCard title="Navigateurs" ranking={stats.browsers} />
-          <RankingCard title="Systèmes" ranking={stats.systems} />
-          {stats.countries.length > 0 ? (
-            <RankingCard
-              title="Pays"
-              ranking={stats.countries.map((row) => ({
-                ...row,
-                label: displayName(regionNames, row.label),
-              }))}
-            />
-          ) : (
-            <RankingCard
-              title="Langues"
-              ranking={stats.languages.map((row) => ({
-                ...row,
-                label: displayName(languageNames, row.label),
-              }))}
-            />
-          )}
+          {cards.map((item) => (
+            <RankingCard key={item.title} {...item} />
+          ))}
         </div>
+
+        {!robots && (
+          <section className="mt-12">
+            <h2 className="heading text-[clamp(1.5rem,4vw,2.25rem)]">
+              Conversations de l’assistant
+            </h2>
+            {stats.conversations.length === 0 ? (
+              <p className="mt-4 text-muted">
+                Aucune conversation sur cette période.
+              </p>
+            ) : (
+              <ConversationList conversations={stats.conversations} />
+            )}
+          </section>
+        )}
 
         <section className="mt-12">
           <h2 className="heading text-[clamp(1.5rem,4vw,2.25rem)]">
-            Conversations de l’assistant
+            Avis clients
           </h2>
-          {stats.conversations.length === 0 ? (
-            <p className="mt-4 text-muted">
-              Aucune conversation sur cette période.
-            </p>
+          <p className="mt-3 max-w-[68ch] text-base text-muted">
+            Déjà en ligne sur{' '}
+            <Link href="/avis" className="underline underline-offset-4">
+              /avis
+            </Link>
+            , tous, dans leur ordre d’arrivée. D’ici, je peux seulement en
+            reprendre sur l’accueil ou retirer un message qui n’est pas un
+            avis&nbsp;: c’est la règle écrite sur la page.
+          </p>
+          {reviews.length === 0 ? (
+            <p className="mt-4 text-muted">Aucun avis déposé pour l’instant.</p>
           ) : (
-            <ConversationList conversations={stats.conversations} />
+            <ReviewList reviews={reviews} />
           )}
         </section>
       </div>
@@ -152,8 +212,60 @@ export default function Dashboard({
   );
 }
 
-function VisitorsChart({ buckets }: { buckets: Bucket[] }) {
-  const max = Math.max(1, ...buckets.map((bucket) => bucket.visitors));
+function Pills({
+  label,
+  items,
+  current,
+  href,
+}: {
+  label: string;
+  items: readonly { value: string; label: string; hint?: string }[];
+  current: string;
+  href: (value: string) => string;
+}) {
+  return (
+    <nav aria-label={label} className="flex flex-wrap gap-2">
+      {items.map((item) => (
+        <Link
+          key={item.value}
+          href={href(item.value)}
+          aria-current={item.value === current ? 'page' : undefined}
+          className={cn(
+            'rounded-full border-[1.5px] px-4 py-1.5 text-base font-semibold transition-colors',
+            item.value === current
+              ? 'border-ink bg-ink text-paper'
+              : 'border-line text-ink hover:border-ink'
+          )}
+        >
+          {item.label}
+          {item.hint && (
+            <span className="ml-2 font-normal tabular-nums opacity-70">
+              {item.hint}
+            </span>
+          )}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+function VisitorsChart({
+  buckets,
+  robots,
+}: {
+  buckets: Bucket[];
+  robots: boolean;
+}) {
+  // Côté robots, l'empreinte de visiteur ne veut rien dire (un même robot
+  // passe par beaucoup d'adresses IP) : on trace les pages lues.
+  const value = (bucket: Bucket) =>
+    robots ? bucket.pageviews : bucket.visitors;
+  const legend = (bucket: Bucket) =>
+    robots
+      ? `${number.format(bucket.pageviews)} pages lues`
+      : `${number.format(bucket.visitors)} visiteurs · ${number.format(bucket.pageviews)} pages vues`;
+
+  const max = Math.max(1, ...buckets.map(value));
   const dense = buckets.length > 40;
   const ticks = [0, Math.floor((buckets.length - 1) / 2), buckets.length - 1];
 
@@ -181,12 +293,12 @@ function VisitorsChart({ buckets }: { buckets: Bucket[] }) {
               <div
                 key={index}
                 tabIndex={0}
-                aria-label={`${bucket.label} : ${bucket.visitors} visiteurs, ${bucket.pageviews} pages vues`}
+                aria-label={`${bucket.label} : ${legend(bucket)}`}
                 className="group relative flex h-full min-w-0 flex-1 items-end outline-none"
               >
                 <div
                   className="w-full rounded-t-[4px] bg-violette transition-opacity group-hover:opacity-80 group-focus-visible:opacity-80"
-                  style={{ height: `${(bucket.visitors / max) * 100}%` }}
+                  style={{ height: `${(value(bucket) / max) * 100}%` }}
                 />
                 <div
                   className={cn(
@@ -195,10 +307,7 @@ function VisitorsChart({ buckets }: { buckets: Bucket[] }) {
                   )}
                 >
                   <p className="font-semibold">{bucket.label}</p>
-                  <p className="tabular-nums">
-                    {number.format(bucket.visitors)} visiteurs ·{' '}
-                    {number.format(bucket.pageviews)} pages vues
-                  </p>
+                  <p className="tabular-nums">{legend(bucket)}</p>
                 </div>
               </div>
             );

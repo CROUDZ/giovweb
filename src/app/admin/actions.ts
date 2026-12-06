@@ -4,6 +4,7 @@ import { cookies, headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { deleteConversations } from '@/lib/chat/log';
+import { deleteReview, setReviewFeatured } from '@/lib/reviews/store';
 import { clientIp } from '@/lib/request';
 import {
   ADMIN_COOKIE,
@@ -70,4 +71,31 @@ export async function deleteSelectedConversations(formData: FormData) {
     .filter((id): id is string => typeof id === 'string' && id.length > 0);
   if (ids.length > 0) await deleteConversations(ids);
   revalidatePath('/admin');
+}
+
+// Les avis repris sur l'accueil, et le retrait d'un message qui n'est pas un
+// avis : les deux seules interventions annoncées aux visiteurs sur /avis.
+// Les pages publiques qui les affichent sont reconstruites tout de suite.
+function revalidateReviews() {
+  revalidatePath('/admin');
+  revalidatePath('/avis');
+  revalidatePath('/');
+}
+
+export async function highlightReview(formData: FormData) {
+  if (!(await isAdmin())) redirect('/admin');
+
+  const id = formData.get('id');
+  if (typeof id !== 'string' || !id) return;
+  await setReviewFeatured(id, formData.get('featured') === 'oui');
+  revalidateReviews();
+}
+
+export async function removeReview(formData: FormData) {
+  if (!(await isAdmin())) redirect('/admin');
+
+  const id = formData.get('id');
+  if (typeof id !== 'string' || !id) return;
+  await deleteReview(id);
+  revalidateReviews();
 }

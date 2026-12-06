@@ -1,4 +1,10 @@
-import { NextResponse, type NextRequest } from 'next/server';
+import {
+  NextResponse,
+  type NextFetchEvent,
+  type NextRequest,
+} from 'next/server';
+import { recordBotView } from '@/lib/analytics';
+import { isBot } from '@/lib/bots';
 import { absolute, getMarkdownDoc, markdownPath } from '@/lib/markdown';
 
 // Négociation du Markdown (« Markdown for agents »).
@@ -34,8 +40,23 @@ function rewriteToMarkdown(request: NextRequest, path: string) {
   return response;
 }
 
-export function proxy(request: NextRequest) {
+// Les robots ne sont pas comptés par /api/track : ils ne chargent pas le
+// script du site, ils demandent la page et s'arrêtent là. Le proxy est le seul
+// endroit où on les voit passer. L'écriture part en arrière-plan (waitUntil),
+// elle ne retarde pas la réponse.
+function countBot(request: NextRequest, event: NextFetchEvent, path: string) {
+  if (request.method !== 'GET' || path.startsWith('/admin')) return;
+  // Requête de navigation interne de Next, pas une page lue
+  if (request.headers.get('rsc') || request.nextUrl.searchParams.has('_rsc')) {
+    return;
+  }
+  if (!isBot(request.headers.get('user-agent') || '')) return;
+  event.waitUntil(recordBotView(request, path));
+}
+
+export function proxy(request: NextRequest, event: NextFetchEvent) {
   const pathname = request.nextUrl.pathname.replace(/(.)\/$/, '$1');
+  countBot(request, event, pathname || '/');
 
   if (pathname.endsWith('.md')) {
     const path = pathname.slice(0, -'.md'.length);

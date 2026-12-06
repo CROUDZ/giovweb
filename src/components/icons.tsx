@@ -89,3 +89,10 @@ export const CloseIcon = (props: SVGProps<SVGSVGElement>) => (
     <path d="M5.5 5.5l13 13M18.5 5.5l-13 13" />
   </svg>
 );
+
+// Étoile pleine : la note d'un avis (voir src/components/Stars.tsx)
+export const StarIcon = (props: SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
+    <path d="M12 2.6l2.84 5.76 6.36.93-4.6 4.48 1.09 6.33L12 17.12l-5.69 2.98 1.09-6.33-4.6-4.48 6.36-.93z" />
+  </svg>
+);

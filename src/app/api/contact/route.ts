@@ -1,56 +1,17 @@
 import { recordEvent } from '@/lib/analytics';
 import { escapeHtml, validateContact } from '@/lib/contact';
-import { sendEmail } from '@/lib/mailer';
+import { SITE_FROM, SITE_TO, sendEmail } from '@/lib/mailer';
 import {
   BodyTooLargeError,
   clientIp,
   createRateLimiter,
   readJsonBody,
 } from '@/lib/request';
+import { verifyTurnstile } from '@/lib/turnstile';
 
 const MAX_BODY_BYTES = 16 * 1024;
 // 5 messages par IP et par heure : largement assez pour un vrai visiteur
 const isRateLimited = createRateLimiter({ max: 5, windowMs: 60 * 60 * 1000 });
-
-const CONTACT_TO = process.env.CONTACT_TO || 'giov.di.via@gmail.com';
-// Expéditeur : une adresse du domaine intégré à Cloudflare Email Sending.
-// Les réponses, elles, partent vers l'adresse du visiteur (replyTo).
-const CONTACT_FROM = process.env.CONTACT_FROM || 'contact@giovweb.fr';
-
-async function verifyTurnstile(token: unknown, ip: string) {
-  const secret = process.env.TURNSTILE_SECRET;
-  if (!secret) {
-    // En production, pas de clé = pas d'envoi : on ne laisse jamais passer
-    // les robots par oubli de configuration
-    if (process.env.NODE_ENV === 'production') {
-      console.error('Contact : TURNSTILE_SECRET manquant, envoi refusé');
-      return false;
-    }
-    return true;
-  }
-  if (typeof token !== 'string' || !token || token.length > 2048) return false;
-
-  try {
-    const res = await fetch(
-      'https://challenges.cloudflare.com/turnstile/v0/siteverify',
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({
-          secret,
-          response: token,
-          ...(ip !== 'inconnue' && { remoteip: ip }),
-        }),
-        signal: AbortSignal.timeout(8000),
-      }
-    );
-    const data = await res.json();
-    return data.success === true;
-  } catch (error) {
-    console.error('Contact : vérification Turnstile impossible :', error);
-    return false;
-  }
-}
 
 export async function POST(request: Request) {
   const ip = clientIp(request.headers);
@@ -89,7 +50,7 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!(await verifyTurnstile(fields.turnstileToken, ip))) {
+  if (!(await verifyTurnstile(fields.turnstileToken, ip, 'Contact'))) {
     return Response.json(
       { error: 'Vérification anti-robot échouée' },
       { status: 403 }
@@ -99,8 +60,8 @@ export async function POST(request: Request) {
   const { name, email, message } = result.data;
   try {
     await sendEmail({
-      from: { address: CONTACT_FROM, name: 'Formulaire du site' },
-      to: CONTACT_TO,
+      from: { address: SITE_FROM, name: 'Formulaire du site' },
+      to: SITE_TO,
       // Adresse seule : la doc de Cloudflare ne documente reply_to qu'en
       // chaîne, et le nom du visiteur figure déjà dans le corps du message
       replyTo: email,

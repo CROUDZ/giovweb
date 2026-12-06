@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { prefillContact } from '@/lib/contact-prefill';
+import { useFormDraft } from '@/lib/form-draft';
 import { ChatIcon, CloseIcon } from '@/components/icons';
 
 interface ChatMessage {
@@ -98,7 +99,10 @@ const Assistant = () => {
 
 const Conversation = ({ onClose }: { onClose: () => void }) => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [input, setInput] = useState('');
+  // Question commencée puis abandonnée : elle revient dans le champ à la
+  // réouverture de la boîte, et après une actualisation de la page. Les
+  // réponses déjà reçues, elles, ne sont pas gardées.
+  const [input, setInput] = useFormDraft<string>('assistant', '');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const logRef = useRef<HTMLDivElement>(null);

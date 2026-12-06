@@ -1,4 +1,5 @@
 import { readEvents, type AnalyticsEvent } from '@/lib/analytics';
+import { botFamily } from '@/lib/bots';
 import { readChatLog, type ChatLogEntry } from '@/lib/chat/log';
 
 export const PERIODS = [
@@ -9,6 +10,16 @@ export const PERIODS = [
 ] as const;
 
 export type Period = (typeof PERIODS)[number];
+
+// Les visites humaines et les passages de robots sont comptés séparément :
+// mélangés, les deux ne veulent plus rien dire. Le tableau de bord montre l'un
+// ou l'autre (voir le champ « bot » dans src/lib/analytics.ts).
+export const AUDIENCES = [
+  { value: 'humains', label: 'Humains' },
+  { value: 'robots', label: 'Robots' },
+] as const;
+
+export type Audience = (typeof AUDIENCES)[number];
 
 const TIME_ZONE = 'Europe/Paris';
 const HOUR_MS = 60 * 60 * 1000;
@@ -121,12 +132,15 @@ function buildBuckets(pageviews: AnalyticsEvent[], period: Period, now: Date) {
   }));
 }
 
-export async function getStats(period: Period) {
+export async function getStats(period: Period, audience: Audience) {
   const now = new Date();
   const since = new Date(now.getTime() - period.days * DAY_MS);
+  const robots = audience.value === 'robots';
 
   const events = await readEvents(since);
-  const pageviews = events.filter((event) => event.type === 'pageview');
+  const seen = events.filter((event) => event.type === 'pageview');
+  const human = seen.filter((event) => !event.bot);
+  const pageviews = robots ? seen.filter((event) => event.bot) : human;
   const chat = (await readChatLog<ChatEntry>()).filter(
     (entry) => new Date(entry.time) >= since
   );
@@ -143,12 +157,21 @@ export async function getStats(period: Period) {
   }
 
   return {
+    audience,
+    // Sur les pastilles de choix : ce que l'autre vue contient
+    seen: { humains: human.length, robots: seen.length - human.length },
     totals: {
       visitors: new Set(pageviews.map((event) => event.visitor)).size,
       visits: countVisits(pageviews),
       pageviews: pageviews.length,
       conversations: conversations.size,
       contacts: events.filter((event) => event.type === 'contact').length,
+      // Un robot change souvent d'adresse IP : son nom compte mieux que son
+      // empreinte de visiteur
+      bots: new Set(pageviews.map((event) => event.bot).filter(Boolean)).size,
+      aiPageviews: pageviews.filter(
+        (event) => event.bot && botFamily(event.bot) === 'IA'
+      ).length,
     },
     buckets: buildBuckets(pageviews, period, now),
     pages: rank(pageviews, (event) => event.path, false),
@@ -161,6 +184,12 @@ export async function getStats(period: Period) {
     systems: rank(pageviews, (event) => event.os),
     countries: rank(pageviews, (event) => event.country),
     languages: rank(pageviews, (event) => event.language),
+    bots: rank(pageviews, (event) => event.bot ?? null, false),
+    families: rank(
+      pageviews,
+      (event) => (event.bot ? botFamily(event.bot) : null),
+      false
+    ),
     conversations: [...conversations.values()]
       .sort((a, b) => b.start.localeCompare(a.start))
       .slice(0, 50),
