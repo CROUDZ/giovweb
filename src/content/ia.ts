@@ -129,3 +129,10 @@ export const withoutAi = [
     body: 'En MP2I, j’apprends le C et OCaml, avec beaucoup de théorie proche de la machine. Ces bases me permettent de comprendre le code que l’IA écrit, et de le corriger.',
   },
 ];
+
+// Le cas où le client demande un projet écrit sans IA : c'est accepté, mais
+// le devis en tient compte.
+export const withoutAiOnRequest = [
+  'Vous pouvez aussi me demander de ne pas utiliser d’IA du tout sur votre projet. C’est votre décision, je la respecte sans discuter et je m’y tiens : le code est alors écrit entièrement à la main.',
+  'Dites-le simplement avant le devis. Sans l’IA pour écrire le code, j’avance beaucoup moins vite dans une journée de travail : le prix est plus élevé et le délai plus long, proportionnellement au temps que ça me demande. Si vous hésitez, je vous chiffre les deux versions et vous choisissez en connaissance de cause.',
+];

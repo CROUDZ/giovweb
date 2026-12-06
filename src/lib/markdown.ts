@@ -24,6 +24,7 @@ import {
   securityPractices,
   securityTools,
   withoutAi,
+  withoutAiOnRequest,
 } from '@/content/ia';
 import {
   humanBaseline,
@@ -302,7 +303,12 @@ const method = (): MarkdownDoc => ({
       'Vitesse : pas de miracle',
       'L’IA fait gagner du temps sur l’écriture du code. La conception, la relecture, les tests et les échanges prennent le temps qu’il faut. Aucun multiplicateur promis : les durées réelles sont dans chaque étude de cas.'
     ),
-    section('Et sans l’IA ?', defined(withoutAi)),
+    section(
+      'Et sans l’IA ?',
+      defined(withoutAi),
+      '### Et si vous n’en voulez pas du tout ?',
+      withoutAiOnRequest.join('\n\n')
+    ),
     CONTACT,
   ].join('\n\n'),
 });

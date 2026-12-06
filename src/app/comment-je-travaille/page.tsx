@@ -22,6 +22,7 @@ import {
   securityPractices,
   securityTools,
   withoutAi,
+  withoutAiOnRequest,
 } from '@/content/ia';
 import { pageMetadata } from '@/lib/seo';
 import { todo } from '@/lib/todo';
@@ -527,6 +528,15 @@ export default function CommentJeTravaille() {
                 <h3 className="heading text-xl">{item.title}</h3>
                 <p className="mt-2 text-base leading-relaxed">{item.body}</p>
               </div>
+            ))}
+          </div>
+
+          <h3 className="heading text-2xl mt-12">
+            Et si vous n’en voulez pas du tout&nbsp;?
+          </h3>
+          <div className="mt-6 space-y-5 max-w-[62ch] leading-relaxed">
+            {withoutAiOnRequest.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
         </section>
