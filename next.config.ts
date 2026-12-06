@@ -59,6 +59,15 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },
+
+  async redirects() {
+    return [
+      // L'assistant n'a plus de page : il est dans la bande de contact de
+      // l'accueil. Les liens déjà indexés y mènent.
+      { source: '/assistant', destination: '/#contact', permanent: true },
+      { source: '/assistant.md', destination: '/index.md', permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;

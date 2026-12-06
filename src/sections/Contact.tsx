@@ -21,8 +21,7 @@ import {
 } from '@/lib/contact';
 import { CheckIcon, GithubIcon, MailIcon } from '@/components/icons';
 import { profile } from '@/lib/profile';
-import { Text } from '@/components/Todo';
-import { todo } from '@/lib/todo';
+import Assistant from '@/sections/Assistant';
 
 type Turnstile = {
   render: (
@@ -279,10 +278,6 @@ const Contact: React.FC = () => {
           >
             Parlons de votre projet
           </h2>
-          <p className="mt-8 max-w-[40ch] leading-relaxed text-paper/90">
-            Deux lignes sur votre projet et votre e-mail suffisent. Réponse dans
-            la journée.
-          </p>
         </div>
 
         <form
@@ -403,9 +398,7 @@ const Contact: React.FC = () => {
         </form>
 
         <div className="lg:col-start-1 lg:row-start-2">
-          <Text className="max-w-[40ch]">
-            {todo('avis client court à afficher ici, avec l’accord du client.')}
-          </Text>
+          <Assistant />
 
           <ul className="mt-10 flex flex-wrap gap-3">
             <li>

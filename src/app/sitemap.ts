@@ -15,7 +15,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     })),
     { url: `${SITE_URL}/parcours`, lastModified, priority: 0.6 },
-    { url: `${SITE_URL}/assistant`, lastModified, priority: 0.5 },
     { url: `${SITE_URL}/mentions-legales`, lastModified, priority: 0.2 },
   ];
 }

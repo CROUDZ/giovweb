@@ -61,6 +61,22 @@ export const ExpandIcon = (props: SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
+// La bulle de conversation : l'assistant
+export const ChatIcon = (props: SVGProps<SVGSVGElement>) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    {...props}
+  >
+    <path d="M4 5.75h16a1 1 0 011 1v8.5a1 1 0 01-1 1h-8.6L7 20.5v-4.25H4a1 1 0 01-1-1v-8.5a1 1 0 011-1z" />
+    <path d="M7.75 11h8.5" />
+  </svg>
+);
+
 export const CloseIcon = (props: SVGProps<SVGSVGElement>) => (
   <svg
     viewBox="0 0 24 24"

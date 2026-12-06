@@ -110,7 +110,12 @@ const home = (): MarkdownDoc => ({
       'Ingénierie assistée par IA, pas « vibe coding » : je conçois, je décide, je relis et je teste ; l’IA accélère l’écriture du code.',
       `En détail : ${absolute('/comment-je-travaille')}`
     ),
-    section('Parlons de votre projet', CONTACT),
+    section(
+      'Parlons de votre projet',
+      CONTACT,
+      'À côté du formulaire, un bouton ouvre un assistant IA qui répond tout de suite aux questions sur les services, les prix de départ, les délais et le parcours de Giovanni. Il peut se tromper et ne fait pas de devis : pour un prix précis, il faut écrire à Giovanni. Les questions sont transmises à un fournisseur d’IA et conservées pour améliorer l’assistant ; mieux vaut ne pas y écrire d’informations personnelles.',
+      'Cet assistant est aussi un exemple de ce que Giovanni sait intégrer dans un site : assistant conversationnel, génération de contenu, transcription, analyse de documents.'
+    ),
   ].join('\n\n'),
 });
 
@@ -313,7 +318,7 @@ const method = (): MarkdownDoc => ({
   ].join('\n\n'),
 });
 
-// --- Parcours, assistant, mentions légales ---------------------------------
+// --- Parcours, mentions légales --------------------------------------------
 
 const about = (): MarkdownDoc => ({
   path: '/parcours',
@@ -328,19 +333,6 @@ const about = (): MarkdownDoc => ({
       tools.map((tool) => `- **${tool.label}** : ${tool.items}`).join('\n')
     ),
     section('Disponibilité', availability.long),
-    CONTACT,
-  ].join('\n\n'),
-});
-
-const assistant = (): MarkdownDoc => ({
-  path: '/assistant',
-  title: 'Assistant',
-  description:
-    'Un assistant IA répond aux questions sur les services, les prix de départ, les délais et le parcours de Giovanni.',
-  body: [
-    'La page héberge un assistant conversationnel qui connaît le parcours, les services, les prix de départ et les délais de Giovanni, et répond tout de suite, à toute heure.',
-    'Il peut se tromper et ne fait pas de devis : pour un prix précis, il faut écrire à Giovanni. Les questions sont transmises à un fournisseur d’IA et conservées pour améliorer l’assistant ; mieux vaut ne pas y écrire d’informations personnelles.',
-    'Cet assistant est aussi un exemple de ce que Giovanni sait intégrer dans un site : assistant conversationnel, génération de contenu, transcription, analyse de documents.',
     CONTACT,
   ].join('\n\n'),
 });
@@ -372,7 +364,6 @@ export const markdownDocs: MarkdownDoc[] = [
   ...projects.map(projectDoc),
   method(),
   about(),
-  assistant(),
   legal(),
 ];
 

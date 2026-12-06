@@ -35,7 +35,7 @@ export function GET() {
     '## Études de cas',
     lines(projectPaths),
     '## Optionnel',
-    lines(['/assistant', '/mentions-legales']),
+    lines(['/mentions-legales']),
     `## Contact\n- E-mail : ${profile.email}\n- Formulaire : ${absolute('/#contact')}\n- GitHub : ${profile.github}\n- Site : ${SITE_URL}`,
   ].join('\n\n');
 
