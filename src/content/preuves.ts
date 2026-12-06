@@ -8,15 +8,36 @@ export type LighthouseScores = {
   seo: number;
 };
 
+// Mesures du 5 décembre 2026 sur https://www.giovweb.fr/, Lighthouse 12.8.2
+// (Chrome 139, sans extension), médiane de trois passes par appareil.
+// Le 92 en SEO venait d'un seul point : le validateur de Lighthouse comptait la
+// directive « Content-Signal » du robots.txt comme une erreur. Le signal est
+// depuis servi dans l'en-tête HTTP (voir src/lib/content-signal.ts) et le score
+// mesuré en local est de 100 : à remesurer en ligne au prochain déploiement.
 export const lighthouse: {
   measuredOn: string;
   conditions: string;
   mobile: LighthouseScores;
   desktop: LighthouseScores;
-} | null = null;
+} | null = {
+  measuredOn: '5 décembre 2026',
+  conditions:
+    'Lighthouse 12.8.2 sur la version en ligne, médiane de trois mesures. Mobile : réseau 4G bridé et processeur ralenti quatre fois, comme sur un téléphone d’entrée de gamme.',
+  mobile: { performance: 95, accessibility: 100, bestPractices: 100, seo: 92 },
+  desktop: {
+    performance: 100,
+    accessibility: 100,
+    bestPractices: 100,
+    seo: 92,
+  },
+};
 
 // Dépôts publics où l'on peut lire du code de Giovanni
 export const publicRepos = [
+  {
+    name: 'Ce site, avec sa CI et ses tests',
+    url: 'https://github.com/CROUDZ/giovweb',
+  },
   {
     name: 'Révisions du BNSSA',
     url: 'https://github.com/CROUDZ/BNSSA',

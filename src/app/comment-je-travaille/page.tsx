@@ -489,11 +489,6 @@ export default function CommentJeTravaille() {
                     </li>
                   ))}
                 </ul>
-                <Text className="mt-3">
-                  {todo(
-                    'rendre public le dépôt de ce site (CROUDZ/portfolio) pour que la CI et les tests soient vérifiables ?'
-                  )}
-                </Text>
               </div>
             </div>
             <LighthouseCard />

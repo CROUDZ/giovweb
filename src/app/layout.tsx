@@ -12,7 +12,9 @@ export { viewport };
 const bricolage = Bricolage_Grotesque({
   subsets: ['latin'],
   display: 'swap',
-  axes: ['opsz', 'wdth'],
+  // Seul `wdth` est utilisé (titres resserrés, voir globals.css). Chaque axe
+  // supplémentaire alourdit le fichier, et la police commande le LCP.
+  axes: ['wdth'],
   variable: '--font-bricolage',
 });
 

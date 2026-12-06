@@ -1,18 +1,14 @@
 import { SITE_URL } from '@/lib/profile';
 import { absolute } from '@/lib/markdown';
+import { CONTENT_SIGNAL } from '@/lib/content-signal';
 
-// robots.txt écrit à la main (et non via app/robots.ts) : le fichier contient
-// la Content Signals Policy (contentsignals.org), qui demande un préambule en
-// commentaire que l'API Metadata de Next ne sait pas produire.
+// robots.txt écrit à la main (et non via app/robots.ts) : le fichier porte le
+// préambule de la Content Signals Policy (contentsignals.org), un commentaire
+// que l'API Metadata de Next ne sait pas produire.
 //
-// Le choix de Giovanni : tout est autorisé, y compris l'entraînement. Le but
-// du site est d'être trouvé, cité et recommandé, par les moteurs de recherche
-// comme par les assistants. Pour refuser l'entraînement, passer ai-train à
-// « no » et use à « reference » dans CONTENT_SIGNAL ci-dessous.
-const CONTENT_SIGNAL = 'search=yes, ai-input=yes, ai-train=yes, use=full';
-
-// Préambule de la Content Signals Policy, en anglais et au mot près : c'est
-// ce texte qui donne leur portée aux signaux ci-dessus.
+// Préambule de la Content Signals Policy, en anglais et au mot près : c'est ce
+// texte qui donne leur portée aux signaux servis dans l'en-tête HTTP
+// « Content-Signal » (voir src/lib/content-signal.ts).
 const POLICY = `# As a condition of accessing this website, you agree to abide by the
 # following content signals:
 #
@@ -65,18 +61,22 @@ const AI_AGENTS = [
 export const dynamic = 'force-static';
 
 export function GET() {
+  // Les signaux eux-mêmes voyagent dans l'en-tête HTTP de chaque réponse ; on
+  // les rappelle ici en commentaire pour qui lit ce fichier.
+  const signals = [
+    `# Content signals for this website: ${CONTENT_SIGNAL}`,
+    '# Served on every response in the "Content-Signal" HTTP header.',
+  ].join('\n');
+
   const body = [
     POLICY,
-    [
-      'User-Agent: *',
-      `Content-Signal: ${CONTENT_SIGNAL}`,
-      'Allow: /',
-      'Disallow: /api/',
-      'Disallow: /admin',
-    ].join('\n'),
+    signals,
+    ['User-Agent: *', 'Allow: /', 'Disallow: /api/', 'Disallow: /admin'].join(
+      '\n'
+    ),
     AI_AGENTS.map(
       (agent) =>
-        `User-Agent: ${agent}\nContent-Signal: ${CONTENT_SIGNAL}\nAllow: /\nDisallow: /api/\nDisallow: /admin`
+        `User-Agent: ${agent}\nAllow: /\nDisallow: /api/\nDisallow: /admin`
     ).join('\n\n'),
     [
       '# Le site existe aussi en Markdown, moins coûteux à lire pour un agent :',

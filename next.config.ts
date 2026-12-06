@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { CONTENT_SIGNAL } from './src/lib/content-signal';
 
 const isDev = process.env.NODE_ENV !== 'production';
 
@@ -41,6 +42,9 @@ const securityHeaders = [
       'camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()',
   },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+  // Ce que les moteurs et les assistants peuvent faire du contenu : tout est
+  // autorisé ici (voir src/lib/content-signal.ts)
+  { key: 'Content-Signal', value: CONTENT_SIGNAL },
 ];
 
 const nextConfig: NextConfig = {
