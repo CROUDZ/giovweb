@@ -4,8 +4,22 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { tiers, chooseTier, type ShowcaseTier } from '@/lib/showcase';
-import { projectForTier } from '@/content/projets';
+import { projectForTier, projects } from '@/content/projets';
+import { FilmFullscreen, FilmPoster } from '@/components/Film';
 import { BRICK_TONES } from './BrickWall';
+
+// Les projets qui ont un film, avec le niveau de prix qu'ils illustrent
+const films = projects.flatMap((project) =>
+  project.video
+    ? [
+        {
+          project,
+          film: project.video,
+          tier: tiers.find((tier) => tier.id === project.tierId),
+        },
+      ]
+    : []
+);
 
 // Une rangée de briques pour 20 € de travail : la hauteur de chaque tour
 // est proportionnelle au prix.
@@ -195,6 +209,62 @@ const Showcase = () => {
             Ce que comprend chaque niveau
           </Link>
         </p>
+
+        {/* Les films : à ce prix-là, voilà ce que ça donne. Ils s'ouvrent en
+            plein écran, par-dessus la page. */}
+        <div className="mt-14 md:mt-24 border-t border-white/10 pt-10 md:pt-16">
+          <div className="grid gap-8 md:gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.6fr)] lg:gap-16">
+            <div>
+              <h3 className="display text-[clamp(2.25rem,5vw,3.5rem)] text-brique max-w-[9ch]">
+                Les projets en film
+              </h3>
+              <p className="mt-5 max-w-[34ch] leading-relaxed text-paper/90">
+                Le résultat en images, avec le son. La lecture s’ouvre en plein
+                écran, sur toute la place qu’il faut.
+              </p>
+            </div>
+
+            <ul className="grid gap-6 sm:grid-cols-2">
+              {films.map(({ project, film, tier }) => (
+                <li key={project.slug}>
+                  <FilmFullscreen
+                    film={film}
+                    name={project.name}
+                    className="group block w-full text-left"
+                  >
+                    <FilmPoster
+                      film={film}
+                      sizes="(min-width: 1024px) 24rem, (min-width: 640px) 45vw, 92vw"
+                    />
+                    {/* Deux lignes réservées au nom : les légendes des
+                        vignettes restent alignées entre elles */}
+                    <span className="heading mt-3 block text-xl sm:min-h-[2.7rem]">
+                      <span className="sr-only">Voir le film&nbsp;: </span>
+                      {project.name}
+                    </span>
+                  </FilmFullscreen>
+                  <p className="mt-1 text-base text-paper/70">
+                    {film.duration}
+                    {tier && (
+                      <>
+                        {' '}
+                        · Niveau «&nbsp;{tier.level}&nbsp;», {tier.price}&nbsp;€
+                      </>
+                    )}
+                  </p>
+                  <p className="mt-1 text-base">
+                    <Link
+                      href={`/projets/${project.slug}`}
+                      className="text-brique underline underline-offset-4 hover:text-paper"
+                    >
+                      L’étude de cas
+                    </Link>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
       </div>
     </section>
   );

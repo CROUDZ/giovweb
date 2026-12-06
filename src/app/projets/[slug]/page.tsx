@@ -3,7 +3,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import PageShell, { PageIntro } from '@/components/PageShell';
 import { Text } from '@/components/Todo';
+import { FilmFullscreen, FilmSources } from '@/components/Film';
 import { ProjectStructuredData } from '@/components/StructuredData';
+import { ExpandIcon } from '@/components/icons';
 import {
   STATUS_LABELS,
   getProject,
@@ -191,10 +193,19 @@ function ProjectFilm({
   video: NonNullable<Project['video']>;
   name: string;
 }) {
-  const { base, duration } = video;
+  const { base, duration, cadrage = 'portrait' } = video;
+  // Un film de téléphone tient dans une colonne étroite posée au ras du texte ;
+  // un film d'écran prend la moitié large de la bande et se centre
+  const paysage = cadrage === 'paysage';
   return (
     <section className="bg-brique" aria-labelledby="film-title">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12 md:py-20 grid gap-8 md:gap-10 lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-end lg:gap-16">
+      <div
+        className={`mx-auto max-w-6xl px-4 sm:px-6 py-12 md:py-20 grid gap-8 md:gap-10 lg:gap-16 ${
+          paysage
+            ? 'lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center'
+            : 'lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-end'
+        }`}
+      >
         <div>
           <p className="text-base font-semibold text-violette">Le film</p>
           <h2
@@ -207,30 +218,28 @@ function ProjectFilm({
             Le résultat en images, avec du son. La lecture ne démarre pas toute
             seule.
           </p>
+          <FilmFullscreen film={video} name={name} className="btn btn-ink mt-6">
+            <ExpandIcon className="size-4" aria-hidden="true" />
+            Voir en plein écran
+          </FilmFullscreen>
         </div>
 
-        <div className="mx-auto w-full max-w-[17rem] overflow-hidden rounded-xl border border-ink/15 bg-ink-soft shadow-[0_30px_80px_-30px_rgba(34,23,51,0.55)] lg:order-first lg:mx-0">
+        <div
+          className={`mx-auto w-full overflow-hidden rounded-xl border border-ink/15 bg-ink-soft shadow-[0_30px_80px_-30px_rgba(34,23,51,0.55)] lg:order-first lg:mx-0 ${
+            paysage ? '' : 'max-w-[17rem]'
+          }`}
+        >
           <video
             controls
             playsInline
             preload="metadata"
             poster={`${base}-poster.webp`}
-            width={1080}
-            height={1920}
+            width={paysage ? 1920 : 1080}
+            height={paysage ? 1080 : 1920}
             className="block w-full h-auto"
             aria-label={`Film de présentation : ${name}`}
           >
-            <source
-              src={`${base}-1080p.webm`}
-              type="video/webm"
-              media="(min-width: 1024px)"
-            />
-            <source
-              src={`${base}-1080p.mp4`}
-              type="video/mp4"
-              media="(min-width: 1024px)"
-            />
-            <source src={`${base}-720p.mp4`} type="video/mp4" />
+            <FilmSources base={base} />
           </video>
         </div>
       </div>

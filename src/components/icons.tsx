@@ -39,3 +39,37 @@ export const CheckIcon = (props: SVGProps<SVGSVGElement>) => (
     <path d="M3 8.5l3 3 7-7" />
   </svg>
 );
+
+export const PlayIcon = (props: SVGProps<SVGSVGElement>) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
+    <path d="M8.5 5.6a1 1 0 011.52-.85l8.1 5.4a1.2 1.2 0 010 2l-8.1 5.4a1 1 0 01-1.52-.85z" />
+  </svg>
+);
+
+// Les quatre coins qui s'écartent : le plein écran
+export const ExpandIcon = (props: SVGProps<SVGSVGElement>) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    {...props}
+  >
+    <path d="M9 3.5H3.5V9M15 3.5h5.5V9M9 20.5H3.5V15M15 20.5h5.5V15" />
+  </svg>
+);
+
+export const CloseIcon = (props: SVGProps<SVGSVGElement>) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    {...props}
+  >
+    <path d="M5.5 5.5l13 13M18.5 5.5l-13 13" />
+  </svg>
+);

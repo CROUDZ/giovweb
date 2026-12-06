@@ -39,8 +39,13 @@ export type Project = {
   transparency: { summary: string; assisted: string[] };
   // Film de présentation, proposé en complément de l'étude de cas. `base` est
   // le préfixe des fichiers dans /public/videos : <base>-720p.mp4,
-  // <base>-1080p.mp4, <base>-1080p.webm et <base>-poster.webp
-  video?: { base: string; duration: string };
+  // <base>-1080p.mp4, <base>-1080p.webm et <base>-poster.webp. Le cadrage dit
+  // comment le film est posé dans la page ; par défaut il est en portrait
+  video?: {
+    base: string;
+    duration: string;
+    cadrage?: 'portrait' | 'paysage';
+  };
 };
 
 export const projects: Project[] = [
@@ -123,7 +128,11 @@ export const projects: Project[] = [
         ),
       ],
     },
-    video: { base: '/videos/cnvl', duration: '40 secondes' },
+    video: {
+      base: '/videos/cnvl',
+      duration: '30 secondes',
+      cadrage: 'paysage',
+    },
   },
   {
     slug: 'neuralmint',
@@ -279,7 +288,11 @@ export const projects: Project[] = [
         todo('préciser les autres parties assistées.'),
       ],
     },
-    video: { base: '/videos/atelier-ingrid', duration: '20 secondes' },
+    video: {
+      base: '/videos/atelier-ingrid',
+      duration: '30 secondes',
+      cadrage: 'paysage',
+    },
   },
   {
     slug: 'bnssa',
