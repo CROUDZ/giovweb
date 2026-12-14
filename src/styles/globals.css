@@ -430,10 +430,14 @@ details[open] > summary .chevron {
     calc(
       (var(--n) - clamp(0, var(--r), var(--n))) * min(100cqw, 11rem) * 0.09225
     );
+}
+
+/* Le montant reste en retrait tant que sa tour n'est pas montée */
+.tower-price [data-price] {
   transition: color 0.3s;
 }
 
-.tower-price[data-done='false'] {
+.tower-price [data-done='false'] {
   color: rgb(246 243 248 / 0.45);
 }
 

@@ -68,6 +68,7 @@ const Assistant = () => {
           setOpen(true);
         }}
         className="btn btn-ghost-light mt-6 w-full sm:w-auto"
+        data-track="assistant"
       >
         <ChatIcon className="size-5" aria-hidden="true" />
         Discuter avec l’assistant

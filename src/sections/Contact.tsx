@@ -17,21 +17,19 @@ import {
   MESSAGE_MIN,
   NAME_MAX,
   NAME_MIN,
+  PHONE_MAX,
   isValidEmail,
+  isValidPhone,
   type ContactErrors,
 } from '@/lib/contact';
-import { CheckIcon, GithubIcon, MailIcon } from '@/components/icons';
+import { CheckIcon, MailIcon } from '@/components/icons';
 import { getTurnstileToken, loadTurnstile } from '@/lib/turnstile-widget';
 import { profile } from '@/lib/profile';
 import Assistant from '@/sections/Assistant';
 
-const socialLinks = [
-  { name: 'GitHub', icon: GithubIcon, url: 'https://github.com/CROUDZ' },
-];
-
 const MAX_MESSAGE = 850;
 
-const EMPTY = { name: '', email: '', message: '' };
+const EMPTY = { name: '', email: '', phone: '', message: '' };
 
 // Niveau choisi depuis la vitrine ou la page des tarifs : il devient la
 // première phrase du message, que le visiteur complète
@@ -127,6 +125,11 @@ const Contact: React.FC = () => {
       newErrors.email =
         'Indiquez une adresse e-mail valide, par exemple nom@domaine.fr.';
     }
+    const phone = formData.phone.trim();
+    if (phone && !isValidPhone(phone)) {
+      newErrors.phone =
+        'Indiquez un numéro de téléphone valide, par exemple 06 12 34 56 78.';
+    }
     if (formData.message.trim().length < MESSAGE_MIN) {
       newErrors.message = `Écrivez votre message en au moins ${MESSAGE_MIN} caractères.`;
     }
@@ -161,6 +164,7 @@ const Contact: React.FC = () => {
         body: JSON.stringify({
           name: formData.name,
           email: formData.email,
+          phone: formData.phone,
           message,
           website: honeypot,
           turnstileToken,
@@ -310,6 +314,31 @@ const Contact: React.FC = () => {
             {fieldError('message', errors.message)}
           </div>
 
+          {/* Pour qui préfère parler de vive voix : rien n'oblige à le
+              remplir, et le numéro n'est pas affiché sur le site */}
+          <div>
+            <label htmlFor="phone" className="block mb-2 font-medium">
+              Téléphone{' '}
+              <span className="font-normal text-paper/80">
+                (facultatif, pour être rappelé)
+              </span>
+            </label>
+            <input
+              type="tel"
+              id="phone"
+              name="phone"
+              autoComplete="tel"
+              inputMode="tel"
+              maxLength={PHONE_MAX}
+              value={formData.phone}
+              onChange={handleChange}
+              aria-invalid={!!errors.phone}
+              aria-describedby={errors.phone ? 'phone-error' : undefined}
+              className={inputClasses(!!errors.phone)}
+            />
+            {fieldError('phone', errors.phone)}
+          </div>
+
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <button
@@ -322,7 +351,7 @@ const Contact: React.FC = () => {
                   : 'Recevoir mon devis gratuit'}
               </button>
               <p className="mt-2 text-base text-paper/85 text-center sm:text-left">
-                Réponse dans la journée, par e-mail.
+                Réponse dans la journée, par e-mail ou par téléphone.
               </p>
             </div>
             <div ref={widgetRef} className="empty:hidden" />
@@ -376,20 +405,6 @@ const Contact: React.FC = () => {
                 </span>
               </a>
             </li>
-            {socialLinks.map((social) => (
-              <li key={social.name}>
-                <a
-                  href={social.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/30 px-4 py-2 text-base hover:border-brique hover:text-brique transition-colors"
-                >
-                  <social.icon className="size-4" aria-hidden="true" />
-                  {social.name}
-                  <span className="sr-only"> (nouvel onglet)</span>
-                </a>
-              </li>
-            ))}
           </ul>
         </div>
       </div>

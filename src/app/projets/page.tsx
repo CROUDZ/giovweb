@@ -37,8 +37,8 @@ export default function Projets() {
                   </span>
                   {tier && (
                     <span className="rounded-full bg-brique px-3 py-1 text-ink">
-                      Niveau «&nbsp;{tier.level}&nbsp;», environ {tier.price}
-                      &nbsp;€
+                      Niveau «&nbsp;{tier.level}&nbsp;»,{' '}
+                      {tier.from ? 'dès' : 'environ'} {tier.price}&nbsp;€
                     </span>
                   )}
                   <span className="rounded-full border border-line px-3 py-1 text-muted">

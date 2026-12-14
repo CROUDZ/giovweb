@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { parseBrowser, parseDevice, parseOs, referrerHost } from './analytics';
+import {
+  isValidAction,
+  parseBrowser,
+  parseDevice,
+  parseOs,
+  referrerHost,
+} from './analytics';
 
 const iphone =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
@@ -34,5 +40,20 @@ describe('referrerHost', () => {
     ).toBeNull();
     expect(referrerHost('pas une url', 'giovweb.fr')).toBeNull();
     expect(referrerHost(42, 'giovweb.fr')).toBeNull();
+  });
+});
+
+describe('isValidAction', () => {
+  it('accepte les noms d’action posés sur le site', () => {
+    expect(isValidAction('devis:accueil')).toBe(true);
+    expect(isValidAction('niveau:e-commerce')).toBe(true);
+    expect(isValidAction('assistant')).toBe(true);
+  });
+
+  it('refuse le reste', () => {
+    expect(isValidAction('')).toBe(false);
+    expect(isValidAction('Devis accueil')).toBe(false);
+    expect(isValidAction('a'.repeat(41))).toBe(false);
+    expect(isValidAction(42)).toBe(false);
   });
 });

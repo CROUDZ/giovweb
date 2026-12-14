@@ -9,7 +9,7 @@
 // retirées : on ne sert pas une question interne comme si c'était du contenu.
 
 import { SITE_URL, availability, profile } from '@/lib/profile';
-import { tiers } from '@/lib/showcase';
+import { launchPack, maintenance, tiers } from '@/lib/showcase';
 import { STATUS_LABELS, projects, type Project } from '@/content/projets';
 import { services } from '@/content/services';
 import { practicalInfo, steps } from '@/content/methode';
@@ -73,7 +73,7 @@ const CONTACT = `Pour un devis gratuit et sans engagement : formulaire de contac
 const tierRows = tiers
   .map(
     (tier) =>
-      `| ${tier.level} | environ ${tier.price} € | ${tier.delay} | ${tier.summary} |`
+      `| ${tier.level} | ${tier.from ? 'à partir de' : 'environ'} ${tier.price} € | ${tier.delay} | ${tier.summary} |`
   )
   .join('\n');
 
@@ -81,14 +81,14 @@ const home = (): MarkdownDoc => ({
   path: '/',
   title: 'Giovanni, développeur web à Toulouse',
   description:
-    'Développeur web indépendant à Toulouse. Ingénierie assistée par IA : sites vitrines, boutiques en ligne et applications web, à partir de 30 €.',
+    'Développeur web indépendant à Toulouse. Un site qui vous amène des clients : site, e-mail pro et fiche Google prêts en quelques jours, à partir de 30 €.',
   body: [
-    'Giovanni, développeur web indépendant à Toulouse. Je conçois et je teste, l’IA accélère l’écriture du code : votre site est prêt en quelques jours.',
+    'Giovanni, développeur web indépendant à Toulouse. Votre site, votre adresse e-mail pro et votre fiche Google, prêts en quelques jours : vous n’avez rien à gérer.',
     bullets([
       'Réponse dans la journée',
       'Devis gratuit, sans engagement',
-      'Garantie d’un mois',
-      availability.short,
+      'Rien à payer avant la livraison',
+      'Date de livraison écrite dans le devis',
     ]),
     section(
       'Combien coûte un site ?',
@@ -101,9 +101,14 @@ const home = (): MarkdownDoc => ({
       `Le détail de chaque niveau est sur ${absolute('/tarifs')}.`
     ),
     section(
+      'Compris avec chaque site',
+      bullets(launchPack),
+      `Ensuite, au choix : le client paie lui-même l’hébergement et le nom de domaine, ou Giovanni s’en occupe pour ${maintenance.price} € par mois, mises à jour et petites retouches comprises.`
+    ),
+    section(
       'Ce que je réalise',
       bullets(
-        services.map((service) => `${service.title} — ${service.description}`)
+        services.map((service) => `${service.title} : ${service.description}`)
       )
     ),
     section(
@@ -125,7 +130,7 @@ const home = (): MarkdownDoc => ({
 const tierDetail = tiers
   .map((tier) =>
     [
-      `### ${tier.level} — environ ${tier.price} €`,
+      `### ${tier.level}, ${tier.from ? 'à partir de' : 'environ'} ${tier.price} €`,
       tier.summary,
       bullets(tier.includes),
       `Délai : ${tier.delay}.`,
@@ -141,6 +146,12 @@ const prices = (): MarkdownDoc => ({
   body: [
     'Cinq niveaux types, du site d’une page à l’application sur mesure. Votre devis précis est gratuit et sans engagement. Les prix sont volontairement bas : Giovanni lance son activité et travaille seul, sans intermédiaire.',
     section('Les cinq niveaux', tierDetail),
+    section('Compris avec chaque site', bullets(launchPack)),
+    section(
+      'Après la livraison',
+      `Au choix : le client paie lui-même l’hébergement et le nom de domaine, qui restent à son nom, ou Giovanni s’en occupe pour ${maintenance.price} € par mois, sans engagement.`,
+      bullets(maintenance.includes)
+    ),
     section(
       'Ce que je réalise',
       services

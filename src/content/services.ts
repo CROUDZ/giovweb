@@ -16,7 +16,7 @@ export const services: Service[] = [
       'Design sur mesure',
       'Formulaire de contact',
       'Référencement technique',
-      'Hébergement et nom de domaine en option',
+      'Nom de domaine, e-mail pro et fiche Google',
     ],
   },
   {

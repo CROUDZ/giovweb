@@ -36,11 +36,14 @@ export const FilmFullscreen = ({
   film,
   name,
   className,
+  track,
   children,
 }: {
   film: Film;
   name: string;
   className?: string;
+  // Nom de l'action comptée dans les statistiques à l'ouverture
+  track?: string;
   children: ReactNode;
 }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -75,7 +78,12 @@ export const FilmFullscreen = ({
 
   return (
     <>
-      <button type="button" onClick={ouvrir} className={className}>
+      <button
+        type="button"
+        onClick={ouvrir}
+        className={className}
+        data-track={track}
+      >
         {children}
       </button>
 

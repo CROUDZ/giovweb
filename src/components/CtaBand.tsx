@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { CONTACT_HREF } from '@/lib/navigation';
-import { availability, missionTypes } from '@/lib/profile';
+import { missionTypes } from '@/lib/profile';
 
 // Appel à l'action des pages intérieures : contact, disponibilité, missions
 export default function CtaBand({
@@ -22,11 +22,13 @@ export default function CtaBand({
             {title}
           </h2>
           <p className="mt-6 max-w-[48ch] leading-relaxed text-paper/90">
-            {availability.long} Devis gratuit, réponse dans la journée.
+            Devis gratuit, réponse dans la journée. La date de livraison est
+            écrite dans le devis, et vous ne payez rien avant la livraison.
           </p>
           <Link
             href={CONTACT_HREF}
             className="btn btn-brique mt-8 w-full sm:w-auto"
+            data-track="devis:bas-de-page"
           >
             Recevoir mon devis gratuit
           </Link>

@@ -15,10 +15,14 @@ import { appendLine, listKeys, parseJsonLines, readLines } from '@/lib/store';
 // - un robot demande la page et s'arrête là : c'est le proxy qui l'enregistre
 //   (recordBotView), avec le nom du robot dans le champ « bot ».
 // Un événement sans champ « bot » est donc une visite humaine.
+//
+// Un clic sur un élément marqué data-track (bouton de devis, choix d'un
+// niveau, assistant, film) est un événement « action » : c'est ce qui montre
+// le chemin vers un message de contact.
 
 export type AnalyticsEvent = {
   time: string;
-  type: 'pageview' | 'contact';
+  type: 'pageview' | 'contact' | 'action';
   visitor: string;
   path: string;
   referrer: string | null;
@@ -31,7 +35,17 @@ export type AnalyticsEvent = {
   language: string | null;
   country: string | null;
   bot?: string;
+  // Le nom de l'action, pour un événement « action »
+  action?: string;
 };
+
+// Nom d'une action : lettres, chiffres, deux-points et tirets, assez court
+// pour un classement
+export const ACTION_PATTERN = /^[a-z0-9:-]{1,40}$/;
+
+export function isValidAction(action: unknown): action is string {
+  return typeof action === 'string' && ACTION_PATTERN.test(action);
+}
 
 const PREFIX = 'analytics/';
 
@@ -152,7 +166,7 @@ async function write(event: AnalyticsEvent) {
   }
 }
 
-// Page vue ou message de contact d'un visiteur humain
+// Page vue, action ou message de contact d'un visiteur humain
 export async function recordEvent(
   request: Request,
   type: AnalyticsEvent['type'],
@@ -169,6 +183,9 @@ export async function recordEvent(
     browser: parseBrowser(userAgent),
     os: parseOs(userAgent),
     language: shortText(data.language, 10)?.split('-')[0] ?? null,
+    ...(type === 'action' && isValidAction(data.action)
+      ? { action: data.action }
+      : {}),
   });
 }
 

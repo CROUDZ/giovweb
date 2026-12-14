@@ -1,11 +1,14 @@
 import type { Metadata } from 'next';
 import { SITE_URL, profile } from '@/lib/profile';
 import { markdownPath } from '@/lib/markdown';
+import { tiers } from '@/lib/showcase';
+
+// Le prix d'entrée, repris de la vitrine
+const FROM = Math.min(...tiers.map((tier) => tier.price));
 
 export const SITE_NAME = 'Giovanni, développeur web';
 
-const DEFAULT_DESCRIPTION =
-  'Giovanni, développeur web indépendant à Toulouse. Ingénierie assistée par IA : je conçois, je décide et je valide, l’IA accélère l’écriture du code. Sites vitrines, boutiques et applications web.';
+const DEFAULT_DESCRIPTION = `Giovanni, développeur web indépendant à Toulouse. Votre site, votre e-mail pro et votre fiche Google prêts en quelques jours, dès ${FROM} €. Devis gratuit, réponse dans la journée, rien à payer avant la livraison.`;
 
 // Next remplace (sans fusionner) l'objet openGraph ou twitter d'un parent :
 // chaque page reprend donc ces champs communs
@@ -25,7 +28,7 @@ const twitterBase = {
 export const baseMetadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${profile.name} | Développeur web, ingénierie assistée par IA`,
+    default: `${profile.name} | Développeur web à Toulouse, sites dès ${FROM} €`,
     template: `%s | ${SITE_NAME}`,
   },
   description: DEFAULT_DESCRIPTION,

@@ -3,13 +3,15 @@ import Link from 'next/link';
 import HeroWall from './HeroWall';
 import { CONTACT_HREF } from '@/lib/navigation';
 
+// Les trois craintes d'un client qui n'a jamais fait faire de site : attendre,
+// s'engager, payer pour rien
 const promises = [
   'Réponse dans la journée',
   'Devis gratuit, sans engagement',
-  'Garantie d’un mois',
+  'Rien à payer avant la livraison',
 ];
 
-const TITLE = 'L’IA accélère, je garde le volant.';
+const TITLE = 'Un site qui vous amène des clients.';
 
 // Le titre arrive fin et large, puis chaque lettre se resserre jusqu'au gras
 // condensé, l'une après l'autre. Rien n'est masqué au départ : le texte est
@@ -71,16 +73,25 @@ const Hero = () => (
       </h1>
 
       <p className="mt-6 md:mt-8 max-w-[38ch] text-lg md:text-xl leading-relaxed">
-        Giovanni, développeur web à Toulouse. Je conçois et je teste, l’IA
-        accélère le code&nbsp;: votre site est prêt en quelques jours.
+        Giovanni, développeur web à Toulouse. Votre site, votre adresse e-mail
+        pro et votre fiche Google, prêts en quelques jours&nbsp;: vous n’avez
+        rien à gérer.
       </p>
 
       <div className="mt-8 md:mt-10 grid gap-3 sm:flex sm:flex-wrap">
-        <Link href={CONTACT_HREF} className="btn btn-ink">
+        <Link
+          href={CONTACT_HREF}
+          className="btn btn-ink"
+          data-track="devis:accueil"
+        >
           Recevoir mon devis gratuit
         </Link>
-        <Link href="/comment-je-travaille" className="btn btn-outline">
-          Comment je travaille
+        <Link
+          href="/projets"
+          className="btn btn-outline"
+          data-track="projets:accueil"
+        >
+          Voir mes projets
         </Link>
       </div>
 
@@ -115,6 +126,7 @@ const Hero = () => (
 const PriceTag = () => (
   <a
     href="#vitrine"
+    data-track="prix:etiquette"
     className="price-tag group mt-8 inline-block md:absolute md:mt-0 md:right-10 md:top-24 lg:right-16"
   >
     <span className="price-tag-body relative flex items-center gap-4 rounded-2xl bg-paper px-5 py-3 shadow-[0_18px_40px_-18px_rgba(34,23,51,0.55)] transition-colors group-hover:bg-ink group-hover:text-paper md:block md:w-44 md:px-5 md:pt-9 md:pb-5 md:text-center">

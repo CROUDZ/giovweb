@@ -7,8 +7,9 @@ import Footer from '@/sections/Footer';
 import StickyCta from '@/components/StickyCta';
 import Petals from '@/components/Petals';
 
-// Un chemin court : l'accroche, les prix, le contact, les avis. Le détail
-// (prix, services, déroulé, parcours, assistant) est dans les pages du menu.
+// Un chemin court : l'accroche, les prix, la confiance (avis ou offre du
+// premier client), puis le contact. Le détail (prix, services, déroulé,
+// parcours) est dans les pages du menu.
 
 // La bande des avis lit le stockage du site : la page reste servie depuis le
 // cache, reconstruite une fois par heure. Un avis déposé n'attend pas ce
@@ -26,8 +27,8 @@ export default function Home() {
       <main id="contenu">
         <Hero />
         <Showcase />
-        <Contact />
         <Reviews />
+        <Contact />
       </main>
       <Footer />
       <StickyCta />

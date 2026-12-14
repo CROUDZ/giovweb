@@ -25,7 +25,7 @@ import {
   withoutAiOnRequest,
 } from '@/content/ia';
 import { pageMetadata } from '@/lib/seo';
-import { todo } from '@/lib/todo';
+import { showTodos, todo } from '@/lib/todo';
 
 export const metadata = pageMetadata({
   title: 'Comment je travaille avec l’IA',
@@ -546,6 +546,8 @@ export default function CommentJeTravaille() {
 }
 
 function LighthouseCard() {
+  // Pas encore mesurés : la carte n'apparaît qu'en développement
+  if (!lighthouse && !showTodos) return null;
   const rows = lighthouse
     ? [
         [

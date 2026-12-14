@@ -2,7 +2,7 @@
 // « Prix » (src/sections/Method.tsx) et repris dans la version Markdown du
 // site (src/lib/markdown.ts).
 
-import { availability } from '@/lib/profile';
+import { maintenance } from '@/lib/showcase';
 
 export const steps = [
   {
@@ -37,20 +37,23 @@ export const practicalInfo = [
     description: 'Les projets urgents sont acceptés.',
   },
   {
+    title: 'Date de livraison',
+    description: 'Écrite dans le devis, avant de commencer.',
+  },
+  {
+    title: 'Paiement à la livraison',
+    description: 'Rien à payer avant d’avoir votre site en ligne.',
+  },
+  {
     title: 'Garantie d’un mois',
     description: 'Après la livraison de votre site.',
   },
   {
     title: 'Maintenance au choix',
-    description:
-      'Forfait optionnel avec hébergement et nom de domaine. La première année est à prix très réduit, pour essayer.',
+    description: `Vous payez vous-même l’hébergement et le nom de domaine, ou je m’en occupe pour ${maintenance.price} € par mois, mises à jour comprises.`,
   },
   {
-    title: 'Disponibilité',
-    description: availability.long,
-  },
-  {
-    title: 'Paiement',
+    title: 'Moyens de paiement',
     description: 'Carte bancaire, PayPal, cryptomonnaie…',
   },
   {

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { escapeHtml, isValidEmail, validateContact } from './contact';
+import {
+  escapeHtml,
+  isValidEmail,
+  isValidPhone,
+  validateContact,
+} from './contact';
 
 const valid = {
   name: 'Camille',
@@ -10,7 +15,20 @@ const valid = {
 describe('validateContact', () => {
   it('accepte un message valide et retire les espaces superflus', () => {
     const result = validateContact({ ...valid, name: '  Camille  ' });
-    expect(result.data).toEqual(valid);
+    expect(result.data).toEqual({ ...valid, phone: '' });
+  });
+
+  it('accepte un téléphone facultatif, et refuse un numéro qui n’en est pas un', () => {
+    expect(
+      validateContact({ ...valid, phone: ' 06 12 34 56 78 ' }).data?.phone
+    ).toBe('06 12 34 56 78');
+    expect(validateContact({ ...valid, phone: '' }).data?.phone).toBe('');
+    expect(
+      validateContact({ ...valid, phone: 'appelez-moi' }).errors?.phone
+    ).toBeDefined();
+    expect(
+      validateContact({ ...valid, phone: 612 }).errors?.phone
+    ).toBeDefined();
   });
 
   it('accepte un message sans nom', () => {
@@ -74,5 +92,21 @@ describe('escapeHtml', () => {
     expect(escapeHtml('<img src=x onerror="alert(1)">&\'')).toBe(
       '&lt;img src=x onerror=&quot;alert(1)&quot;&gt;&amp;&#039;'
     );
+  });
+});
+
+describe('isValidPhone', () => {
+  it('accepte les formats français et internationaux courants', () => {
+    expect(isValidPhone('0612345678')).toBe(true);
+    expect(isValidPhone('06.12.34.56.78')).toBe(true);
+    expect(isValidPhone('+33 6 12 34 56 78')).toBe(true);
+    expect(isValidPhone('(05) 61-00-00-00')).toBe(true);
+  });
+
+  it('refuse les lettres, les numéros trop courts ou trop longs', () => {
+    expect(isValidPhone('06 12 AB')).toBe(false);
+    expect(isValidPhone('12345')).toBe(false);
+    expect(isValidPhone('+1234567890123456')).toBe(false);
+    expect(isValidPhone('06\r\n12345678')).toBe(false);
   });
 });

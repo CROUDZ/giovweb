@@ -7,7 +7,7 @@ export const contentType = ogContentType;
 
 export default function Image() {
   return ogImage({
-    eyebrow: 'Ingénierie assistée par IA',
-    title: 'L’IA accélère, je garde le volant.',
+    eyebrow: 'Développeur web à Toulouse',
+    title: 'Un site qui vous amène des clients.',
   });
 }

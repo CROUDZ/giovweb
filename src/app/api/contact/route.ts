@@ -57,7 +57,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const { name, email, message } = result.data;
+  const { name, email, phone, message } = result.data;
   try {
     await sendEmail({
       from: { address: SITE_FROM, name: 'Formulaire du site' },
@@ -65,13 +65,16 @@ export async function POST(request: Request) {
       // Adresse seule : la doc de Cloudflare ne documente reply_to qu'en
       // chaîne, et le nom du visiteur figure déjà dans le corps du message
       replyTo: email,
-      subject: `Nouveau message de ${name || email}`,
-      text: `Nom : ${name || '(non indiqué)'}\nE-mail : ${email}\n\n${message}\n`,
+      // Un visiteur qui laisse son numéro attend un appel : ça se voit dès
+      // l'objet du message
+      subject: `${phone ? 'À rappeler' : 'Nouveau message'} : ${name || email}`,
+      text: `Nom : ${name || '(non indiqué)'}\nE-mail : ${email}\n${phone ? `Téléphone : ${phone} (souhaite être rappelé)\n` : ''}\n${message}\n`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px;">
           <h2>Nouveau message</h2>
           <p><b>Nom :</b> ${escapeHtml(name || '(non indiqué)')}</p>
           <p><b>E-mail :</b> ${escapeHtml(email)}</p>
+          ${phone ? `<p><b>Téléphone :</b> ${escapeHtml(phone)} (souhaite être rappelé)</p>` : ''}
           <p>${escapeHtml(message).replace(/\n/g, '<br>')}</p>
         </div>
       `,

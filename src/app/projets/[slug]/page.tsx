@@ -14,7 +14,7 @@ import {
 } from '@/content/projets';
 import { tiers } from '@/lib/showcase';
 import { pageMetadata } from '@/lib/seo';
-import { isTodo, todo } from '@/lib/todo';
+import { isTodo, showTodos, todo } from '@/lib/todo';
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -43,6 +43,8 @@ export default async function ProjectPage({ params }: Params) {
   const index = projects.indexOf(project);
   const next = projects[(index + 1) % projects.length];
   const tier = tiers.find((t) => t.id === project.tierId);
+  // Un lien pas encore connu reste signalé en développement, absent en ligne
+  const links = project.links.filter((link) => link.url || showTodos);
 
   return (
     <PageShell
@@ -123,17 +125,18 @@ export default async function ProjectPage({ params }: Params) {
             </Fact>
             {tier && (
               <Fact label="Niveau de prix équivalent">
-                {tier.level}, environ {tier.price}&nbsp;€
+                {tier.level}, {tier.from ? 'dès' : 'environ'} {tier.price}
+                &nbsp;€
               </Fact>
             )}
             <Fact label="Période">{project.period}</Fact>
             <Fact label="Technique" wide>
               {project.stack.join(', ')}
             </Fact>
-            {project.links.length > 0 && (
+            {links.length > 0 && (
               <Fact label="Liens" wide>
                 <ul className="space-y-2">
-                  {project.links.map((link) => (
+                  {links.map((link) => (
                     <li key={link.label}>
                       {link.url ? (
                         <a

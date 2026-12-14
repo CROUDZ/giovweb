@@ -3,14 +3,15 @@ import FirstClient from '@/components/FirstClient';
 import ReviewCard from '@/components/ReviewCard';
 import { readPublicReviews } from '@/lib/reviews/store';
 
-// La bande « Avis clients ? » de l'accueil : pour l'instant, l'aveu qu'il n'y
-// en a aucun, et l'offre faite au premier client. Dès qu'un avis arrive, il
-// paraît ici : ceux que j'ai repris depuis /admin d'abord, sinon les plus
-// récents. La page /avis, elle, les montre tous.
+// La bande « Avis clients ? » de l'accueil, juste avant le formulaire : pour
+// l'instant, l'aveu qu'il n'y en a aucun, et l'offre faite au premier client.
+// Seuls les avis que j'ai repris depuis /admin paraissent ici (l'une des deux
+// choses que ma règle me permet) : un message déposé par n'importe qui ne
+// s'affiche pas d'office à côté du formulaire. La page /avis, elle, les
+// montre tous, aussitôt déposés.
 const Reviews = async () => {
   const reviews = await readPublicReviews();
-  const featured = reviews.filter((review) => review.featured);
-  const shown = (featured.length > 0 ? featured : reviews).slice(0, 2);
+  const shown = reviews.filter((review) => review.featured).slice(0, 2);
 
   return (
     <section
@@ -28,26 +29,17 @@ const Reviews = async () => {
           </h2>
 
           <div className="mt-6 md:mt-8 space-y-4 max-w-[46ch] leading-relaxed text-ink-soft">
-            <p>
-              Je n’en ai aucun à afficher. Je commence, j’ai 18 ans, et mes
-              premiers chantiers se comptent sur une main.
-            </p>
-            <p>
-              J’ai bien eu des retours, très bons, mais après avoir travaillé
-              gratuitement. Un avis qui remercie un service offert ne prouve
-              rien sur mon travail&nbsp;: il n’a rien à faire ici.
-            </p>
-            <p>
-              Les prochains seront publiés tels quels, sans que je les
-              relise&nbsp;: je ne corrige rien, je ne choisis rien, je ne trie
-              rien. Tous les avis reçus restent visibles, bons ou mauvais.
-            </p>
+            {reviews.length === 0 && (
+              <p>
+                Pas encore d’avis payant à vous montrer&nbsp;: je lance mon
+                activité. Ce que j’ai déjà livré est en ligne, en film et en
+                étude de cas, juste au-dessus.
+              </p>
+            )}
+            <p>Tous les avis sont publiés tels quels, bons ou mauvais.</p>
           </div>
 
           <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
-            <Link href="/avis#deposer" className="btn btn-ink">
-              Laisser un avis
-            </Link>
             <Link href="/avis" className="btn btn-outline">
               {reviews.length > 1
                 ? `Voir les ${reviews.length} avis`

@@ -16,6 +16,10 @@ import {
 } from './stats';
 
 const number = new Intl.NumberFormat('fr-FR');
+const percent = new Intl.NumberFormat('fr-FR', {
+  style: 'percent',
+  maximumFractionDigits: 1,
+});
 
 const DEVICE_LABELS: Record<string, string> = {
   mobile: 'Mobile',
@@ -49,7 +53,7 @@ export default function Dashboard({
   const { totals } = stats;
   const robots = audience.value === 'robots';
 
-  const tiles = robots
+  const tiles: { label: string; value: number; percent?: boolean }[] = robots
     ? [
         { label: 'Pages lues', value: totals.pageviews },
         { label: 'Robots différents', value: totals.bots },
@@ -61,6 +65,8 @@ export default function Dashboard({
         { label: 'Pages vues', value: totals.pageviews },
         { label: 'Conversations', value: totals.conversations },
         { label: 'Messages de contact', value: totals.contacts },
+        // Le chiffre à faire monter : visiteurs qui écrivent
+        { label: 'Taux de contact', value: totals.contactRate, percent: true },
       ];
 
   const countries: Ranking = stats.countries.map((row) => ({
@@ -80,6 +86,12 @@ export default function Dashboard({
     : [
         { title: 'Pages', ranking: stats.pages, unit: 'vues' },
         { title: 'Sources', ranking: stats.sources },
+        { title: 'Clics', ranking: stats.actions },
+        {
+          title: 'Origine des contacts',
+          ranking: stats.contactOrigins,
+          unit: 'messages',
+        },
         {
           title: 'Appareils',
           ranking: stats.devices.map((row) => ({
@@ -134,7 +146,7 @@ export default function Dashboard({
           aria-label="Chiffres clés"
           className={cn(
             'mt-8 grid grid-cols-2 gap-3 sm:gap-4',
-            robots ? 'lg:grid-cols-3' : 'lg:grid-cols-5'
+            'lg:grid-cols-3'
           )}
         >
           {tiles.map((tile) => (
@@ -148,7 +160,9 @@ export default function Dashboard({
             >
               <p className="text-sm text-muted">{tile.label}</p>
               <p className="display mt-2 text-[clamp(2.25rem,6vw,3.25rem)] tabular-nums">
-                {number.format(tile.value)}
+                {tile.percent
+                  ? percent.format(tile.value)
+                  : number.format(tile.value)}
               </p>
             </div>
           ))}

@@ -3,7 +3,14 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
-import { tiers, chooseTier, type ShowcaseTier } from '@/lib/showcase';
+import {
+  tiers,
+  chooseTier,
+  launchPack,
+  maintenance,
+  priceLabel,
+  type ShowcaseTier,
+} from '@/lib/showcase';
 import { projectForTier, projects } from '@/content/projets';
 import { FilmFullscreen, FilmPoster } from '@/components/Film';
 import { BRICK_TONES } from './BrickWall';
@@ -141,7 +148,9 @@ const Showcase = () => {
           </h2>
           <p className="max-w-[40ch] leading-relaxed text-paper/90">
             Une rangée de briques, c’est environ {EUROS_PER_ROW} € de travail.
-            Chaque niveau est illustré par un vrai projet.
+            Chaque niveau est illustré par un vrai projet. Au-delà du site
+            simple, le prix affiché est un minimum&nbsp;: le devis gratuit fixe
+            le montant.
           </p>
         </div>
 
@@ -151,7 +160,7 @@ const Showcase = () => {
           className="towers mt-10 md:mt-20 grid grid-cols-5 gap-2 sm:gap-6 items-end border-b-2 border-brique/60"
           role="img"
           aria-label={`Comparaison des prix types : ${tiers
-            .map((tier) => `${tier.level}, ${tier.price} €`)
+            .map((tier) => `${tier.level}, ${priceLabel(tier)}`)
             .join(' ; ')}.`}
         >
           {tiers.map((tier) => (
@@ -210,6 +219,49 @@ const Showcase = () => {
           </Link>
         </p>
 
+        {/* Ce qui est compris avec chaque site, quel que soit le niveau : ce
+            qu'un créateur de site à faire soi-même laisse au client */}
+        <div className="mt-14 md:mt-20 grid gap-8 border-t border-white/10 pt-10 md:pt-14 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.6fr)] lg:gap-16">
+          <div>
+            <h3 className="display text-[clamp(2.25rem,5vw,3.5rem)] text-brique max-w-[10ch]">
+              Compris avec chaque site
+            </h3>
+            <p className="mt-5 max-w-[36ch] leading-relaxed text-paper/90">
+              Un site seul ne suffit pas à être trouvé. Je m’occupe aussi du
+              reste, pour que vous n’ayez rien à configurer.
+            </p>
+          </div>
+          <div>
+            <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+              {launchPack.map((item) => (
+                <li key={item} className="flex gap-3 leading-relaxed">
+                  <svg
+                    viewBox="0 0 16 16"
+                    className="mt-1 size-4 shrink-0 text-brique"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 8.5l3 3 7-7" />
+                  </svg>
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-8 border-t border-white/10 pt-6 text-base leading-relaxed text-paper/85 max-w-[60ch]">
+              Ensuite, au choix&nbsp;: vous payez vous-même l’hébergement et le
+              nom de domaine, ou je m’en occupe pour{' '}
+              <span className="font-semibold text-paper">
+                {maintenance.price}&nbsp;€ par mois
+              </span>
+              , mises à jour et petites retouches comprises.
+            </p>
+          </div>
+        </div>
+
         {/* Les films : à ce prix-là, voilà ce que ça donne. Ils s'ouvrent en
             plein écran, par-dessus la page. */}
         <div className="mt-14 md:mt-24 border-t border-white/10 pt-10 md:pt-16">
@@ -231,6 +283,7 @@ const Showcase = () => {
                     film={film}
                     name={project.name}
                     className="group block w-full text-left"
+                    track={`film:${project.slug}`}
                   >
                     <FilmPoster
                       film={film}
@@ -248,7 +301,7 @@ const Showcase = () => {
                     {tier && (
                       <>
                         {' '}
-                        · Niveau «&nbsp;{tier.level}&nbsp;», {tier.price}&nbsp;€
+                        · Niveau «&nbsp;{tier.level}&nbsp;», {priceLabel(tier)}
                       </>
                     )}
                   </p>
@@ -278,12 +331,18 @@ const Tower = ({ tier }: { tier: ShowcaseTier }) => {
 
   return (
     <div className="tower flex flex-col items-center">
+      {/* « dès » au-dessus du montant : sur mobile, les cinq prix tiennent
+          côte à côte sans s'élargir */}
       <p
-        className="tower-price display text-[clamp(1.2rem,4.5vw,3rem)] text-paper whitespace-nowrap tabular-nums"
-        data-price={tier.price}
+        className="tower-price display text-[clamp(1.2rem,4.5vw,3rem)] text-paper whitespace-nowrap tabular-nums text-center"
         style={{ '--n': rows } as CSSProperties}
       >
-        {tier.price} €
+        {tier.from && (
+          <span className="block font-sans text-sm font-semibold text-brique md:text-base">
+            dès
+          </span>
+        )}
+        <span data-price={tier.price}>{tier.price} €</span>
       </p>
       <svg
         viewBox={`0 0 ${width} ${height}`}
@@ -346,7 +405,7 @@ const TierCard = ({ tier }: { tier: ShowcaseTier }) => {
         <h3 className="heading text-2xl whitespace-nowrap">{tier.level}</h3>
         {/* Sur grand écran, le prix est déjà affiché au-dessus de la tour */}
         <p className="heading text-2xl text-brique whitespace-nowrap lg:hidden">
-          {tier.price} €
+          {priceLabel(tier)}
         </p>
       </div>
       <p className="mt-2 text-base text-paper/80">{tier.delay}</p>
@@ -373,6 +432,7 @@ const TierCard = ({ tier }: { tier: ShowcaseTier }) => {
         <button
           type="button"
           onClick={() => chooseTier(tier)}
+          data-track={`niveau:${tier.id}`}
           className="btn btn-brique w-full whitespace-nowrap lg:px-3"
         >
           Je veux ce niveau

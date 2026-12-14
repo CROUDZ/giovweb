@@ -2,7 +2,13 @@
 
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { tiers, tierContactHref } from '@/lib/showcase';
+import {
+  launchPack,
+  maintenance,
+  priceLabel,
+  tiers,
+  tierContactHref,
+} from '@/lib/showcase';
 
 // Les prix en détail, sur la page /tarifs : chaque niveau, ce qu'il
 // comprend, l'accueil du site en vidéo et d'où viennent ces prix.
@@ -73,7 +79,7 @@ const PriceDetails = () => {
                   <span className="heading text-2xl">{tier.level}</span>
                   <span className="flex items-baseline gap-3">
                     <span className="heading text-2xl text-brique">
-                      {tier.price}&nbsp;€
+                      {priceLabel(tier)}
                     </span>
                     <svg
                       viewBox="0 0 16 16"
@@ -110,6 +116,7 @@ const PriceDetails = () => {
                   </p>
                   <Link
                     href={tierContactHref(tier)}
+                    data-track={`niveau:${tier.id}`}
                     className="mt-5 inline-block font-semibold text-brique underline underline-offset-4 hover:text-paper"
                   >
                     Je veux ce niveau
@@ -153,13 +160,14 @@ const PriceDetails = () => {
               et la mise en ligne. Livré en deux jours environ.
             </p>
             <p className="mt-4 text-base text-paper/85 max-w-[44ch]">
-              En option, comme ici&nbsp;: un assistant IA qui répond à vos
-              clients, des statistiques de visite sans cookies et un tableau de
-              bord privé.
+              Compris, comme ici&nbsp;: des statistiques de visite sans cookies
+              dans un tableau de bord privé. En option&nbsp;: un assistant IA
+              qui répond à vos clients.
             </p>
             {current && (
               <Link
                 href={tierContactHref(current)}
+                data-track={`niveau:${current.id}`}
                 className="btn btn-brique mt-8 w-full sm:w-auto"
               >
                 Je veux le même
@@ -170,12 +178,48 @@ const PriceDetails = () => {
 
         <div className="mt-14 md:mt-28 grid gap-10 border-t border-white/10 pt-10 md:pt-12 md:grid-cols-2 md:gap-16">
           <div>
+            <h3 className="heading text-2xl text-brique">
+              Compris avec chaque site
+            </h3>
+            <ul className="mt-3 space-y-1.5 text-paper/90">
+              {launchPack.map((item) => (
+                <li key={item} className="flex gap-2.5">
+                  <span
+                    className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-brique"
+                    aria-hidden="true"
+                  />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3 className="heading text-2xl text-brique">Après la livraison</h3>
+            <p className="mt-3 leading-relaxed text-paper/90 max-w-[52ch]">
+              Au choix&nbsp;: vous payez vous-même l’hébergement et le nom de
+              domaine, qui restent à votre nom, ou je m’en occupe pour{' '}
+              {maintenance.price}&nbsp;€ par mois, sans engagement.
+            </p>
+            <ul className="mt-3 space-y-1.5 text-base text-paper/85">
+              {maintenance.includes.map((item) => (
+                <li key={item} className="flex gap-2.5">
+                  <span
+                    className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-brique"
+                    aria-hidden="true"
+                  />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
             <h3 className="heading text-2xl text-brique">Des prix types</h3>
             <p className="mt-3 leading-relaxed text-paper/90 max-w-[52ch]">
               Le prix dépend de la quantité de travail, pas de votre domaine. Un
               site de restaurant et un site d’association peuvent coûter
               exactement pareil, et deux sites du même secteur peuvent avoir des
-              prix très différents. Votre devis est gratuit et précis.
+              prix très différents. Au-delà du site simple, le prix affiché est
+              un minimum. Votre devis est gratuit et précis.
             </p>
           </div>
           <div>

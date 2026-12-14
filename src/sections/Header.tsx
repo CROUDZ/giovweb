@@ -55,7 +55,11 @@ const Header = () => {
               </li>
             ))}
             <li>
-              <Link href={CONTACT_HREF} className="btn btn-ink">
+              <Link
+                href={CONTACT_HREF}
+                className="btn btn-ink"
+                data-track="devis:en-tete"
+              >
                 Devis gratuit
               </Link>
             </li>
@@ -135,6 +139,7 @@ const Header = () => {
               href={CONTACT_HREF}
               onClick={close}
               className="btn btn-ink w-full"
+              data-track="devis:menu-mobile"
             >
               Devis gratuit
             </Link>

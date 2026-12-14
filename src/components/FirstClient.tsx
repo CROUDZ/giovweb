@@ -1,11 +1,17 @@
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 import { CONTACT_HREF } from '@/lib/navigation';
-import { tiers } from '@/lib/showcase';
 
-// À la place des avis, tant qu'il n'y en a pas : ce que gagne celui qui vient
-// avant eux. Les prix viennent de la vitrine (src/lib/showcase.ts), comme
-// partout ailleurs sur le site.
+// Les trois temps du premier projet : le paiement vient en dernier
+const steps = [
+  { title: 'Devis gratuit', body: 'sans engagement, réponse dans la journée.' },
+  { title: 'Site en ligne', body: 'vous le voyez et l’essayez en vrai.' },
+  { title: 'Vous validez', body: 'et seulement là, vous payez.' },
+];
+
+// À la place des avis, tant qu'il n'y en a pas : le risque du premier client
+// est pour moi. Une remise sur un prix déjà bas ne rassure personne ; ne rien
+// payer avant d'avoir validé le site, si.
 export default function FirstClient({ className }: { className?: string }) {
   return (
     <div
@@ -21,40 +27,38 @@ export default function FirstClient({ className }: { className?: string }) {
         Soyez mon premier client
       </h3>
       <p className="mt-4 leading-relaxed">
-        Le premier avis de cette page sera le vôtre. Mes prix sont déjà ceux
-        d’un début d’activité, bien plus bas que le marché&nbsp;: pour ce
-        premier chantier, je les coupe encore en deux.
+        Le premier avis de cette page sera le vôtre. Pour ce premier projet,
+        vous ne payez qu’après avoir vu votre site en ligne et l’avoir validé.
       </p>
 
-      {/* Le prix affiché partout, barré, et sa moitié à côté. Le prix barré
-          est caché aux lecteurs d'écran, qui entendent la phrase entière. */}
-      <dl className="mt-6 divide-y divide-ink/15 border-y border-ink/15">
-        {tiers.slice(0, 3).map((tier) => {
-          const half = Math.round(tier.price / 2);
-          return (
-            <div key={tier.id} className="flex items-baseline gap-3 py-2.5">
-              <dt className="font-semibold">{tier.level}</dt>
-              <dd className="heading ml-auto text-xl whitespace-nowrap">
-                <span aria-hidden="true">
-                  <s className="font-normal text-muted">{tier.price}&nbsp;€</s>{' '}
-                  <span className="text-violette">{half}&nbsp;€</span>
-                </span>
-                <span className="sr-only">
-                  {half} € au lieu de {tier.price} €
-                </span>
-              </dd>
-            </div>
-          );
-        })}
-      </dl>
+      <ol className="mt-6 divide-y divide-ink/15 border-y border-ink/15">
+        {steps.map((step, index) => (
+          <li key={step.title} className="flex items-baseline gap-3 py-2.5">
+            <span
+              className="heading w-6 shrink-0 text-xl text-violette"
+              aria-hidden="true"
+            >
+              {index + 1}
+            </span>
+            <span>
+              <span className="font-semibold">{step.title}</span>
+              <span className="text-ink-soft">&nbsp;: {step.body}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
 
       <p className="mt-4 text-base text-ink-soft">
-        Moitié prix pour le premier client, une seule fois. Ensuite, les prix
-        reprennent, et ils monteront quand j’aurai des références.
+        Une seule fois, pour le premier client. Ensuite, le paiement se fait à
+        la livraison.
       </p>
 
       <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap">
-        <Link href={CONTACT_HREF} className="btn btn-ink">
+        <Link
+          href={CONTACT_HREF}
+          className="btn btn-ink"
+          data-track="devis:premier-client"
+        >
           Recevoir mon devis gratuit
         </Link>
         <Link href="/tarifs" className="btn btn-outline">

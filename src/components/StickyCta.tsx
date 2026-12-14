@@ -51,7 +51,11 @@ const StickyCta = () => {
       aria-hidden={!visible}
       inert={!visible}
     >
-      <Link href={CONTACT_HREF} className="btn btn-ink w-full">
+      <Link
+        href={CONTACT_HREF}
+        className="btn btn-ink w-full"
+        data-track="devis:barre-mobile"
+      >
         Recevoir mon devis gratuit
       </Link>
     </div>

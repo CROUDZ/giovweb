@@ -100,6 +100,37 @@ function rank(
     .slice(0, limit);
 }
 
+// D'où venaient les visiteurs qui ont écrit : la source de leur première page
+// vue du jour. Le visiteur d'un message est calculé comme celui d'une page vue
+// (empreinte du jour), les deux se retrouvent donc le même jour.
+function contactOrigins(
+  pageviews: AnalyticsEvent[],
+  contacts: AnalyticsEvent[]
+) {
+  const firstSource = new Map<string, string>();
+  for (const event of [...pageviews].sort((a, b) =>
+    a.time.localeCompare(b.time)
+  )) {
+    if (firstSource.has(event.visitor)) continue;
+    firstSource.set(
+      event.visitor,
+      event.source || event.referrer || 'Accès direct'
+    );
+  }
+  return rank(
+    contacts,
+    (event) => firstSource.get(event.visitor) ?? 'Inconnue',
+    false
+  );
+}
+
+// « devis:accueil » devient « Devis · accueil »
+const actionLabel = (action: string) => {
+  const [name, ...detail] = action.split(':');
+  const label = name.charAt(0).toUpperCase() + name.slice(1);
+  return detail.length > 0 ? `${label} · ${detail.join(':')}` : label;
+};
+
 function buildBuckets(pageviews: AnalyticsEvent[], period: Period, now: Date) {
   const hourly = period.days === 1;
   const keyOf = (date: Date) =>
@@ -141,6 +172,11 @@ export async function getStats(period: Period, audience: Audience) {
   const seen = events.filter((event) => event.type === 'pageview');
   const human = seen.filter((event) => !event.bot);
   const pageviews = robots ? seen.filter((event) => event.bot) : human;
+  const contacts = events.filter((event) => event.type === 'contact');
+  const actions = events.filter(
+    (event) => event.type === 'action' && event.action && !event.bot
+  );
+  const visitors = new Set(pageviews.map((event) => event.visitor)).size;
   const chat = (await readChatLog<ChatEntry>()).filter(
     (entry) => new Date(entry.time) >= since
   );
@@ -161,11 +197,13 @@ export async function getStats(period: Period, audience: Audience) {
     // Sur les pastilles de choix : ce que l'autre vue contient
     seen: { humains: human.length, robots: seen.length - human.length },
     totals: {
-      visitors: new Set(pageviews.map((event) => event.visitor)).size,
+      visitors,
       visits: countVisits(pageviews),
       pageviews: pageviews.length,
       conversations: conversations.size,
-      contacts: events.filter((event) => event.type === 'contact').length,
+      contacts: contacts.length,
+      // Part des visiteurs humains qui ont envoyé un message
+      contactRate: robots || visitors === 0 ? 0 : contacts.length / visitors,
       // Un robot change souvent d'adresse IP : son nom compte mieux que son
       // empreinte de visiteur
       bots: new Set(pageviews.map((event) => event.bot).filter(Boolean)).size,
@@ -175,6 +213,13 @@ export async function getStats(period: Period, audience: Audience) {
     },
     buckets: buildBuckets(pageviews, period, now),
     pages: rank(pageviews, (event) => event.path, false),
+    actions: rank(
+      actions,
+      (event) => (event.action ? actionLabel(event.action) : null),
+      true,
+      12
+    ),
+    contactOrigins: contactOrigins(human, contacts),
     sources: rank(
       pageviews,
       (event) => event.source || event.referrer || 'Accès direct'
