@@ -1,7 +1,6 @@
 import PageShell, { PageIntro } from '@/components/PageShell';
-import { Text } from '@/components/Todo';
+import Link from 'next/link';
 import { pageMetadata } from '@/lib/seo';
-import { todo } from '@/lib/todo';
 import { profile } from '@/lib/profile';
 
 export const metadata = pageMetadata({
@@ -41,7 +40,7 @@ export default function MentionsLegales() {
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-12 md:py-20 space-y-14">
         <Block title="Éditeur du site">
-          <p>Giovanni, développeur web indépendant, Toulouse.</p>
+          <p>Giovanni, étudiant et développeur web, Toulouse.</p>
           <p>
             Contact&nbsp;:{' '}
             <a
@@ -51,11 +50,18 @@ export default function MentionsLegales() {
               {profile.email}
             </a>
           </p>
-          <Text>
-            {todo(
-              'nom complet, statut (micro-entreprise), numéro SIRET et adresse de domiciliation. Obligatoires dès que tu factures.'
-            )}
-          </Text>
+          <p>
+            J’ai notamment réalisé l’
+            <Link
+              href="/projets/cnvl"
+              className="text-violette underline underline-offset-4 hover:text-ink"
+            >
+              application du club de natation CNVL
+            </Link>{' '}
+            (jnc.cnvl.fr). J’officialise ma micro-entreprise pour ce type de
+            mission&nbsp;: vous aurez un devis et une facture en règle, et vous
+            ne payez rien avant que ce soit fait.
+          </p>
         </Block>
 
         <Block title="Hébergement">

@@ -123,9 +123,9 @@ export const projects: Project[] = [
       summary: 'Conçue, testée et mise en ligne par moi, accélérée par l’IA.',
       assisted: [
         'Écriture du code : Claude Code et GitHub Copilot.',
-        todo(
-          'préciser les autres parties assistées (tests, état des lieux de sécurité, maquettes).'
-        ),
+        'Tests : une partie des tests côté serveur et les tests de sécurité.',
+        'État des lieux de la sécurité : rédigé avec l’aide de l’IA.',
+        'En pratique, l’IA m’a assisté sur presque toutes les étapes du projet.',
       ],
     },
     video: {
@@ -217,7 +217,7 @@ export const projects: Project[] = [
       summary: 'Conçu et relu par moi, accéléré par l’IA.',
       assisted: [
         'Écriture du code : Claude Code et GitHub Copilot, guidés par le fichier CLAUDE.md.',
-        todo('préciser les autres parties assistées.'),
+        'Les outils d’IA étaient alors moins avancés qu’aujourd’hui : j’ai écrit moi-même une part bien plus grande du code que sur mes projets récents.',
       ],
     },
   },
@@ -285,7 +285,9 @@ export const projects: Project[] = [
       summary: 'Conçue et relue par moi, accélérée par l’IA.',
       assisted: [
         'Écriture du code : Claude Code et GitHub Copilot.',
-        todo('préciser les autres parties assistées.'),
+        'Tests : une partie des tests côté serveur et les tests de sécurité.',
+        'État des lieux de la sécurité : rédigé avec l’aide de l’IA.',
+        'Sans IA : le branchement des services tiers (Stripe, PayPal, Boxtal), écrit entièrement par moi.',
       ],
     },
     video: {
@@ -348,7 +350,8 @@ export const projects: Project[] = [
       summary: 'Conçu et relu par moi, accéléré par l’IA.',
       assisted: [
         'Écriture du code : Claude Code et GitHub Copilot.',
-        todo('préciser les autres parties assistées.'),
+        'Données : l’extraction des questions officielles et le repérage des doublons.',
+        'Tests : une partie des tests côté serveur et la vérification de sécurité.',
       ],
     },
   },

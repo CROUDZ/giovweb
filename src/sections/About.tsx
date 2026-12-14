@@ -1,7 +1,5 @@
 import Link from 'next/link';
 import { CONTACT_HREF } from '@/lib/navigation';
-import { Text } from '@/components/Todo';
-import { todo } from '@/lib/todo';
 import { tools, fundamentals } from '@/content/parcours';
 
 const About = () => (
@@ -28,9 +26,8 @@ const About = () => (
         </p>
         <p>
           J’ai aujourd’hui 18&nbsp;ans et je suis étudiant en MP2I au lycée
-          Pierre-de-Fermat. J’ai créé ma micro-entreprise à 17&nbsp;ans pour
-          travailler sur de vrais projets, et je veux en faire mon métier à
-          plein temps.
+          Pierre-de-Fermat. Je développe à côté de mes études et je veux en
+          faire mon métier à plein temps.
         </p>
         <p>
           Je travaille avec l’IA et je ne m’en cache pas. Elle écrit une grande
@@ -74,13 +71,7 @@ const About = () => (
     </div>
 
     <div>
-      <Text>
-        {todo(
-          'avis client à afficher ici (texte exact, nom ou pseudo, date, note), avec l’accord du client.'
-        )}
-      </Text>
-
-      <h3 className="heading text-2xl mt-10 md:mt-14">Mes outils</h3>
+      <h3 className="heading text-2xl">Mes outils</h3>
       <dl className="mt-6">
         {tools.map((tool) => (
           <div

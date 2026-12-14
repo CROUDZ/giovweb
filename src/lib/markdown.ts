@@ -362,7 +362,7 @@ const legal = (): MarkdownDoc => ({
   description:
     'Éditeur du site, hébergement et traitement des données : formulaire de contact, assistant, statistiques de visite.',
   body: [
-    `Éditeur : Giovanni, développeur web indépendant, Toulouse. Contact : ${profile.email}.`,
+    `Éditeur : Giovanni, étudiant et développeur web, Toulouse. Contact : ${profile.email}. J’ai notamment réalisé l’application du club de natation CNVL (jnc.cnvl.fr). J’officialise ma micro-entreprise pour ce type de mission : vous aurez un devis et une facture en règle, et vous ne payez rien avant que ce soit fait.`,
     section(
       'Vos données',
       'Ce site ne dépose aucun cookie de suivi ni de publicité, et n’utilise aucun outil d’analyse tiers.',

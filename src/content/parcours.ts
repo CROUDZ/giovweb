@@ -30,7 +30,7 @@ export const fundamentals = [
 // liens ; la version Markdown reprend ces paragraphes tels quels)
 export const story = [
   'J’ai commencé à coder à 14 ans pour une raison simple : je voulais une application pour gérer une économie sur un serveur communautaire, et aucune n’existait gratuitement. Alors je l’ai écrite moi-même. Depuis, chaque projet m’a donné l’idée du suivant, et dès qu’une tâche se répète, je l’automatise.',
-  'J’ai aujourd’hui 18 ans et je suis étudiant en MP2I au lycée Pierre-de-Fermat. J’ai créé ma micro-entreprise à 17 ans pour travailler sur de vrais projets, et je veux en faire mon métier à plein temps.',
+  'J’ai aujourd’hui 18 ans et je suis étudiant en MP2I au lycée Pierre-de-Fermat. Je développe à côté de mes études et je veux en faire mon métier à plein temps.',
   'Je travaille avec l’IA et je ne m’en cache pas. Elle écrit une grande partie du code ; je décide de ce qu’il faut construire, je relis ce qu’elle propose et je teste tout avant de livrer. Je travaille aussi au quotidien sous Linux et je configure moi-même les serveurs qui hébergent mes projets.',
   'Je lance mon activité de freelance : les premiers projets bénéficient de tarifs préférentiels.',
 ];
